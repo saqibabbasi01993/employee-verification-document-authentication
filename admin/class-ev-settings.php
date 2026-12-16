@@ -102,14 +102,14 @@ class EVDA_Settings {
                 <tr>
                     <th>Employee Verification Page</th>
                     <td>
-                        <?php wp_dropdown_pages(array('name'=>'evda_emp_verify_page','selected'=>absint($emp_page_id),'show_option_none'=>'— Select —','option_none_value'=>0)); ?>
+                        <?php wp_dropdown_pages(array('name'=>'evda_emp_verify_page','selected'=>absint($emp_page_id),'show_option_none'=>'Select a page','option_none_value'=>0)); ?>
                         <p class="description">Page with <code>[evda_employee_verification]</code>.</p>
                     </td>
                 </tr>
                 <tr>
                     <th>Document Verification Page</th>
                     <td>
-                        <?php wp_dropdown_pages(array('name'=>'evda_doc_verify_page','selected'=>absint($doc_page_id),'show_option_none'=>'— Select —','option_none_value'=>0)); ?>
+                        <?php wp_dropdown_pages(array('name'=>'evda_doc_verify_page','selected'=>absint($doc_page_id),'show_option_none'=>'Select a page','option_none_value'=>0)); ?>
                         <p class="description">Page with <code>[evda_document_verification]</code>.</p>
                     </td>
                 </tr>
@@ -121,8 +121,8 @@ class EVDA_Settings {
             <p class="ev-help-text">Customize the body text of each letter. Use these placeholders:<br>
             <code><?php echo esc_html($placeholders); ?></code></p>
             <p class="ev-help-text evda-help-text-mt">
-                <strong>{tasks_section}</strong> — auto-generates a bulleted task list from the employee's "Tasks Completed" field.<br>
-                <strong>{custom_fields}</strong> — renders any custom fields marked "show in letter".
+                <strong>{tasks_section}</strong>: bulleted list built from the employee's "Tasks Completed" field.<br>
+                <strong>{custom_fields}</strong>: custom fields marked "Show in letter".
             </p>
 
             <h3>🎓 Internship Completion Letter</h3>
@@ -234,7 +234,7 @@ class EVDA_Settings {
                     <td>
                         <label><input type="checkbox" name="evda_email_enabled" value="1" <?php checked($email_on,1); ?>>
                         Auto-email employees when a letter is issued</label>
-                        <p class="description">Uses WordPress <code>wp_mail()</code>. Works on Namecheap hosting out of the box.</p>
+                        <p class="description">Sent with WordPress <code>wp_mail()</code>. If emails don't arrive, install an SMTP plugin.</p>
                     </td>
                 </tr>
                 <tr>

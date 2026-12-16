@@ -51,7 +51,7 @@ class EVDA_LetterTypes {
     }
 
     public static function seed_defaults() {
-        // Stub — real seeding happens via force_reseed_templates()
+        // Basic seed. The full templates are written by force_reseed_templates().
         $types = array(
             array( 'slug' => 'bank_letter',       'name' => 'Bank Account Opening Letter',  'status' => 'active', 'allow_multiple' => true,  'extra_fields' => array( array( 'key' => 'bank_name', 'label' => 'Bank Name', 'type' => 'text', 'required' => true ), array( 'key' => 'branch', 'label' => 'Branch / City', 'type' => 'text', 'required' => true ), array( 'key' => 'account_type', 'label' => 'Account Type', 'type' => 'text', 'required' => false ) ), 'description' => 'Issued for bank account opening.' ),
             array( 'slug' => 'salary_certificate', 'name' => 'Salary Certificate',           'status' => 'active', 'allow_multiple' => true,  'extra_fields' => array( array( 'key' => 'salary', 'label' => 'Monthly Gross Salary', 'type' => 'text', 'required' => true ), array( 'key' => 'salary_words', 'label' => 'Salary in Words', 'type' => 'text', 'required' => true ), array( 'key' => 'allowances', 'label' => 'Allowances', 'type' => 'text', 'required' => false ), array( 'key' => 'purpose', 'label' => 'Purpose', 'type' => 'text', 'required' => false ) ), 'description' => 'Official salary certificate.' ),
@@ -68,12 +68,12 @@ class EVDA_LetterTypes {
             $tpl = self::get_default_template( $def['name'] );
             update_option( 'evda_letter_template_' . $def['slug'], $tpl );
             update_option( 'evda_email_subject_'   . $def['slug'], 'Your ' . $def['name'] . ' from {company}' );
-            update_option( 'evda_email_body_'      . $def['slug'], 'Dear {employee_name}, please find your ' . $def['name'] . ' attached. Regards, {company}' );
+            update_option( 'evda_email_body_'      . $def['slug'], 'Dear {employee_name}, your ' . $def['name'] . ' has been issued. You can view and verify it using the button below. Regards, {company}' );
         }
     }
 
     public static function force_reseed_templates() {
-        // Professional HR templates — stored via admin_init, not during activation.
+        // Default HR templates. Stored via admin_init, not during activation.
         $templates = array(
             'bank_letter' => array(
                 'template' => "To Whom It May Concern,
@@ -90,14 +90,14 @@ We confirm that the monthly salary will be credited to the above account regular
 
 Yours sincerely,
 {company}",
-                'email_subject' => 'Bank Account Opening Letter — {company}',
+                'email_subject' => 'Bank Account Opening Letter from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find attached your Bank Account Opening Letter issued by {company} on {issue_date}.
+Your Bank Account Opening Letter was issued by {company} on {issue_date}.
 
-Kindly present this letter along with your valid CNIC at the bank branch.
+Please take a printed copy of this letter and your CNIC to the bank branch.
 
-You can verify this document using the link below.
+You can view and verify the letter using the button below.
 
 Best regards,
 HR Department
@@ -118,14 +118,14 @@ This certificate is issued on {issue_date} for the purpose of {purpose}. It is v
 
 Yours sincerely,
 {company}",
-                'email_subject' => 'Your Salary Certificate — {company}',
+                'email_subject' => 'Your Salary Certificate from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find your Salary Certificate issued by {company} dated {issue_date}.
+Your Salary Certificate was issued by {company} on {issue_date}.
 
-This certificate confirms your employment and monthly compensation. It is valid for 30 days. For a revised certificate, please contact HR.
+It confirms your employment and monthly salary and is valid for 30 days. Please contact HR if you need a revised certificate.
 
-You can verify this document using the link below.
+You can view and verify the certificate using the button below.
 
 Best regards,
 HR Department
@@ -154,16 +154,16 @@ We look forward to welcoming you to our team.
 
 Sincerely,
 {company}",
-                'email_subject' => 'Welcome to {company} — Your Joining Letter',
+                'email_subject' => 'Your Joining Letter from {company}',
                 'email_body'    => "Dear {employee_name},
 
-On behalf of the entire team at {company}, we are thrilled to welcome you aboard!
+Welcome to {company}.
 
-Please find your official Joining Letter attached. Kindly review it carefully and confirm your acceptance by signing and returning a copy to HR.
+Your Joining Letter has been issued. Please read it, then sign a printed copy and return it to HR to confirm your acceptance.
 
-We look forward to a long and successful journey together!
+You can view and verify the letter using the button below.
 
-Warm regards,
+Kind regards,
 HR Department
 {company}",
             ),
@@ -186,16 +186,14 @@ Congratulations on this well-deserved achievement.
 
 Sincerely,
 {company}",
-                'email_subject' => 'Congratulations on Your Promotion — {company}',
+                'email_subject' => 'Your Promotion Letter from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Congratulations! We are delighted to inform you of your promotion to {new_position} at {company}, effective {promotion_date}.
+Congratulations on your promotion to {new_position} at {company}, effective {promotion_date}.
 
-This achievement reflects your hard work and outstanding contributions. Please find your official Promotion Letter attached.
+Your Promotion Letter has been issued. You can view and verify it using the button below.
 
-Keep up the excellent work!
-
-Warm congratulations,
+Kind regards,
 HR Department
 {company}",
             ),
@@ -221,14 +219,14 @@ Yours sincerely,
 {company}
 
 Employee Acknowledgment: _____________________ Date: ___________",
-                'email_subject' => 'Formal Warning Notice — {company}',
+                'email_subject' => 'Formal Warning Notice from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find attached a formal warning letter issued by {company} dated {issue_date}.
+A formal warning letter was issued to you by {company} on {issue_date}. You can view it using the button below.
 
-We urge you to review this letter carefully. If you wish to discuss this matter, please contact HR to schedule a meeting.
+Please read it carefully. If you would like to discuss it, contact HR to arrange a meeting.
 
-Please acknowledge receipt at your earliest convenience.
+Please acknowledge receipt as soon as possible.
 
 Regards,
 HR Department
@@ -254,12 +252,14 @@ Please complete handover of all pending tasks before {transfer_date}.
 
 Yours sincerely,
 {company}",
-                'email_subject' => 'Transfer Order — {company}',
+                'email_subject' => 'Transfer Order from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find your Transfer Order from {company} issued on {issue_date}.
+Your Transfer Order from {company} was issued on {issue_date}.
 
-You are being transferred to {transfer_to} effective {transfer_date}. Kindly ensure a smooth handover before the effective date.
+You are being transferred to {transfer_to} from {transfer_date}. Please complete your handover before that date.
+
+You can view and verify the order using the button below.
 
 Best regards,
 HR Department
@@ -280,14 +280,16 @@ We appreciate the contributions made during the tenure and wish all the best for
 
 Yours sincerely,
 {company}",
-                'email_subject' => 'Relieving Letter — {company}',
+                'email_subject' => 'Relieving Letter from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find your Relieving Letter from {company}, confirming your last working day as {last_working_day}.
+Your Relieving Letter from {company} has been issued. It confirms {last_working_day} as your last working day.
 
-We truly value the time and contributions you made during your tenure. Wishing you great success ahead!
+Thank you for your work with us, and best wishes for the future.
 
-Warm regards,
+You can view and verify the letter using the button below.
+
+Kind regards,
 HR Department
 {company}",
             ),
@@ -310,12 +312,14 @@ This certificate is valid for 60 days from the date of issuance.
 
 Yours faithfully,
 {company}",
-                'email_subject' => 'No Objection Certificate — {company}',
+                'email_subject' => 'No Objection Certificate from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find your No Objection Certificate (NOC) issued by {company} on {issue_date}.
+Your No Objection Certificate (NOC) was issued by {company} on {issue_date} for {noc_purpose}.
 
-This NOC has been prepared for {noc_purpose}. Kindly present it with your valid CNIC. It is valid for 60 days.
+Please present it together with your CNIC. It is valid for 60 days.
+
+You can view and verify the certificate using the button below.
 
 Best regards,
 HR Department
@@ -338,14 +342,14 @@ This letter is issued on {issue_date} for official use.
 
 Yours sincerely,
 {company}",
-                'email_subject' => '{custom_title} — {company}',
+                'email_subject' => '{custom_title} from {company}',
                 'email_body'    => "Dear {employee_name},
 
-Please find attached your official letter from {company} issued on {issue_date}.
+{company} has issued a letter to you on {issue_date}.
 
 Title: {custom_title}
 
-For questions or amendments, please contact HR.
+You can view and verify it using the button below. Please contact HR if anything needs to be corrected.
 
 Best regards,
 HR Department

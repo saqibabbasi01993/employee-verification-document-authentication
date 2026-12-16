@@ -83,7 +83,7 @@ class EVDA_Admin {
                 Plugin reads <strong><?php echo absint($total_emp); ?></strong> employees and
                 <strong><?php echo absint($total_docs); ?></strong> documents.
                 <?php if ( $raw_emp > 0 && $total_emp === 0 ) : ?>
-                <br><strong class="evda-notice-error-text">Tables found but returning 0 — please contact support.</strong>
+                <br><strong class="evda-notice-error-text">The tables contain data but the plugin reads 0 rows. Please contact support.</strong>
                 <?php endif; ?>
             </div>
             <?php elseif ( $raw_emp > 0 ) : ?>
@@ -132,14 +132,14 @@ class EVDA_Admin {
         $action = isset( $_GET['action'] ) ? sanitize_text_field( wp_unslash( $_GET['action'] ) ) : 'list'; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $id     = isset( $_GET['id'] )     ? absint( $_GET['id'] ) : 0; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
 
-        // Verify nonce for edit action — link is generated with wp_nonce_url().
+        // Verify nonce for the edit action (the link is generated with wp_nonce_url()).
         if ( 'edit' === $action && $id ) {
             if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'evda_edit_employee_' . $id ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 wp_die( esc_html__( 'Security check failed.', 'employee-verification-document-authentication' ) );
             }
         }
 
-        // Verify nonce for add action — link is generated with wp_nonce_url().
+        // Verify nonce for the add action (the link is generated with wp_nonce_url()).
         if ( 'add' === $action ) {
             if ( ! isset( $_GET['_wpnonce'] ) || ! wp_verify_nonce( sanitize_text_field( wp_unslash( $_GET['_wpnonce'] ) ), 'evda_add_employee' ) ) { // phpcs:ignore WordPress.Security.NonceVerification.Recommended
                 wp_die( esc_html__( 'Security check failed.', 'employee-verification-document-authentication' ) );
@@ -154,7 +154,7 @@ class EVDA_Admin {
     }
 
     private function render_employee_list() {
-        // All GET params are read-only display/filter values — no state change occurs.
+        // All GET params are read-only display/filter values. Nothing is changed.
         $search     = isset( $_GET['s'] )          ? sanitize_text_field( wp_unslash( $_GET['s'] ) )          : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $paged      = isset( $_GET['paged'] )      ? max( 1, absint( $_GET['paged'] ) )                       : 1;  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
         $department = isset( $_GET['department'] ) ? sanitize_text_field( wp_unslash( $_GET['department'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
@@ -181,7 +181,7 @@ class EVDA_Admin {
             <!-- ── Filter & Tools Bar ── -->
             <div class="evda-toolbar">
 
-                <!-- Search + Filters form (GET — read-only, no nonce needed) -->
+                <!-- Search + Filters form (GET, read-only, no nonce needed) -->
                 <form method="GET" class="evda-filter-form">
                     <input type="hidden" name="page" value="evda-employees">
 
@@ -377,7 +377,7 @@ class EVDA_Admin {
                                 </div>
                             </div>
                             <?php else : ?>
-                            <span style="color:#aaa;font-size:12px;">—</span>
+                            <span style="color:#aaa;font-size:12px;">-</span>
                             <?php endif; ?>
                         </td>
 
@@ -759,7 +759,7 @@ class EVDA_Admin {
             foreach ($allowed as $f) {
                 if (!empty($_POST['evda_search_field_'.$f])) $search_fields[] = $f;
             }
-            // Must have at least one — default to employee_id
+            // Must have at least one; default to employee_id
             if (empty($search_fields)) $search_fields = array('employee_id');
             update_option('evda_search_fields', $search_fields);
             echo wp_kses_post( '<div class="notice notice-success is-dismissible"><p>✅ Settings saved.</p></div>' );
@@ -769,7 +769,7 @@ class EVDA_Admin {
         $logo_id     = get_option('evda_company_logo', 0);
         $doc_page_id = get_option('evda_document_verification_page', 0);
         $emp_page_id = get_option('evda_employee_verification_page', 0);
-        $keep_data   = get_option('evda_keep_data_on_uninstall', 1); // default ON — protect data
+        $keep_data   = get_option('evda_keep_data_on_uninstall', 1); // default ON to protect data
         $email_on    = get_option('evda_email_enabled', 1);
         $si          = get_option('evda_email_subject_internship', 'Your Internship Completion Letter from {company}');
         $se          = get_option('evda_email_subject_experience',  'Your Experience Letter from {company}');
@@ -836,14 +836,14 @@ class EVDA_Admin {
                 <tr>
                     <th>Employee Verification Page</th>
                     <td>
-                        <?php wp_dropdown_pages(array('name'=>'evda_emp_verify_page','selected'=>absint($emp_page_id),'show_option_none'=>'— Select —','option_none_value'=>0)); ?>
+                        <?php wp_dropdown_pages(array('name'=>'evda_emp_verify_page','selected'=>absint($emp_page_id),'show_option_none'=>'Select a page','option_none_value'=>0)); ?>
                         <p class="description">Page containing <code>[evda_employee_verification]</code> shortcode.</p>
                     </td>
                 </tr>
                 <tr>
                     <th>Document Verification Page</th>
                     <td>
-                        <?php wp_dropdown_pages(array('name'=>'evda_doc_verify_page','selected'=>absint($doc_page_id),'show_option_none'=>'— Select —','option_none_value'=>0)); ?>
+                        <?php wp_dropdown_pages(array('name'=>'evda_doc_verify_page','selected'=>absint($doc_page_id),'show_option_none'=>'Select a page','option_none_value'=>0)); ?>
                         <p class="description">Page containing <code>[evda_document_verification]</code> shortcode.</p>
                     </td>
                 </tr>
@@ -907,8 +907,8 @@ class EVDA_Admin {
         <div class="ev-tab-panel" id="tab-letter">
             <div class="ev-ph-box"><strong>Available Placeholders:</strong><br><?php echo esc_html($letter_ph); ?></div>
             <p class="description evda-template-desc">
-                <strong>{tasks_section}</strong> — auto bullet list from "Tasks Completed" field.<br>
-                <strong>{custom_fields}</strong> — custom fields marked "Show in letter".<br>
+                <strong>{tasks_section}</strong>: bulleted list built from the "Tasks Completed" field.<br>
+                <strong>{custom_fields}</strong>: custom fields marked "Show in letter".<br>
                 Use plain line breaks for paragraphs. HTML tags like &lt;strong&gt; are supported.
             </p>
             <h3 class="ev-section-title">🎓 Internship Completion Letter</h3>
@@ -921,7 +921,7 @@ class EVDA_Admin {
                 class="evda-template-textarea"><?php echo esc_textarea($te ?: EVDA_PDF::get_default_template('experience')); ?></textarea>
 
             <p class="evda-italic-hint">
-                ⚠ Changes here affect newly generated letters only. Already-generated letters are saved as HTML files — delete and re-generate to apply new templates.
+                ⚠ Letters are rendered when they are opened, so template changes also apply to letters you have already issued. Letters created before version 1.1.4 only update after you use "Convert to Live Rendering" on the Styling tab.
             </p>
         </div>
 
@@ -1013,7 +1013,7 @@ class EVDA_Admin {
                 </div>
             </div>
 
-            <!-- Signature section — full width below the two columns -->
+            <!-- Signature section: full width below the two columns -->
             <div class="evda-section-divider">
                 <h3 class="ev-section-title evda-section-title-0">✍️ Signature Block</h3>
                 <table class="form-table evda-form-table-0">
@@ -1074,7 +1074,7 @@ class EVDA_Admin {
 
             <!-- Header top-right info -->
             <div class="evda-section-divider">
-                <h3 class="ev-section-title evda-section-title-0">📋 Letter Header — Top Right Info</h3>
+                <h3 class="ev-section-title evda-section-title-0">📋 Letter Header (Top Right)</h3>
                 <p class="evda-subtext">
                     This text appears in the <strong>top-right corner</strong> of every letter, next to the logo.
                     Use it for your address, phone, website, or any other info you want visible in the header.
@@ -1099,7 +1099,7 @@ class EVDA_Admin {
                     class="evda-textarea-wide"
                     placeholder="e.g. Office: 123 Main Street, Karachi | Phone: +92-300-1234567 | www.yourcompany.com"><?php echo esc_textarea($footer_msg); ?></textarea>
                 <p class="description evda-desc-mt">
-                    Leave blank to show no custom message. Supports line breaks — each new line appears on a separate line in the footer.
+                    Leave blank for no footer message. Each line you enter shows as a separate line in the footer.
                 </p>
             </div>
 
@@ -1108,8 +1108,8 @@ class EVDA_Admin {
                 <strong>⚙️ Migrate Old Letters to Live Rendering</strong>
                 <p class="evda-warning-text">
                     Letters generated before v1.1.4 were saved as static HTML files that don't update when you change settings.
-                    Click below to convert all old static letters to <strong>live rendering</strong> — after this, every letter
-                    will always reflect your current settings (typography, signature, footer, etc.) automatically.
+                    Click the button below to convert them to <strong>live rendering</strong>. After that, every letter
+                    uses your current settings (typography, signature, footer and so on).
                 </p>
                 <button type="button" class="button button-primary" id="ev-patch-letters">⚡ Convert to Live Rendering</button>
                 <span id="ev-patch-result" class="evda-patch-result"></span>
@@ -1125,7 +1125,7 @@ class EVDA_Admin {
                     <td>
                         <label><input type="checkbox" name="evda_email_enabled" value="1" <?php checked($email_on,1); ?>>
                         Auto-email employees when a letter is issued</label>
-                        <p class="description">Uses WordPress <code>wp_mail()</code>. Works on Namecheap hosting.</p>
+                        <p class="description">Sent with WordPress <code>wp_mail()</code>. If emails don't arrive, install an SMTP plugin.</p>
                     </td>
                 </tr>
                 <tr>
@@ -1191,7 +1191,7 @@ class EVDA_Admin {
                         <input type="email" id="ev-test-email-addr" class="regular-text" placeholder="test@example.com">
                         <button type="button" class="button button-primary evda-test-email-btn" id="ev-send-test-email">📤 Send Test Email</button>
                         <span id="ev-test-email-result" class="evda-test-email-result"></span>
-                        <p class="description">Sends a test HTML email using your current color settings so you can preview exactly how it looks in an inbox.</p>
+                        <p class="description">Sends a test email with your current color settings so you can see how it looks in an inbox.</p>
                     </td>
                 </tr>
             </table>
@@ -1225,7 +1225,7 @@ class EVDA_Admin {
                     <h2 style="margin:0;"><?php esc_html_e( 'Other Letter Types', 'employee-verification-document-authentication' ); ?></h2>
                     <div style="display:flex;gap:10px;align-items:center;">
                         <button type="button" class="button" id="evda-reseed-templates-btn"
-                                title="<?php esc_attr_e( 'Reset all letter templates and email content to professional HR defaults. Does not affect your custom letter types or settings.', 'employee-verification-document-authentication' ); ?>">
+                                title="<?php esc_attr_e( 'Restore the default templates and email text for the included letter types. Letter types you created and your other settings are not changed.', 'employee-verification-document-authentication' ); ?>">
                             🔄 <?php esc_html_e( 'Reset Templates to Default', 'employee-verification-document-authentication' ); ?>
                         </button>
                         <button type="button" class="button button-primary" id="evda-add-letter-type-btn">
@@ -1234,7 +1234,7 @@ class EVDA_Admin {
                     </div>
                 </div>
                 <p style="color:#555;margin-bottom:16px;">
-                    <?php esc_html_e( 'Manage dynamic letter types. Active types appear under "Other Letters" on the Employees page.', 'employee-verification-document-authentication' ); ?>
+                    <?php esc_html_e( 'Add and edit letter types here. Active types appear in the "Other Letters" menu on the Employees page.', 'employee-verification-document-authentication' ); ?>
                 </p>
 
                 <?php
@@ -1262,7 +1262,7 @@ class EVDA_Admin {
                             <td><code><?php echo esc_html( $slug ); ?></code></td>
                             <td><span class="evda-filter-badge"><?php esc_html_e( 'Active', 'employee-verification-document-authentication' ); ?></span></td>
                             <td><?php esc_html_e( 'No', 'employee-verification-document-authentication' ); ?></td>
-                            <td>—</td>
+                            <td>-</td>
                             <td><em style="color:#888;"><?php esc_html_e( 'Built-in', 'employee-verification-document-authentication' ); ?></em></td>
                         </tr>
                         <?php endforeach; ?>
@@ -1650,7 +1650,7 @@ class EVDA_Admin {
                 $email_sent = EVDA_Email::send_letter_notification( $employee, $doc_data, $vid );
                 $email_msg  = $email_sent
                     ? ' Email sent to ' . esc_html( $employee->email ) . '.'
-                    : ' (Email failed — check SMTP settings.)';
+                    : ' (Email failed. Check your SMTP settings.)';
             }
 
             wp_send_json_success( array(
@@ -1801,9 +1801,9 @@ class EVDA_Admin {
         $body_text = "Dear Recipient,\n\nThis is a <strong>test email</strong> from the Employee Verification plugin on <strong>" . esc_html($company) . "</strong>.\n\nIf you received this email, your mail configuration is working correctly and your email colors are displaying as expected.\n\nBest regards,\n" . esc_html($company);
 
         $body = EVDA_Email::build_test_email_html( $body_text, $company, $verify_url, $vid );
-        $sent = wp_mail( $to, 'Test Email — ' . $company . ' Employee Verification', $body, $headers );
+        $sent = wp_mail( $to, 'Test Email: ' . $company . ' Employee Verification', $body, $headers );
 
-        if ( $sent ) wp_send_json_success( array('message' => 'Test email sent to ' . $to . '. Check your inbox!') );
+        if ( $sent ) wp_send_json_success( array('message' => 'Test email sent to ' . $to . '.') );
         else         wp_send_json_error( 'wp_mail() returned false. Check your hosting email/SMTP settings.' );
     }
 
@@ -1823,7 +1823,7 @@ class EVDA_Admin {
 
 
     // =========================================================================
-    // OTHER LETTERS — Generate
+    // OTHER LETTERS: Generate
     // =========================================================================
     /**
      * Generates an "Other Letter" (any dynamic letter type).
@@ -1901,7 +1901,7 @@ class EVDA_Admin {
                     esc_html__( 'Email sent to %s.', 'employee-verification-document-authentication' ),
                     esc_html( $employee->email )
                   )
-                : ' ' . esc_html__( '(Email failed — check SMTP settings.)', 'employee-verification-document-authentication' );
+                : ' ' . esc_html__( '(Email failed. Check your SMTP settings.)', 'employee-verification-document-authentication' );
         }
 
         wp_send_json_success( array(
@@ -1914,7 +1914,7 @@ class EVDA_Admin {
     }
 
     // =========================================================================
-    // OTHER LETTERS — Save Letter Type (Settings)
+    // OTHER LETTERS: Save Letter Type (Settings)
     // =========================================================================
     public function ajax_save_letter_type() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
@@ -1949,7 +1949,7 @@ class EVDA_Admin {
     }
 
     // =========================================================================
-    // OTHER LETTERS — Delete Letter Type (Settings)
+    // OTHER LETTERS: Delete Letter Type (Settings)
     // =========================================================================
     public function ajax_delete_letter_type() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
@@ -2031,7 +2031,7 @@ class EVDA_Admin {
             );
         }
 
-        // Return as JSON — JS will handle the download.
+        // Return as JSON; the JS builds the download.
         wp_send_json_success( array( 'rows' => $rows ) );
     }
 
@@ -2043,7 +2043,7 @@ class EVDA_Admin {
 
         $missing = EVDA_Database::get_missing_tables();
         if ( empty( $missing ) ) {
-            wp_send_json_success( array( 'message' => 'Tables created successfully! Reloading…' ) );
+            wp_send_json_success( array( 'message' => 'Tables created. Reloading…' ) );
         } else {
             global $wpdb;
             wp_send_json_error( 'Still missing: ' . implode(', ', $missing) . '. DB Error: ' . $wpdb->last_error );

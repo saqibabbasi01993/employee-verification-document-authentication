@@ -22,7 +22,7 @@ class EVDA_Import {
         $emp_table = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
 
         // Fetch manually imported docs. Table names are whitelisted via validate_table() + esc_sql().
-        // No user-supplied values in this query — no prepare() args needed.
+        // No user-supplied values in this query, so no prepare() args are needed.
         $manual_docs = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             "SELECT d.*, e.full_name FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON d.employee_id = e.employee_id WHERE d.is_manual = 1 ORDER BY d.created_at DESC LIMIT 50"
@@ -32,7 +32,7 @@ class EVDA_Import {
             <h1>Import Existing Letters</h1>
             <p class="evda-import-desc">
                 Use this page to register verification IDs for letters that were already issued
-                <em>before</em> this plugin was installed — or letters issued manually (e.g. Word/PDF letters with their own reference numbers).
+                <em>before</em> this plugin was installed, or letters issued manually (for example Word or PDF letters with their own reference numbers).
                 Once imported, the verification ID or URL becomes verifiable on your Document Verification page.
             </p>
 

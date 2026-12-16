@@ -14,7 +14,7 @@ class EVDA_Shortcodes {
     }
 
     // =========================================================================
-    // [employee_verification]
+    // [evda_employee_verification]
     // =========================================================================
     public function sc_employee( $atts ) {
         ob_start();
@@ -48,7 +48,7 @@ class EVDA_Shortcodes {
                 $values[$field] = sanitize_text_field( wp_unslash( $_POST[ 'evda_search_' . $field ] ?? '' ) );
             }
 
-            // Try each enabled field that has a value — first match wins
+            // Try each enabled field that has a value; first match wins
             foreach ($enabled_fields as $field) {
                 $val = $values[$field] ?? '';
                 if ( $val === '' ) continue;
@@ -105,7 +105,7 @@ class EVDA_Shortcodes {
                     <?php endforeach; ?>
 
                     <?php if (count($enabled_fields) > 1) : ?>
-                        <p class="ev-search-hint">Fill in one or more fields — any match will find the employee.</p>
+                        <p class="ev-search-hint">Fill in one or more fields. A match on any of them will find the employee.</p>
                     <?php endif; ?>
 
                     <button type="submit" class="ev-btn ev-btn-search">🔍 Verify Employee</button>
@@ -139,7 +139,7 @@ class EVDA_Shortcodes {
                         <tr><th>Department</th>   <td><?php echo esc_html($employee->department); ?></td></tr>
                         <tr>
                             <th>Joining Date</th>
-                            <td><?php echo !empty($employee->joining_date) ? esc_html(gmdate('F j, Y', strtotime($employee->joining_date))) : '—'; ?></td>
+                            <td><?php echo !empty($employee->joining_date) ? esc_html(gmdate('F j, Y', strtotime($employee->joining_date))) : 'N/A'; ?></td>
                         </tr>
                         <tr><th>Status</th><td><?php echo esc_html($employee->status); ?></td></tr>
 
@@ -154,14 +154,14 @@ class EVDA_Shortcodes {
                         ?>
                             <tr>
                                 <th>Leaving Date</th>
-                                <td><?php echo $leaving ? esc_html($leaving) : '—'; ?></td>
+                                <td><?php echo $leaving ? esc_html($leaving) : 'N/A'; ?></td>
                             </tr>
                         <?php endif; ?>
 
                         <?php if ($employee->status === 'Intern') : ?>
                             <tr>
                                 <th>Internship Completion Date</th>
-                                <td><?php echo !empty($employee->intern_end) ? esc_html(gmdate('F j, Y', strtotime($employee->intern_end))) : '—'; ?></td>
+                                <td><?php echo !empty($employee->intern_end) ? esc_html(gmdate('F j, Y', strtotime($employee->intern_end))) : 'N/A'; ?></td>
                             </tr>
                         <?php endif; ?>
                     </table>
@@ -216,7 +216,7 @@ class EVDA_Shortcodes {
     }
 
     // =========================================================================
-    // [document_verification]
+    // [evda_document_verification]
     // =========================================================================
     public function sc_document( $atts ) {
         ob_start();
@@ -237,7 +237,7 @@ class EVDA_Shortcodes {
         ?>
         <div class="ev-wrap ev-document-verify">
             <h2>Document Verification</h2>
-            <p>Enter a verification ID or open the QR scan link to authenticate a document.</p>
+            <p>Enter the verification ID printed on the letter, or scan its QR code.</p>
             <form method="POST" class="ev-form">
                 <?php wp_nonce_field('evda_verify_document','evda_doc_nonce'); ?>
                 <div class="ev-field-row">

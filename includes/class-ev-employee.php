@@ -19,13 +19,13 @@ class EVDA_Employee {
         global $wpdb;
 
         $table = EVDA_Database::employees_table();
-        // Validate table name against whitelist — result is a trusted server-side string.
+        // Validate table name against the whitelist. The result is a trusted server-side string.
         if ( $table !== $wpdb->prefix . 'ev_employees' ) {
             return array();
         }
 
         // Build query using only %s/%d placeholders. The table name is a server-side
-        // constant string (prefix + hardcoded suffix) — not derived from user input.
+        // constant string (prefix + hardcoded suffix), not derived from user input.
         if ( $search && $department && $status ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
             return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching

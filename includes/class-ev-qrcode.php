@@ -4,20 +4,17 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * QR Code Generator
  *
- * Strategy (in order of availability):
- *  1. QRcode.js via data URI rendered to canvas — frontend only
- *  2. goqr.me REST API (works if server has internet)
- *  3. Google Charts API (works if server has internet)
- *  4. Pure SVG QR-like placeholder with the verification URL printed
- *
- * For XAMPP/offline: uses inline SVG which always works and displays the
- * verification ID visually. We embed the URL as text so it is copyable.
+ * Order of attempts:
+ *  1. goQR.me API (api.qrserver.com), needs outbound internet access
+ *  2. Google Charts API, needs outbound internet access
+ *  3. GD placeholder image showing part of the URL (not a scannable QR code)
+ *  4. 1x1 white PNG so the <img> tag never shows as broken
  */
 class EVDA_QRCode {
 
     /**
-     * Returns base64 PNG or null (for use in PDF/HTML letters).
-     * Tries APIs first, then falls back to SVG->PNG conversion.
+     * Returns a base64 PNG (for use in PDF/HTML letters).
+     * Tries the APIs first, then the GD placeholder, then a blank pixel.
      */
     public static function generate_base64( $url ) {
         // Try goqr.me (lightweight, free)
@@ -28,7 +25,7 @@ class EVDA_QRCode {
         $png = self::fetch_url( 'https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=' . urlencode( $url ) );
         if ( $png ) return base64_encode( $png );
 
-        // Offline fallback — generate using GD if available
+        // Offline fallback: GD placeholder if the extension is available
         if ( extension_loaded( 'gd' ) ) {
             return self::gd_placeholder( $url );
         }
@@ -39,8 +36,8 @@ class EVDA_QRCode {
     }
 
     /**
-     * Returns an HTML img tag or a styled div for frontend display.
-     * For frontend we use the qrcode.js library (no server needed).
+     * Returns an <img> tag for frontend display, or a plain link if
+     * no image could be generated.
      */
     public static function img_tag( $url, $size = 120 ) {
         // Use server-side PNG generation only (no external CDN dependencies).

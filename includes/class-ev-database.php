@@ -13,7 +13,7 @@ class EVDA_Database {
         $doc     = $wpdb->prefix . 'ev_documents';
 
         // dbDelta() is the WordPress-standard method for creating/updating tables.
-        // It handles table creation safely — no raw SQL injection risk from table names
+        // It handles table creation safely, with no SQL injection risk from table names
         // because the table names come from $wpdb->prefix (trusted server-side value).
         require_once ABSPATH . 'wp-admin/includes/upgrade.php';
 
@@ -135,10 +135,10 @@ class EVDA_Database {
             // Only migrate if old value exists AND new key is not already set
             $new_value = get_option( $new_key, $sentinel );
             if ( $new_value === $sentinel ) {
-                // New key doesn't exist yet — check if old key has a value
+                // New key doesn't exist yet, so check if the old key has a value
                 $old_value = get_option( $old_key, $sentinel );
                 if ( $old_value !== $sentinel ) {
-                    // Old value exists — copy it across
+                    // Old value exists, so copy it across
                     update_option( $new_key, $old_value );
                 }
             }

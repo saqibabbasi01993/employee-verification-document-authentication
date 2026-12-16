@@ -313,7 +313,7 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 .evda-log-desc          { color: #555; }
 
 /* =========================================================================
-   Employee Filter Bar & Export — v1.3.2
+   Employee Filter Bar & Export (v1.3.2)
    ========================================================================= */
 
 /* Toolbar wrapper */
@@ -474,7 +474,7 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 .evda-import-hint   { margin: 0 0 8px; color: #6b7280; }
 
 /* =========================================================================
-   Other Letters — Dropdown & Modal  (v1.4.0)
+   Other Letters: Dropdown & Modal (v1.4.0)
    ========================================================================= */
 
 /* Dropdown wrapper */
@@ -577,7 +577,7 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 .evda-msg-ok  { color: #15803d; font-weight: 600; }
 .evda-msg-err { color: #dc2626; font-weight: 600; }
 
-/* Actions column — compact layout with Other Letters inline */
+/* Actions column: compact layout with Other Letters inline */
 .ev-actions.evda-td-actions { white-space: nowrap; }
 .ev-actions.evda-td-actions .button { margin-bottom: 3px; }
 .evda-actions-dropdown { display: inline-block; vertical-align: top; margin-top: 0; }

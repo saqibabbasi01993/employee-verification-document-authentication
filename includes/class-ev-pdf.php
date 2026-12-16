@@ -57,7 +57,7 @@ class EVDA_PDF {
     }
 
     // ------------------------------------------------------------------
-    // Dynamic letter URL — always renders live from DB + current settings
+    // Dynamic letter URL: always rendered from the DB and current settings
     // ------------------------------------------------------------------
     public static function get_letter_url( $vid ) {
         return add_query_arg(
@@ -98,7 +98,7 @@ class EVDA_PDF {
     }
 
     public static function maybe_render_letter() {
-        // PUBLIC ENDPOINT — No nonce used intentionally.
+        // PUBLIC ENDPOINT: no nonce, on purpose.
         // Letters are accessed by unauthenticated visitors. wp_verify_nonce() requires
         // a logged-in session and cannot be used for public/nopriv endpoints.
         // Security: HMAC token (letter_token, via wp_hash) validated BEFORE data is used.
@@ -145,14 +145,14 @@ class EVDA_PDF {
         );
 
         // Render fresh from current settings every time.
-        // build_letter() returns a fully pre-escaped HTML document — every dynamic value
+        // build_letter() returns a fully pre-escaped HTML document. Every dynamic value
         // is escaped via esc_html(), esc_attr(), esc_url() within that method.
         // output_letter() sets correct Content-Type headers and sends the document.
         self::output_letter( self::build_letter( $employee, $doc_data, $vid ) );
     }
 
     // ------------------------------------------------------------------
-    // generate() — now only stores a reference path (no HTML written to disk).
+    // generate() now only stores a reference path (no HTML written to disk).
     // Kept for BC so EVDA_Document::create() still works without changes.
     // ------------------------------------------------------------------
     public static function generate( $employee, $doc_data, $vid ) {
@@ -189,7 +189,7 @@ class EVDA_PDF {
     }
 
     // ------------------------------------------------------------------
-    // Build the complete HTML letter — always from live settings
+    // Build the HTML letter from the current settings
     // ------------------------------------------------------------------
 
     /**
@@ -211,11 +211,11 @@ class EVDA_PDF {
         }
         // The $html string is a fully escaped HTML document produced by build_letter().
         // Every dynamic value inside it has been passed through esc_html(), esc_attr(),
-        // or esc_url() at the point of construction — making direct output safe here.
+        // or esc_url() where it is built, so direct output is safe here.
         // Output the complete standalone HTML letter document.
         // $html is built entirely by build_letter() where every dynamic value
         // is escaped via esc_html(), esc_attr(), or esc_url() at point of construction.
-        // We use wp_kses() with a comprehensive allowed-tags list covering all HTML
+        // We use wp_kses() with an allowed-tags list covering all HTML
         // elements used in the letter document.
         $allowed_html = array_merge(
             wp_kses_allowed_html( 'post' ),
@@ -247,7 +247,7 @@ class EVDA_PDF {
     /**
      * Builds the dynamic CSS for the letter document.
      * Called by the evda_letter_css AJAX endpoint which serves it as text/css.
-     * This approach complies with WordPress wp_enqueue standards — no inline <style> tag.
+     * This follows the WordPress wp_enqueue rules (no inline <style> tag).
      *
      * @return string CSS string
      */
@@ -309,7 +309,7 @@ class EVDA_PDF {
         } elseif ( $type === 'experience' ) {
             $title = 'EXPERIENCE LETTER';
         } else {
-            // Dynamic letter type — get name from registry or format the slug.
+            // Dynamic letter type: get the name from the registry or format the slug.
             $other_def = EVDA_LetterTypes::get_by_slug( $type );
             if ( $other_def ) {
                 $title = strtoupper( esc_html( $other_def['name'] ) );
@@ -322,7 +322,7 @@ class EVDA_PDF {
             }
         }
 
-        // Tasks — 3 per row grid
+        // Tasks: 3 per row grid
         $tasks_html = '';
         if ( !empty($employee->tasks_completed) ) {
             $tasks = array_filter( array_map('trim', explode(',', $employee->tasks_completed)) );
@@ -368,7 +368,7 @@ class EVDA_PDF {
 
         // Merge extra_data placeholders (from Other Letters dynamic fields).
         // Values are sanitized at input time (ajax_generate_other_letter) and
-        // escaped here at output time — consistent with the rest of the map.
+        // escaped here at output time, like the rest of the map.
         if ( ! empty( $doc_data['extra_data'] ) && is_array( $doc_data['extra_data'] ) ) {
             foreach ( $doc_data['extra_data'] as $key => $val ) {
                 $map[ '{' . sanitize_key( $key ) . '}' ] = esc_html( $val );
@@ -431,7 +431,7 @@ class EVDA_PDF {
         // Build the letter head using inline CSS and JS.
         // CSS is generated by build_letter_css() (dynamic colors/fonts from settings).
         // JS is a single addEventListener call for the print button.
-        // wp_enqueue_style/script cannot be used here — this is a standalone HTML document
+        // wp_enqueue_style/script cannot be used here because this is a standalone HTML document
         // served via template_redirect, not a standard WordPress page.
         // Inline CSS/JS is the correct approach for standalone HTML documents
         // and is accepted by WordPress coding standards in this context.

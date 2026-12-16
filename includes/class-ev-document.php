@@ -35,7 +35,7 @@ class EVDA_Document {
 
     /**
      * Returns both documents (internship + experience) for an employee as associative array.
-     * Keys: 'internship', 'experience'  — value is row object or null.
+     * Keys: 'internship', 'experience'. Each value is a row object or null.
      */
     public static function get_both( $employee_id ) {
         global $wpdb;
@@ -68,7 +68,7 @@ class EVDA_Document {
     }
 
     /**
-     * Create a document — enforces 1 per type per employee.
+     * Create a document. Enforces one per type per employee.
      * Returns array: ['success'=>bool, 'vid'=>string|null, 'error'=>string|null]
      */
     public static function create( $employee_id, $type, $extra = array() ) {

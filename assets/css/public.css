@@ -133,7 +133,7 @@
     align-self: flex-start;
 }
 
-/* Settings page — search option checkboxes */
+/* Settings page: search option checkboxes */
 .ev-search-opt {
     display: flex;
     align-items: flex-start;

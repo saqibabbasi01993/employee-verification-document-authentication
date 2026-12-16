@@ -511,7 +511,7 @@
 
 
     // =========================================================================
-    // OTHER LETTERS — Dropdown toggle
+    // OTHER LETTERS: Dropdown toggle
     // =========================================================================
     $( document ).on( 'click', '.evda-dropdown-toggle', function ( e ) {
         e.preventDefault();
@@ -530,7 +530,7 @@
     } );
 
     // =========================================================================
-    // OTHER LETTERS — Generate Modal
+    // OTHER LETTERS: Generate Modal
     // =========================================================================
     var $olModal     = $( '#evda-other-letter-modal' );
     var olEmpId      = '';
@@ -579,7 +579,7 @@
         e.preventDefault();
         $( '.evda-dropdown-menu' ).removeClass( 'evda-open' );
         var $btn   = $( this );
-        // Use .attr() not .data() — jQuery .data() auto-parses JSON which breaks JSON.parse().
+        // Use .attr(), not .data(). jQuery .data() auto-parses JSON, which breaks JSON.parse().
         var fields = [];
         var rawFields = $btn.attr( 'data-fields' ) || '[]';
         try { fields = JSON.parse( rawFields ); } catch(ex) { fields = []; }
@@ -738,7 +738,7 @@
     } );
 
     $( document ).on( 'click', '.evda-edit-lt-btn', function () {
-        // Use .attr() not .data() — jQuery .data() auto-parses JSON which breaks JSON.parse().
+        // Use .attr(), not .data(). jQuery .data() auto-parses JSON, which breaks JSON.parse().
         var ltData = {};
         var rawLt = $( this ).attr( 'data-lt' ) || '{}';
         try { ltData = JSON.parse( rawLt ); } catch(ex) { ltData = {}; }
@@ -822,13 +822,13 @@
 
 
     // =========================================================================
-    // RESET LETTER TEMPLATES TO PROFESSIONAL DEFAULTS
+    // RESET LETTER TEMPLATES TO DEFAULTS
     // =========================================================================
     $( document ).on( 'click', '#evda-reseed-templates-btn', function () {
         if ( ! window.confirm(
-            'This will reset ALL letter templates and email content to the professional HR defaults.\n\n' +
-            'Your custom letter types, extra fields, and settings will NOT be affected.\n\n' +
-            'Are you sure you want to continue?'
+            'This replaces the templates and email text of the included letter types with the defaults.\n\n' +
+            'Letter types you created and your other settings are not changed.\n\n' +
+            'Continue?'
         ) ) {
             return;
         }

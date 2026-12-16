@@ -3,336 +3,337 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document authentication, HR letters, experience letter, internship letter
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.4.1
+Stable tag:        1.4.2
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
 
-Complete HR document management — manage employees, issue QR-verified letters, and let anyone verify authenticity using simple shortcodes.
+Issue experience, internship and other HR letters with QR codes, and let anyone check on your website if a letter or employee is genuine.
 
 == Description ==
 
-**Employee Verification & Document Authentication** is a complete HR document management system for WordPress. Issue tamper-proof employee letters with unique verification IDs and QR codes, then let anyone verify their authenticity through a simple public-facing page — no login required.
+Employee Verification & Document Authentication lets you keep a list of your employees in WordPress, issue letters to them (experience, internship completion, salary certificate and so on), and give each letter a verification ID and QR code. Anyone who receives one of those letters can open your verification page, enter the ID or scan the QR code, and see whether the letter is genuine and still valid. Visitors don't need an account.
 
-Built for HR teams, staffing agencies, and businesses of any size. Every letter renders live on demand, so updates to your branding, colours, or templates are instantly reflected on all existing documents — no regeneration needed.
+Letters are not saved as static files. They are built from the database each time someone opens them, using your current logo, colours, templates and signature settings. If you change your branding, letters you issued earlier pick up the change too.
 
-= Employee Management =
+The plugin is aimed at HR teams, staffing agencies and small businesses that get verification requests from banks, embassies or new employers and want a faster way to answer them.
 
-* Add, edit, and delete employee profiles with photos
-* Track Active, Intern, and Former Employee statuses
-* Store joining date, leaving date, internship period, CNIC, father name, and tasks completed
-* **Filter employees** by department, status, or search term with a modern filter toolbar
-* **Export employees to CSV** — applies active filters; UTF-8 BOM included for Excel compatibility
-* **Bulk import employees via CSV** — template provided
-* Custom fields system — define global fields and fill values per employee
+= Employee management =
 
-= Letter Generation =
+* Add, edit and delete employees, with an optional profile photo from the Media Library.
+* Set each employee's status to Active, Intern or Former Employee.
+* Store joining date, leaving date, internship start and end dates, CNIC, father's name and a list of completed tasks.
+* Search the employee list and filter it by department and status.
+* Export the current (filtered) list to CSV. The file includes a UTF-8 BOM so Excel opens it correctly.
+* Import employees in bulk from a CSV file.
+* Define your own custom fields under Settings and fill them in per employee.
 
-**Built-in letter types (always available):**
+= Letters =
+
+Two letter types are built in:
 
 * Internship Completion Letter
 * Experience Letter
 
-**Dynamic "Other Letters" system (new in v1.4.0):**
+Since 1.4.0 there is also an "Other Letters" menu on the Employees page. These letter types are included:
 
 * Bank Account Opening Letter
 * Salary Certificate
-* Joining Letter / Letter of Appointment
+* Joining Letter (Letter of Appointment)
 * Promotion Letter
 * Warning Letter
 * Transfer Letter
 * Relieving Letter
 * No Objection Certificate (NOC)
-* Custom Employee Letter (fully ad-hoc — enter title and content on the fly)
-* Add your own unlimited custom letter types from Settings — no code required
+* Custom Employee Letter (you type the title and body when you generate it)
 
-All letters include:
+You can edit any of these or add your own letter types from the Settings screen. No coding is needed.
 
-* Unique 16-character cryptographically random Verification ID
-* QR code linking to the public verification page
-* Full company branding (logo, colours, typography, signature, footer)
-* Live rendering — settings changes apply instantly to all existing letters
-* Print / Save as PDF from the browser (A4 size, printer-ready)
+Every letter gets:
 
-= Dynamic Letter Types (Other Letters) =
+* A 16-character verification ID generated with `random_bytes()`.
+* A QR code that opens the verification page for that letter.
+* Your logo, colours, fonts, signature block and footer text.
+* An A4 layout you can print or save as PDF from the browser.
 
-Create and manage unlimited letter types from **Employee Verify → Settings → Other Letters** without touching any code:
+= Other Letters settings =
 
-* **Letter Name & Slug** — displayed in the employee dropdown menu
-* **Letter Template** — full HTML editor with placeholder support
-* **Extra Fields** — define letter-specific fields (e.g. "Monthly Salary", "Bank Name") that appear in a modal when generating; each field becomes a `{placeholder}` in the template
-* **Email Subject & Body** — per-letter-type email content
-* **Status** — Active or Inactive (inactive types are hidden from the dropdown)
-* **Allow Multiple** — control whether multiple letters of the same type can be issued to one employee
-* **Reset Templates to Default** — one-click button to restore all professional HR templates
+Go to **Employee Verify > Settings > Other Letters** to manage letter types. For each type you can set:
 
-= Verification System =
+* **Name and slug.** The name is what appears in the Other Letters menu.
+* **Letter template.** Plain text or HTML with `{placeholders}`.
+* **Extra fields.** Inputs the admin fills in when generating the letter, for example "Monthly Salary" or "Bank Name". Each field key becomes a placeholder you can use in the template.
+* **Email subject and body** used when the letter is emailed to the employee.
+* **Status.** Inactive types are hidden from the Other Letters menu.
+* **Allow multiple.** Whether one employee can receive more than one letter of this type.
 
-* Every letter gets a unique Verification ID (cryptographically secure)
-* QR code on each letter links directly to the document verification page
-* `[evda_employee_verification]` — public employee lookup shortcode
-* `[evda_document_verification]` — public letter verification shortcode (also works via URL: `?id=VERIFICATION_ID`)
-* Verified badge, employee details, and download link shown on successful verification
+A **Reset Templates to Default** button restores the bundled templates and email text for the included letter types.
 
-= Letter Customization (Settings) =
+= Verification =
 
-* Company logo displayed on all letters
-* Full typography control: font family, size, line height, colours
-* Editable letter body templates with `{placeholder}` support
-* Optional signature block: signatory name, title, and uploaded signature image
-* Custom footer message (office address, phone, website)
-* Toggle: QR code, border/shadow, title underline
-* All styling changes apply instantly to all existing letters — no regeneration needed
-* Live letter preview in Settings → Styling
+* `[evda_employee_verification]` shows a lookup form. Visitors can search by employee ID, full name or CNIC (you choose which fields are enabled) and see the employee's name, photo, position, department, dates and status.
+* `[evda_document_verification]` shows a form where visitors enter a verification ID. It also reads the ID from the URL (`?id=VERIFICATION_ID`), which is what the QR codes link to. The result shows the letter type, employee, issue date, whether the letter is valid or revoked, and a link to view the letter.
+* You can revoke a letter from the Documents screen. Revoked letters show as invalid on the verification page.
 
-= Email Notifications =
+= Letter customization =
 
-* Auto-email employees when any letter is issued
-* Per-letter-type configurable subject and body templates
-* Placeholder support: `{employee_name}`, `{company}`, `{letter_type}`, `{verify_url}`, and more
-* Email logs (last 100 send attempts)
-* Test email button
+* Company logo and header text (address, phone, website).
+* Font family, font sizes, line height, colours and page padding.
+* Editable templates for the internship and experience letters.
+* Optional signature block with signatory name, title and signature image.
+* Footer message.
+* Options to show or hide the QR code, the page border and shadow, and the title underline.
+* A live preview on the Styling tab.
+
+= Email notifications =
+
+* Optionally email the employee when a letter is issued. The email contains a button that links to the verification page.
+* Separate subject and body for each letter type, with placeholders such as `{employee_name}`, `{company}`, `{letter_type}` and `{verify_url}`.
+* Custom colours for the email template and a "Send Test Email" button.
+* The last 100 send attempts are logged in the database.
+
+Emails go through `wp_mail()`. If they don't arrive, install an SMTP plugin.
 
 = Security =
 
-* All AJAX endpoints protected by `check_ajax_referer()` + `current_user_can()`
-* All forms use `wp_nonce_field()` + `check_admin_referer()`
-* All database queries use `$wpdb->prepare()`
-* All inputs sanitized with appropriate functions (`sanitize_text_field`, `absint`, `sanitize_email`, etc.)
-* All output escaped with `esc_html()`, `esc_attr()`, `esc_url()`, `wp_kses()`, or `wp_kses_post()`
-* Public endpoints secured via HMAC token (`wp_hash`) — no user session required
+* Admin screens and AJAX actions check nonces and require the `manage_options` capability.
+* Queries that include user input go through `$wpdb->prepare()`.
+* Input is sanitized and output is escaped with the standard WordPress functions.
+* Letter links include a token generated with `wp_hash()`. The letter page refuses requests that don't carry a valid token.
 
-= Shortcodes =
+= Placeholders =
 
-`[evda_employee_verification]` — Public employee lookup form.
-`[evda_document_verification]` — Public document verification form. Also works via URL: `?id=VERIFICATION_ID`
-
-= Placeholder Reference =
-
-The following placeholders are supported in all letter templates and email bodies:
+These placeholders work in letter templates and email bodies:
 
 `{employee_name}` `{employee_id}` `{father_name}` `{cnic}` `{position}` `{department}` `{company}` `{joining_date}` `{leaving_date}` `{intern_start}` `{intern_end}` `{issue_date}` `{verification_id}` `{verify_url}` `{letter_type}` `{tasks_section}` `{custom_fields}`
 
-For Other Letters, each extra field you define also becomes a placeholder automatically — e.g. defining a field with key `salary` adds the `{salary}` placeholder.
+For Other Letters, each extra field also becomes a placeholder. A field with the key `salary` gives you `{salary}`.
 
 = Privacy =
 
-This plugin stores employee data entered by the site administrator. No data is sent to external services except for QR code generation (uses a public QR API or falls back to a local GD-based generator). No tracking or analytics are included.
+The plugin stores the employee data that site administrators enter. It does not include tracking or analytics. The only outside requests are for QR code images, described under External Services below. Those requests contain the verification URL and nothing else.
 
 == Installation ==
 
-1. Upload the `employee-verification-document-authentication` folder to `/wp-content/plugins/`, or install via **Plugins → Add New → Upload Plugin**.
-2. Activate the plugin. Database tables are created automatically.
-3. Create two WordPress pages and add shortcodes:
-   * A page with `[evda_employee_verification]`
-   * A page with `[evda_document_verification]`
-4. Go to **Employee Verify → Settings → General** and assign those pages.
-5. Upload your company logo and configure styling as desired.
-6. Go to **Employee Verify → Settings → Other Letters** to review or customise the built-in letter types and their templates.
-7. Add employees under **Employee Verify → Employees** and start generating letters.
+1. In your WordPress dashboard, go to **Plugins > Add New**, search for "Employee Verification & Document Authentication", then click **Install Now** and **Activate**. (You can also upload the ZIP file under **Plugins > Add New > Upload Plugin**.)
+2. Create a page called "Employee Verification" and paste `[evda_employee_verification]` into it.
+3. Create a page called "Document Verification" and paste `[evda_document_verification]` into it.
+4. Go to **Employee Verify > Settings > General**, select the two pages you just made, and upload your company logo.
+5. Go to **Employee Verify > Employees**, add an employee, and click a letter button next to their name to generate your first letter.
+
+That's all you need to start. The database tables are created automatically when you activate the plugin. Later you can change fonts, colours and the signature under **Settings > Styling**, and edit the letter wording under **Settings > Letter Templates** and **Settings > Other Letters**.
 
 == Frequently Asked Questions ==
 
-= Do I need any extra libraries or Composer? =
-No. The plugin works out of the box with no dependencies. Letters are rendered as printer-friendly HTML pages which users can save as PDF using Ctrl+P → Save as PDF.
+= Do I need Composer or any extra libraries? =
+No. Letters are rendered as HTML pages sized for A4 paper. To get a PDF, open the letter and use your browser's print dialog (Ctrl+P, then Save as PDF).
 
-= Are generated letters affected by settings changes? =
-Yes. Letters are rendered live on every view, so any change to typography, colours, signature, footer message, or other settings is immediately reflected on all existing letters without needing to regenerate them.
+= If I change the settings, do old letters change too? =
+Yes. Letters are rendered when they are opened, so changes to typography, colours, signature, footer and other settings show up on letters you issued before. Letters created before version 1.1.4 were stored as files; use the **Convert to Live Rendering** button on the Styling tab to switch them over.
 
 = How do I add a new letter type? =
-Go to **Employee Verify → Settings → Other Letters** and click **"+ Add New Letter Type"**. Enter the letter name, template, and any extra fields you need. The new type will appear immediately in the "Other Letters" dropdown on the Employees page.
+Go to **Employee Verify > Settings > Other Letters** and click **Add New Letter Type**. Enter a name, the template and any extra fields. Once saved, it shows up in the Other Letters menu on the Employees page.
 
-= What are extra fields in a letter type? =
-Extra fields are letter-specific inputs that the admin fills in when generating a letter. For example, a Salary Certificate might have a "Monthly Salary" extra field. The value entered is automatically injected into the letter template via its `{placeholder}`. You define both the label and the placeholder key when creating the letter type.
+= What are extra fields? =
+They are inputs specific to one letter type that you fill in when generating the letter. A Salary Certificate, for example, has a "Monthly Gross Salary" field. Whatever you type is inserted into the template wherever its placeholder appears. You choose the label and the placeholder key when you set up the letter type.
 
-= Can I issue multiple letters of the same type to one employee? =
-It depends on the letter type. Internship and Experience letters enforce one per employee. For Other Letters, you can toggle "Allow Multiple" when creating or editing the letter type — useful for types like Salary Certificate or Warning Letter.
+= Can one employee have several letters of the same type? =
+Internship and experience letters are limited to one per employee. For Other Letters it depends on the **Allow Multiple** setting of the letter type. It is on by default for types like Salary Certificate and Warning Letter.
 
-= Is the verification system secure? =
-Verification IDs are 16-character uppercase hex strings generated using PHP's `random_bytes()` (cryptographically secure). All inputs are sanitized and validated. All admin actions are protected by WordPress nonces and capability checks. Database queries use `$wpdb->prepare()`.
+= How secure are the verification IDs? =
+Each ID is 16 uppercase hex characters created with PHP's `random_bytes()`, so they can't realistically be guessed. Admin actions are protected by nonces and capability checks, and database queries with user input use `$wpdb->prepare()`.
 
-= Can I reset the letter templates to the professional defaults? =
-Yes. Go to **Employee Verify → Settings → Other Letters** and click **"🔄 Reset Templates to Default"**. This restores all letter templates and email content to the built-in professional HR content without affecting your letter type definitions or settings.
+= How do I go back to the default letter templates? =
+Go to **Employee Verify > Settings > Other Letters** and click **Reset Templates to Default**. This overwrites the templates and email text of the included letter types with the bundled versions. Letter types you created yourself, their extra fields and your other settings are left alone.
 
 = Can I search and filter employees? =
-Yes. The Employees page has a filter toolbar with a search box, department dropdown, and status dropdown. All filters can be combined. Active filters are shown as badges with a count of matching employees.
+Yes. The Employees page has a search box plus department and status filters, and you can combine them. Active filters are shown above the list along with the number of matching employees.
 
 = Can I export employee data? =
-Yes. Use the **Export CSV** button on the Employees page. The export respects any active search and filter settings, so you can export only the employees matching your current view.
+Yes. Click **Export CSV** on the Employees page. The export uses whatever search and filters you have applied.
 
-= Can I bulk-import employees? =
-Yes. Use the **Import CSV** button on the Employees page. The CSV should include headers: `employee_id, full_name, position, department, joining_date, intern_start, intern_end, status`.
+= Can I import employees in bulk? =
+Yes. Click **Import CSV** on the Employees page. The first row must contain column headers. The usual columns are `employee_id, full_name, position, department, joining_date, intern_start, intern_end, status`. Rows without an `employee_id` or `full_name` are skipped. Dates use the `YYYY-MM-DD` format, and status must be `Active`, `Intern` or `Former Employee`.
 
-= What happens to data when I deactivate the plugin? =
-Deactivating the plugin preserves all employee, document, and settings data. Data is only removed if you fully uninstall (delete) the plugin.
+= What happens to my data if I deactivate or delete the plugin? =
+Deactivating keeps everything. When you delete the plugin, the **Keep all data when plugin is deleted** option under **Settings > General** decides what happens. If it is checked, nothing is removed. If it is unchecked, the plugin's tables and options are deleted.
 
 == Screenshots ==
 
-1. Employee list with filter toolbar, Other Letters dropdown, and Export CSV button
-2. Other Letters generate modal with dynamic extra fields
-3. Settings → Other Letters tab — manage dynamic letter types
-4. Letter Type Editor — name, template, email settings, and extra fields
-5. Generated letter (A4, print-ready) with QR code and verification ID
-6. Public document verification page — verified badge and employee details
-7. Add/Edit employee form
-8. Settings — Styling tab with typography, colours, and live preview
+1. Employee list with search, filters, the Other Letters menu and the Export CSV button.
+2. Generating an Other Letter, with the extra fields for that letter type.
+3. Settings > Other Letters, where letter types are managed.
+4. Letter type editor: name, template, email settings and extra fields.
+5. A generated A4 letter with QR code and verification ID.
+6. The public document verification page showing a verified letter.
+7. The add/edit employee form.
+8. Settings > Styling with typography, colours and live preview.
 
 == External Services ==
 
-This plugin optionally connects to two external QR code generation APIs when generating QR codes for employee letters. These APIs are only called **server-side** (never from the visitor's browser).
+The plugin requests QR code images from outside services. These requests are made by your server, not by the visitor's browser.
 
-= 1. goQR.me API =
-* **What it does:** Generates a QR code PNG image for a verification URL.
-* **When it is called:** When a letter is being served and the PHP GD extension is unavailable.
-* **Data sent:** The public verification URL only (e.g. `https://yoursite.com/?evda_verify_doc=XXXX`). No personal data is transmitted.
-* **Service provider:** goQR.me — https://goqr.me
+QR codes are fetched when a letter is opened and when a verification result is shown on the document verification page. The plugin tries the services below in order and stops at the first one that responds. If neither responds and the PHP GD extension is available, it draws a local placeholder image instead. That placeholder shows part of the verification URL but is not a scannable QR code.
+
+= 1. goQR.me (api.qrserver.com) =
+* **Purpose:** Creates a QR code PNG for a verification URL.
+* **When it is used:** Every time a QR code is needed. This is the first service the plugin tries.
+* **Data sent:** The public verification URL only, for example `https://yoursite.com/document-verification/?id=XXXX`. No personal data is sent.
+* **Provider:** goQR.me, https://goqr.me
 * **Terms of use:** https://goqr.me/terms-of-use/
 * **Privacy policy:** https://goqr.me/privacy-policy/
 
-= 2. Google Charts API =
-* **What it does:** Fallback QR code PNG generation if the goQR.me API is unavailable.
-* **When it is called:** Only if the goQR.me API call fails and PHP GD is unavailable.
-* **Data sent:** The public verification URL only. No personal data is transmitted.
-* **Service provider:** Google LLC — https://developers.google.com/chart
+= 2. Google Charts =
+* **Purpose:** Backup QR code generator.
+* **When it is used:** Only when the goQR.me request fails.
+* **Data sent:** The public verification URL only. No personal data is sent.
+* **Provider:** Google LLC, https://developers.google.com/chart
 * **Terms of use:** https://developers.google.com/terms
 * **Privacy policy:** https://policies.google.com/privacy
 
-If both external APIs are unavailable, the plugin automatically falls back to a locally-generated placeholder using the PHP GD library — no external request is made.
-
 == Changelog ==
 
+= 1.4.2 =
+* Docs: Rewrote readme.txt and README.md in plain language and corrected the External Services, privacy and uninstall details.
+* Tweak: Clearer wording in admin labels, help text and messages.
+* Tweak: Default email text for Other Letters now refers to the verification button instead of an attachment (applies after "Reset Templates to Default").
+* Fix: Letter Templates tab no longer says template changes only apply to new letters.
+
 = 1.4.1 =
-* Fix: Removed extra top margin on the Delete buttons in Settings → Other Letters so they align with the Edit buttons.
+* Fix: Removed the extra top margin on the Delete buttons in Settings > Other Letters so they line up with the Edit buttons.
 
 = 1.4.0 =
-* New: Dynamic "Other Letters" system — create unlimited custom letter types from Settings → Other Letters without writing any code.
-* New: 9 professional HR letter types included out of the box: Bank Account Opening Letter, Salary Certificate, Joining Letter, Promotion Letter, Warning Letter, Transfer Letter, Relieving Letter, No Objection Certificate, and Custom Employee Letter.
-* New: Each letter type supports custom extra fields — define fields like "Monthly Salary" or "Bank Name" that appear in a modal when generating; values become {placeholders} in the template automatically.
-* New: "Other Letters ▾" dropdown on the Employees page — dynamically shows all active letter types; adding a new type in Settings makes it appear immediately with no code changes.
-* New: Letter Type Editor modal in Settings → Other Letters — configure name, slug, status, allow-multiple, letter template, email subject/body, and extra fields.
-* New: "Reset Templates to Default" button — one click restores all 9 professional HR letter templates and email content.
-* New: Custom Employee Letter type — enter a custom title and full letter content when generating; all standard placeholders work.
-* New: All Other Letters are saved to the Documents system with full verification IDs, QR codes, and public verification support.
-* New: Auto-email support for all Other Letter types using per-type email subject and body.
-* Improvement: Employee filter toolbar — filter by Department and Status with active filter badges showing result count.
-* Improvement: Export Employees CSV — respects active search/filter settings; UTF-8 BOM for Excel compatibility.
-* Improvement: document_type column increased to VARCHAR(100); notes column changed to TEXT for larger JSON payloads.
-* Security: All new AJAX endpoints (generate, save, delete letter type; export employees) protected by check_ajax_referer() + current_user_can('manage_options').
-* Security: All new POST inputs unslashed and sanitized via dedicated helper methods.
-* Backward compatible: All existing Internship Letter and Experience Letter functionality is unchanged.
+* New: "Other Letters" system. Letter types can be added and edited under Settings > Other Letters without writing code.
+* New: Nine letter types included: Bank Account Opening Letter, Salary Certificate, Joining Letter, Promotion Letter, Warning Letter, Transfer Letter, Relieving Letter, No Objection Certificate and Custom Employee Letter.
+* New: Extra fields per letter type (for example "Monthly Salary" or "Bank Name"). They are shown in a modal when generating a letter, and each one becomes a {placeholder} in the template.
+* New: "Other Letters" menu on the Employees page listing all active letter types. New types appear there as soon as they are saved.
+* New: Letter type editor in Settings > Other Letters for name, slug, status, allow multiple, template, email subject and body, and extra fields.
+* New: "Reset Templates to Default" button that restores the bundled templates and email text for the nine included letter types.
+* New: Custom Employee Letter type. Enter the title and body when generating; all standard placeholders work.
+* New: Other Letters are stored in Documents with verification IDs, QR codes and public verification.
+* New: Other Letters can be emailed to the employee using the subject and body set for that letter type.
+* Improvement: Employee filter toolbar with department and status filters, active filter badges and a result count.
+* Improvement: Employee CSV export uses the active search and filters and includes a UTF-8 BOM for Excel.
+* Improvement: document_type column increased to VARCHAR(100); notes column changed to TEXT to hold larger JSON values.
+* Security: New AJAX endpoints (generate letter, save and delete letter type, export employees) check check_ajax_referer() and current_user_can('manage_options').
+* Security: New POST inputs are unslashed and sanitized through helper methods.
+* Internship and Experience letters work the same as before.
 
 = 1.3.4 =
-* Fixed: All Plugin Check SQL warnings resolved — rewrote EVDA_Employee::get_all() and count() using explicit hardcoded query-per-filter-combination approach.
-* Fixed: WordPress.DB.PreparedSQL warnings (NotPrepared, InterpolatedNotPrepared, ReplacementsWrongNumber, UnfinishedPrepare, UnescapedDBParameter) all cleared.
-* Fixed: Translators comment added to employee count string in filter bar.
-* Improvement: Employee filter and export fully compliant with WordPress Plugin Check (PCP).
+* Fixed: Plugin Check SQL warnings. EVDA_Employee::get_all() and count() now use a fixed query for each filter combination.
+* Fixed: WordPress.DB.PreparedSQL warnings (NotPrepared, InterpolatedNotPrepared, ReplacementsWrongNumber, UnfinishedPrepare, UnescapedDBParameter).
+* Fixed: Added a translators comment to the employee count string in the filter bar.
+* Improvement: Employee filter and export now pass WordPress Plugin Check (PCP).
 
 = 1.3.3 =
-* New: Employee filter bar — filter by Department and Status with active filter badges.
-* New: Export Employees CSV — exports all employees matching current filters with one click.
-* Improvement: Filters persist across pagination pages.
-* Improvement: Modern toolbar UI with inputs, dropdowns, and action buttons.
-* Security: Export AJAX handler uses check_ajax_referer() + current_user_can() + whitelisted status values.
+* New: Employee filter bar with department and status filters and active filter badges.
+* New: Export employees matching the current filters to CSV.
+* Improvement: Filters are kept when moving between pages of results.
+* Improvement: Redesigned toolbar with search, dropdowns and action buttons.
+* Security: Export AJAX handler checks check_ajax_referer() and current_user_can() and only accepts known status values.
 
 = 1.3.2 =
-* Security: Complete nonce and permissions audit — all AJAX handlers verified; nonce never used alone for authorization.
-* Security: Full output escaping audit — all echo statements use appropriate escaping functions.
-* Security: DB error messages no longer exposed to browser.
-* Fixed: QR code not displaying on document verification page.
-* Fixed: Added guaranteed base64 fallback so QR code area never renders as broken image.
+* Security: Reviewed nonces and permissions on all AJAX handlers. A nonce is never the only authorization check.
+* Security: Reviewed output escaping on all echo statements.
+* Security: Database error messages are no longer shown in the browser.
+* Fixed: QR code not showing on the document verification page.
+* Fixed: Added a base64 fallback so the QR code area never shows a broken image.
 
 = 1.3.1 =
-* Fixed: wp_enqueue compliance — removed all inline script/style tags.
-* Fixed: Nonces and permissions — added current_user_can() + wp_verify_nonce() to page_employees().
-* Fixed: Escaping — all echo statements now use proper escaping functions.
-* Fixed: Unsafe SQL — all table name variables wrapped with esc_sql(validate_table()); dbDelta() used for schema management.
-* Fixed: QR code domain validation corrected.
-* Fixed: Removed empty unused folders.
+* Fixed: Removed remaining inline script and style tags (wp_enqueue compliance).
+* Fixed: Added current_user_can() and wp_verify_nonce() checks to page_employees().
+* Fixed: Escaping on echo statements.
+* Fixed: Table name variables are wrapped with esc_sql(validate_table()); dbDelta() is used for schema changes.
+* Fixed: QR code domain validation.
+* Fixed: Removed empty folders.
 
 = 1.3.0 =
-* wp_enqueue compliance: Removed all inline script and style tags.
-* Nonces and permissions: Added current_user_can() + wp_verify_nonce() throughout.
-* Escaping: Replaced echo build_letter() with dedicated EVDA_PDF::output_letter() method.
-* Unsafe SQL: Replaced raw wpdb->query() with dbDelta() for schema management.
-* Prefixing: All ev_/EV_ identifiers renamed to evda_/EVDA_.
+* Removed inline script and style tags in favour of enqueued files.
+* Added current_user_can() and wp_verify_nonce() checks across admin pages.
+* Replaced echo build_letter() with the EVDA_PDF::output_letter() method.
+* Replaced raw $wpdb->query() schema changes with dbDelta().
+* Renamed all ev_/EV_ identifiers to evda_/EVDA_.
 
 = 1.2.7 =
-* Added saqibabbasi to Contributors list.
-* Replaced inline style block in letter renderer with a PHP variable.
-* Added server-side hash token validation to the QR image AJAX endpoint.
-* Renamed all classes, functions, defines, AJAX actions, and option names from ev_/EV_ to evda_/EVDA_ prefix.
+* Added saqibabbasi as a contributor.
+* Replaced the inline style block in the letter renderer with a PHP variable.
+* Added server-side token validation to the QR image AJAX endpoint.
+* Renamed classes, functions, constants, AJAX actions and option names from the ev_/EV_ prefix to evda_/EVDA_.
 
 = 1.2.6 =
-* Fixed last Plugin Check warning: added phpcs:ignore on is_uploaded_file() line.
+* Fixed the last Plugin Check warning by adding phpcs:ignore to the is_uploaded_file() line.
 
 = 1.2.5 =
-* Fixed all remaining Plugin Check warnings: wp_unslash() on email color fields, phpcs blocks on multi-line DB queries, input sanitization for array_map patterns.
+* Fixed remaining Plugin Check warnings: wp_unslash() on email colour fields, phpcs blocks around multi-line queries, and sanitization in array_map calls.
 
 = 1.2.4 =
-* Fixed admin Settings page tabs not working after JS refactor.
+* Fixed Settings page tabs not switching after the JavaScript refactor.
 
 = 1.2.3 =
-* Added proper evda_ prefix to shortcodes.
-* Moved all inline script and style blocks to enqueued files.
-* Removed external CDN dependency (qrcodejs); QR codes generated server-side only.
-* Added External Services documentation for QR API usage disclosure.
+* Added the evda_ prefix to shortcodes.
+* Moved inline script and style blocks to enqueued files.
+* Removed the qrcodejs CDN dependency. QR codes are now created on the server.
+* Added the External Services section to the readme.
 
 = 1.2.2 =
-* Fixed all Plugin Check warnings: wp_unslash(), esc_html/attr/url output escaping, isset() validation for POST/FILES.
+* Fixed Plugin Check warnings: wp_unslash(), output escaping with esc_html/esc_attr/esc_url, and isset() checks on POST and FILES data.
 
 = 1.1.7 =
-* Centered footer text on letters.
-* Updated plugin header to WordPress repository standards.
+* Centered the footer text on letters.
+* Updated the plugin header for the WordPress.org directory.
 
 = 1.1.6 =
-* Tasks/responsibilities now display in a 3-column grid layout on letters.
+* Tasks and responsibilities are shown in a three-column grid on letters.
 
 = 1.1.5 =
-* Fixed live letter URL containing dynamic: prefix causing Document not found error.
+* Fixed live letter URLs that contained the dynamic: prefix and returned "Document not found".
 
 = 1.1.4 =
-* Major: Letters now render live on every view — settings changes apply instantly to all existing letters.
-* No more static HTML files stored on disk.
-* Added one-click migration tool for existing static letters.
+* Letters are now rendered each time they are opened, so settings changes apply to existing letters.
+* Letters are no longer stored as static HTML files.
+* Added a one-click tool to convert existing static letters.
 
 = 1.1.3 =
-* Fixed document delete not removing the file from disk.
-* Fixed patch counter reporting wrong number.
+* Fixed deleting a document not removing its file from disk.
+* Fixed the patch counter showing the wrong number.
 
 = 1.1.2 =
-* Footer now always pinned to the bottom of the A4 page using flexbox.
-* Added custom footer message field.
+* The footer now stays at the bottom of the A4 page.
+* Added a custom footer message field.
 
 = 1.1.1 =
-* Fixed fatal error on plugin deactivation.
+* Fixed a fatal error on plugin deactivation.
 
 = 1.1.0 =
-* Fixed WordPress admin footer appearing inside settings panel.
-* Letters now fixed at A4 size (794px x 1123px screen, 210mm x 297mm print).
+* Fixed the WordPress admin footer appearing inside the settings panel.
+* Letters are now a fixed A4 size (794 x 1123 px on screen, 210 x 297 mm in print).
 
 = 1.0.9 =
-* Added signature block setting: enable/disable, name, title, and uploaded image.
-* Added one-click tool to remove old Authorized Signatory block from existing letters.
+* Added a signature block setting: on/off, name, title and image.
+* Added a one-click tool to remove the old "Authorized Signatory" block from existing letters.
 
 = 1.0.8 =
-* Added configurable employee search fields (Employee ID, Full Name, CNIC).
+* Added a setting to choose which fields visitors can search by (Employee ID, Full Name, CNIC).
 
 = 1.0.7 =
-* Added Father Name, CNIC, Tasks Completed, and Leaving Date fields.
-* Added custom fields system with per-employee values.
-* Editable letter templates with full placeholder support.
-* Settings page redesigned with tabbed layout.
+* Added Father Name, CNIC, Tasks Completed and Leaving Date fields.
+* Added custom fields with per-employee values.
+* Letter templates can now be edited, with placeholder support.
+* Settings page now uses tabs.
 
 == Upgrade Notice ==
 
+= 1.4.2 =
+Text and documentation update. No changes to how the plugin works.
+
 = 1.4.1 =
-Minor admin UI fix: Delete buttons in Settings → Other Letters now align with the Edit buttons.
+Small admin fix: the Delete buttons in Settings > Other Letters now line up with the Edit buttons.
 
 = 1.4.0 =
-New dynamic "Other Letters" system with 9 professional HR letter types. Visit Settings → Other Letters after upgrading to review templates and click "Reset Templates to Default" to apply professional HR content to all letter types.
+Adds the Other Letters system with nine new letter types. After upgrading, open Settings > Other Letters and click "Reset Templates to Default" to load the full template text for these letter types.
 
 = 1.1.4 =
-Letters now render live. Use the "Convert to Live Rendering" button in Settings → Styling to migrate any existing static letters generated before this version.
+Letters are now rendered live. Use the "Convert to Live Rendering" button in Settings > Styling to convert letters created before this version.
 
 == License ==
 

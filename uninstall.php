@@ -1,7 +1,7 @@
 <?php
 /**
- * Runs ONLY when the plugin is fully deleted from WordPress admin (Plugins → Delete).
- * Deactivating the plugin does NOT run this — all data is safe on deactivate.
+ * Runs only when the plugin is deleted from WordPress admin (Plugins > Delete).
+ * Deactivating the plugin does not run this file, so no data is lost on deactivation.
  *
  * This file respects the "Keep data on uninstall" setting.
  * If that option is enabled in Settings, no data will be deleted even on full removal.
@@ -15,13 +15,13 @@ global $wpdb;
 
 // Respect the admin's choice to preserve data
 if ( get_option( 'evda_keep_data_on_uninstall', 0 ) ) {
-    return; // Admin said keep data — do nothing
+    return; // Admin chose to keep data, so do nothing
 }
 
 // ------------------------------------------------------------------
 // 1. Drop custom database tables
 // ------------------------------------------------------------------
-// Table names use $wpdb->prefix (trusted server-side value) — no user input involved.
+// Table names use $wpdb->prefix (trusted server-side value). No user input is involved.
 $evda_emp_table = esc_sql( $wpdb->prefix . 'ev_employees' );
 $evda_doc_table = esc_sql( $wpdb->prefix . 'ev_documents' );
 $wpdb->query( "DROP TABLE IF EXISTS `{$evda_emp_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared

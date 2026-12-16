@@ -2,8 +2,8 @@
 /**
  * Plugin Name:       Employee Verification & Document Authentication
  * Plugin URI:        https://skfreelancers.com/
- * Description:       Manage employees, issue verifiable internship and experience letters with QR codes, and let visitors verify staff and documents on your website using simple shortcodes.
- * Version:           1.4.1
+ * Description:       Issue experience, internship and other HR letters with QR codes, and let anyone check on your website if a letter or employee is genuine. Add employees, generate letters, and place two shortcodes on your pages.
+ * Version:           1.4.2
  * Requires at least: 5.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '1.4.1' );
+define( 'EVDA_VERSION',     '1.4.2' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );
@@ -58,7 +58,7 @@ function evda_init() {
     EVDA_PDF::register_endpoint();
 }
 
-// Seed Other Letter types lazily on admin_init — never fires during activation.
+// Seed Other Letter types on admin_init so this never runs during activation.
 add_action( 'admin_init', 'evda_seed_letter_types' );
 function evda_seed_letter_types() {
     if ( false === get_option( EVDA_LetterTypes::OPTION_KEY, false ) ) {
@@ -155,7 +155,7 @@ function evda_reseed_lt_templates() {
         wp_send_json_error( 'Unauthorized' );
     }
     EVDA_LetterTypes::force_reseed_templates();
-    wp_send_json_success( array( 'message' => 'All letter templates reset to professional defaults.' ) );
+    wp_send_json_success( array( 'message' => 'Letter templates and email text have been reset to the defaults.' ) );
 }
 
 add_action( 'wp_ajax_evda_get_lt_data', 'evda_get_lt_data' );
