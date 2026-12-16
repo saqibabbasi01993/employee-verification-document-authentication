@@ -151,6 +151,9 @@
 .evda-result__org { margin-block-end: 12px; }
 .evda-result__logo { display: block; max-width: 180px; max-height: 60px; width: auto; height: auto; object-fit: contain; }
 .evda-result__link { margin: 12px 0 0; }
+.evda-result__photo { margin-block-end: 12px; }
+.evda-result__photo img { display: block; width: 110px; height: 132px; object-fit: cover; border-radius: 6px; border: 1px solid #dcdcde; }
+.evda-result__photo small { display: block; margin-top: 4px; color: #646970; font-size: 12px; }
 .evda-result__link a { color: var(--evda-accent); font-weight: 600; }
 .evda-result__actions {
     display: flex;

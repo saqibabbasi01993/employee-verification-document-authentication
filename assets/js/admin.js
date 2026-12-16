@@ -176,7 +176,18 @@
         $('#ev-modal-leaving').val(today);
         $('#ev-modal-intern-end').val(today);
 
-        if (type === 'internship') {
+        $('#ev-modal-idcard-wrap').hide();
+        $('#ev-modal-confirm').text( type === 'evda_id_card' ? __( 'Generate ID Card', 'employee-verification-document-authentication' ) : __( 'Generate Letter', 'employee-verification-document-authentication' ) );
+        if (type === 'evda_id_card') {
+            // Employee ID card (1.9.0).
+            $('#ev-modal-title').text( __( 'Generate Employee ID Card', 'employee-verification-document-authentication' ) );
+            /* translators: %s: employee name and ID */
+            $('#ev-modal-desc').text( sprintf( __( 'This will issue an ID card for %s, with its own verification ID and QR code.', 'employee-verification-document-authentication' ), ( $(this).data('empname') ? $(this).data('empname') + ' (' + empid + ')' : empid ) ) );
+            $('#ev-modal-intern-wrap').hide();
+            $('#ev-modal-leaving-wrap').hide();
+            $('#ev-modal-idcard-photo').toggle( String( $(this).data('photo') ) === '0' );
+            $('#ev-modal-idcard-wrap').show();
+        } else if (type === 'internship') {
             $('#ev-modal-title').text( __( 'Generate Internship Completion Letter', 'employee-verification-document-authentication' ) );
             /* translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically. */
             $('#ev-modal-desc').text( sprintf( __( 'This will generate an Internship Completion Letter for %s. Please confirm or adjust the internship dates below.', 'employee-verification-document-authentication' ), empid ) );
@@ -208,9 +219,12 @@
         var internStart = $('#ev-modal-intern-start').val();
         var internEnd   = $('#ev-modal-intern-end').val();
         var $btn        = $(this);
+        var isCard      = ( type === 'evda_id_card' );
+        var btnLabel    = isCard ? __( 'Generate ID Card', 'employee-verification-document-authentication' ) : __( 'Generate Letter', 'employee-verification-document-authentication' );
+        if ( isCard ) { leaving = ''; internStart = ''; internEnd = ''; }
 
         $btn.prop('disabled', true).text( __( 'Generating...', 'employee-verification-document-authentication' ) );
-        $('#ev-modal-result').html( $( '<em style="color:#666;">' ).text( __( 'Please wait, generating letter...', 'employee-verification-document-authentication' ) ) );
+        $('#ev-modal-result').html( $( '<em style="color:#666;">' ).text( isCard ? __( 'Please wait, issuing the ID card...', 'employee-verification-document-authentication' ) : __( 'Please wait, generating letter...', 'employee-verification-document-authentication' ) ) );
 
         $.post(EVDA.ajax_url, {
             action:       'evda_generate_document',
@@ -222,16 +236,16 @@
             valid_until:  $('#ev-modal-valid-until').val() || '',
             nonce:        EVDA.nonce
         }, function (res) {
-            $btn.prop('disabled', false).text( __( 'Generate Letter', 'employee-verification-document-authentication' ) );
+            $btn.prop('disabled', false).text( btnLabel );
             if (res.success) {
                 var d = res.data;
                 $('#ev-modal-result').html(
                     '<div style="background:#f0fff4;border:1px solid #28a745;border-radius:6px;padding:16px;margin-top:4px;">' +
-                    '<div style="color:#155724;font-weight:700;font-size:15px;margin-bottom:10px;">' + evdaEsc( __( 'Letter Generated Successfully!', 'employee-verification-document-authentication' ) ) + '</div>' +
+                    '<div style="color:#155724;font-weight:700;font-size:15px;margin-bottom:10px;">' + evdaEsc( isCard ? __( 'ID Card Issued Successfully!', 'employee-verification-document-authentication' ) : __( 'Letter Generated Successfully!', 'employee-verification-document-authentication' ) ) + '</div>' +
                     '<div style="margin-bottom:8px;"><strong>' + evdaEsc( __( 'Verification ID:', 'employee-verification-document-authentication' ) ) + '</strong><br>' +
                     '<code style="font-size:14px;background:#e9ecef;padding:3px 8px;border-radius:3px;">' + evdaEsc( d.verification_id ) + '</code></div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
-                    '<a href="' + evdaEsc( d.pdf_url ) + '" target="_blank" class="button button-primary">' + evdaEsc( __( 'Open Letter', 'employee-verification-document-authentication' ) ) + '</a>' +
+                    '<a href="' + evdaEsc( d.pdf_url ) + '" target="_blank" class="button button-primary">' + evdaEsc( isCard ? __( 'Open and Print ID Card', 'employee-verification-document-authentication' ) : __( 'Open Letter', 'employee-verification-document-authentication' ) ) + '</a>' +
                     '<a href="' + evdaEsc( d.verify_url ) + '" target="_blank" class="button">' + evdaEsc( __( 'Verify Link', 'employee-verification-document-authentication' ) ) + '</a>' +
                     '</div></div>'
                 );
@@ -240,7 +254,7 @@
                 $('#ev-modal-result').html('<div style="color:red;padding:10px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:6px;">' + evdaEsc( sprintf( __( 'Error: %s', 'employee-verification-document-authentication' ), res.data ) ) + '</div>');
             }
         }).fail(function (xhr) {
-            $btn.prop('disabled', false).text( __( 'Generate Letter', 'employee-verification-document-authentication' ) );
+            $btn.prop('disabled', false).text( btnLabel );
             /* translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically. */
             $('#ev-modal-result').html('<div style="color:red;">' + evdaEsc( sprintf( __( 'Server error (HTTP %s)', 'employee-verification-document-authentication' ), xhr.status ) ) + '</div>');
         });

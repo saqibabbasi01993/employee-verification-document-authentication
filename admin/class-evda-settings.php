@@ -9,7 +9,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  * one tab never changes another. Option keys are exactly those of earlier
  * versions (rule D8).
  *
- * Tabs: General, Verification, Letters, Email, Advanced, Tools. Add-ons can add
+ * Tabs: General, Verification, Letters, ID Cards (1.9.0), Email, Advanced, Tools. Add-ons can add
  * tabs with the "evda_settings_tabs" filter; see register_addon_tabs().
  */
 class EVDA_Settings {
@@ -44,6 +44,7 @@ class EVDA_Settings {
             'general'      => __( 'General', 'employee-verification-document-authentication' ),
             'verification' => __( 'Verification', 'employee-verification-document-authentication' ),
             'letters'      => __( 'Letters', 'employee-verification-document-authentication' ),
+            'id_cards'     => __( 'ID Cards', 'employee-verification-document-authentication' ),
             'email'        => __( 'Email', 'employee-verification-document-authentication' ),
             'advanced'     => __( 'Advanced', 'employee-verification-document-authentication' ),
             'tools'        => __( 'Tools', 'employee-verification-document-authentication' ),
@@ -142,6 +143,14 @@ class EVDA_Settings {
         }
         foreach ( self::STYLE_KEYS as $key ) {
             $defs[ 'evda_letter_style_' . $key ] = array( 'letters', 'sanitize_text_field' );
+        }
+        // ID cards (1.9.0): new options only.
+        foreach ( EVDA_ID_Card::option_definitions() as $option => $def ) {
+            $callback = $def[1];
+            if ( null === $callback ) {
+                $callback = 0 === strpos( $option, 'evda_reference_pattern_' ) ? array( __CLASS__, 'sanitize_reference_pattern' ) : array( __CLASS__, 'sanitize_html' );
+            }
+            $defs[ $option ] = array( 'id_cards', $callback );
         }
         foreach ( EVDA_LetterTypes::RESERVED_SLUGS as $slug ) {
             $defs[ 'evda_letter_template_' . $slug ]   = array( 'letters', array( __CLASS__, 'sanitize_html' ) );
@@ -388,6 +397,20 @@ class EVDA_Settings {
 
     public static function sanitize_custom_fields( $value ) {
         $value  = is_array( $value ) ? $value : array();
+        // WordPress sanitizes an option twice when it is saved for the first time
+        // (update_option() then add_option()). The second pass receives the list
+        // returned by the first, so that format is accepted too (fixed in 1.9.0:
+        // before, the very first save of custom fields stored an empty list).
+        if ( ! isset( $value['label'] ) && ! isset( $value['key'] ) ) {
+            $pairs = array( 'label' => array(), 'key' => array() );
+            foreach ( $value as $item ) {
+                if ( is_array( $item ) ) {
+                    $pairs['label'][] = (string) ( $item['label'] ?? '' );
+                    $pairs['key'][]   = (string) ( $item['key'] ?? '' );
+                }
+            }
+            $value = $pairs;
+        }
         $labels = isset( $value['label'] ) ? (array) $value['label'] : array();
         $keys   = isset( $value['key'] ) ? (array) $value['key'] : array();
         $defs   = array();
@@ -578,7 +601,7 @@ class EVDA_Settings {
         $header_info      = get_option('evda_letter_header_info', '');
 
         $letter_ph = '{employee_name}, {employee_id}, {father_name}, {cnic}, {position}, {department}, {company}, {joining_date}, {leaving_date}, {intern_start}, {intern_end}, {issue_date}, {verification_id}, {reference_no}, {date_of_birth}, {tasks_section}, {custom_fields}';
-        $email_ph  = '{employee_name}, {employee_id}, {position}, {department}, {company}, {issue_date}, {verification_id}, {reference_no}, {verify_url}, {letter_type}';
+        $email_ph  = '{employee_name}, {employee_id}, {position}, {department}, {company}, {issue_date}, {verification_id}, {reference_no}, {verify_url}, {document_url}, {letter_type}';
 
         $fonts = array(
             'Segoe UI, Arial, sans-serif'  => __( 'Segoe UI (Default)', 'employee-verification-document-authentication' ),
@@ -794,6 +817,12 @@ class EVDA_Settings {
 <?php
                             break;
                         case 'letters':
+                            /**
+                             * Fires at the top of Settings > Letters, inside its form (1.9.2). Add-ons
+                             * print extra fields here and register their options in the group
+                             * "evda_settings_letters" (the Pro add-on's letter designs).
+                             */
+                            do_action( 'evda_letter_settings' );
                             ?>
             <h2 id="evda-templates"><?php esc_html_e( 'Letter templates', 'employee-verification-document-authentication' ); ?></h2>
             <div class="ev-ph-box"><strong><?php esc_html_e( 'Available Placeholders:', 'employee-verification-document-authentication' ); ?></strong><br><?php echo esc_html($letter_ph); ?></div>
@@ -1094,6 +1123,9 @@ class EVDA_Settings {
                 </p>
             </div>
 <?php
+                            break;
+                        case 'id_cards':
+                            EVDA_ID_Card::render_settings();
                             break;
                         case 'email':
                             ?>

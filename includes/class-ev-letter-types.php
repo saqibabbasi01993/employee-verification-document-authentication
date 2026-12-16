@@ -40,6 +40,9 @@ class EVDA_LetterTypes {
         if ( 'experience' === $slug ) {
             return __( 'Experience Letter', 'employee-verification-document-authentication' );
         }
+        if ( EVDA_ID_Card::TYPE === $slug ) {
+            return EVDA_ID_Card::label();
+        }
         $type = self::get_by_slug( $slug );
         if ( $type && ! empty( $type['name'] ) ) {
             return $type['name'];
@@ -58,6 +61,9 @@ class EVDA_LetterTypes {
         $slug = sanitize_key( $slug );
         if ( in_array( $slug, self::RESERVED_SLUGS, true ) ) {
             return absint( get_option( 'evda_validity_days_' . $slug, 0 ) );
+        }
+        if ( EVDA_ID_Card::TYPE === $slug ) {
+            return EVDA_ID_Card::validity_days();
         }
         $type = self::get_by_slug( $slug );
         return $type ? absint( $type['validity_days'] ?? 0 ) : 0;
@@ -104,7 +110,7 @@ class EVDA_LetterTypes {
         if ( ! preg_match( '/^[a-z][a-z0-9_]{1,49}$/', $slug ) ) {
             return __( 'The slug must start with a letter and use only lowercase letters, numbers and underscores (2 to 50 characters).', 'employee-verification-document-authentication' );
         }
-        if ( in_array( $slug, self::RESERVED_SLUGS, true ) ) {
+        if ( in_array( $slug, self::RESERVED_SLUGS, true ) || ( ! $is_edit && EVDA_ID_Card::TYPE === $slug ) ) {
             return __( 'This slug is used by a built-in letter. Please choose a different one.', 'employee-verification-document-authentication' );
         }
 

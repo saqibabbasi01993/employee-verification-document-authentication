@@ -61,6 +61,15 @@
     border-color: #2e7d32 !important;
 }
 .ev-btn-exp:hover { background: #1b5e20 !important; }
+/* ID card (1.9.0) */
+.evda-btn-idcard {
+    background: #4a3b8f !important;
+    color: #fff !important;
+    border-color: #3a2d75 !important;
+}
+.evda-btn-idcard:hover { background: #3a2d75 !important; }
+.evda-idcard-cell .ev-letter-actions { line-height: 1.9; }
+.evda-muted { color: #aaa; font-size: 12px; }
 
 /* Modal improvements */
 .ev-modal-content {

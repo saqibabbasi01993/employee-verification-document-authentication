@@ -203,6 +203,8 @@ class EVDA_Admin {
         $total     = EVDA_Employee::count( $filter );
         // All letters for the employees on this page in one query (instead of one query per employee).
         $docs_map  = EVDA_Document::get_both_for_many( wp_list_pluck( (array) $employees, 'employee_id' ) );
+        // Current ID card of each employee on this page (1.9.0), also in one query.
+        $cards_map = EVDA_ID_Card::for_employees( wp_list_pluck( (array) $employees, 'employee_id' ) );
         $archived_count = EVDA_Database::schema_ready() ? EVDA_Employee::count( array( 'archived' => 'archived' ) ) : 0;
         $pages     = ceil( $total / $per_page );
         $depts     = EVDA_Employee::get_departments();
@@ -377,6 +379,7 @@ class EVDA_Admin {
                         <th><?php esc_html_e( 'Name', 'employee-verification-document-authentication' ); ?></th>
                         <th><?php esc_html_e( 'Position / Dept', 'employee-verification-document-authentication' ); ?></th>
                         <th><?php esc_html_e( 'Status', 'employee-verification-document-authentication' ); ?></th>
+                        <th class="evda-th-center">🪪 <?php esc_html_e( 'ID Card', 'employee-verification-document-authentication' ); ?></th>
                         <th class="evda-th-center">🎓 <?php esc_html_e( 'Internship Letter', 'employee-verification-document-authentication' ); ?></th>
                         <th class="evda-th-center">💼 <?php esc_html_e( 'Experience Letter', 'employee-verification-document-authentication' ); ?></th>
                         <th class="evda-th-center">📄 <?php esc_html_e( 'Other Letters', 'employee-verification-document-authentication' ); ?></th>
@@ -385,7 +388,7 @@ class EVDA_Admin {
                 </thead>
                 <tbody>
                 <?php if ( empty( $employees ) ) : ?>
-                    <tr><td colspan="10" class="evda-td-center"><?php esc_html_e( 'No employees found.', 'employee-verification-document-authentication' ); ?></td></tr>
+                    <tr><td colspan="11" class="evda-td-center"><?php esc_html_e( 'No employees found.', 'employee-verification-document-authentication' ); ?></td></tr>
                 <?php else : ?>
                     <?php
                     $evda_other_types = EVDA_LetterTypes::get_active();
@@ -405,6 +408,7 @@ class EVDA_Admin {
                         <td><strong><?php echo esc_html($emp->full_name); ?></strong></td>
                         <td><span class="evda-pos-text"><?php echo esc_html($emp->position); ?></span><br><small class="evda-dept-text"><?php echo esc_html($emp->department); ?></small></td>
                         <td><span class="ev-status ev-status-<?php echo esc_attr(strtolower(str_replace(' ','-',$emp->status))); ?>"><?php echo esc_html( EVDA_Shortcodes::employee_status_label( $emp->status ) ); ?></span></td>
+                        <td class="ev-letter-cell evda-th-center evda-idcard-cell"><?php EVDA_ID_Card::render_cell( $emp, $cards_map[ $emp->employee_id ] ?? null ); ?></td>
 
                         <?php foreach ( $evda_letter_cells as $evda_type => $evda_cell ) :
                             $evda_doc = $evda_cell[0]; ?>
@@ -540,6 +544,14 @@ class EVDA_Admin {
                         <label class="evda-modal-label">📅 <?php esc_html_e( 'Last Working Day (Leaving Date):', 'employee-verification-document-authentication' ); ?></label>
                         <input type="date" id="ev-modal-leaving" class="evda-modal-date-input">
                         <small class="evda-modal-hint"><?php esc_html_e( 'This will appear on the experience letter.', 'employee-verification-document-authentication' ); ?></small>
+                    </div>
+                </div>
+
+                <!-- ID card (1.9.0) -->
+                <div id="ev-modal-idcard-wrap" class="evda-hidden">
+                    <div class="evda-modal-leaving-box">
+                        <p class="evda-modal-hint" id="ev-modal-idcard-photo" style="display:none;color:#996800;">⚠️ <?php esc_html_e( 'This employee has no photo, so the card will show their initials instead. To add a photo, cancel and edit the employee first.', 'employee-verification-document-authentication' ); ?></p>
+                        <small class="evda-modal-hint"><?php esc_html_e( 'The card shows the employee\'s current name, position, photo and the details chosen under Settings > ID Cards. They are fixed on the card when it is issued.', 'employee-verification-document-authentication' ); ?></small>
                     </div>
                 </div>
 
@@ -1220,6 +1232,7 @@ class EVDA_Admin {
             'internship' => EVDA_LetterTypes::validity_days( 'internship' ),
             'experience' => EVDA_LetterTypes::validity_days( 'experience' ),
         );
+        $map[ EVDA_ID_Card::TYPE ] = EVDA_ID_Card::validity_days();
         foreach ( EVDA_LetterTypes::get_all() as $type ) {
             if ( ! empty( $type['slug'] ) ) {
                 $map[ $type['slug'] ] = EVDA_LetterTypes::validity_days( $type['slug'] );
@@ -1283,6 +1296,10 @@ class EVDA_Admin {
             }
         }
 
+        // An ID card (1.9.0) has no leaving date.
+        if ( EVDA_ID_Card::is_card( $type ) ) {
+            $leaving_date = '';
+        }
         $extra  = self::apply_valid_until( array( 'leaving_date' => $leaving_date ) );
         $result = EVDA_Document::create( $employee_id, $type, $extra );
 

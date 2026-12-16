@@ -2,41 +2,41 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.8.6\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.2\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "MIME-Version: 1.0\n"
 "Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
-"POT-Creation-Date: 2026-11-19T17:38:59+00:00\n"
+"POT-Creation-Date: 2026-11-24T01:40:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
-"X-Generator: WP-CLI 2.11.0\n"
+"X-Generator: WP-CLI 2.12.0\n"
 "X-Domain: employee-verification-document-authentication\n"
 
 #. Plugin Name of the plugin
-#: employee-verification.php
+#: employee-verification.php:3
 #: includes/class-evda-privacy.php:258
 msgid "Employee Verification & Document Authentication"
 msgstr ""
 
 #. Plugin URI of the plugin
-#: employee-verification.php
+#: employee-verification.php:4
 msgid "https://skfreelancers.com/"
 msgstr ""
 
 #. Description of the plugin
-#: employee-verification.php
-msgid "Issue experience, internship and other HR letters with QR codes, and let anyone check on your website if a letter or employee is genuine. Add employees, generate letters, and place two shortcodes on your pages."
+#: employee-verification.php:5
+msgid "Issue experience letters, salary certificates and other HR letters with a QR code that banks, embassies and employers scan to confirm they're genuine on your own website. Cut verification calls, catch fake letters, and keep your data on your own site."
 msgstr ""
 
 #. Author of the plugin
-#: employee-verification.php
+#: employee-verification.php:9
 msgid "SKFreelancers"
 msgstr ""
 
 #. Author URI of the plugin
-#: employee-verification.php
+#: employee-verification.php:10
 msgid "https://skfreelancers.com"
 msgstr ""
 
@@ -52,13 +52,13 @@ msgstr ""
 
 #: admin/class-ev-admin.php:50
 #: admin/class-ev-admin.php:103
-#: admin/class-ev-admin.php:211
+#: admin/class-ev-admin.php:213
 #: admin/class-evda-pro-promo.php:53
 msgid "Employees"
 msgstr ""
 
 #: admin/class-ev-admin.php:51
-#: admin/class-evda-pro-promo.php:56
+#: admin/class-evda-pro-promo.php:57
 msgid "Documents"
 msgstr ""
 
@@ -72,7 +72,7 @@ msgid "Import Letters"
 msgstr ""
 
 #: admin/class-ev-admin.php:53
-#: admin/class-ev-admin.php:960
+#: admin/class-ev-admin.php:972
 msgid "Email Log"
 msgstr ""
 
@@ -83,7 +83,7 @@ msgstr ""
 
 #: admin/class-ev-admin.php:55
 #: admin/class-ev-admin.php:132
-#: admin/class-evda-settings.php:595
+#: admin/class-evda-settings.php:618
 msgid "Settings"
 msgstr ""
 
@@ -116,7 +116,7 @@ msgid "Quick Links"
 msgstr ""
 
 #: admin/class-ev-admin.php:127
-#: admin/class-ev-admin.php:597
+#: admin/class-ev-admin.php:609
 msgid "Add Employee"
 msgstr ""
 
@@ -129,7 +129,7 @@ msgid "View All Documents"
 msgstr ""
 
 #: admin/class-ev-admin.php:133
-#: admin/class-evda-pro-promo.php:66
+#: admin/class-evda-pro-promo.php:67
 msgid "Backup"
 msgstr ""
 
@@ -166,9 +166,9 @@ msgid "To change the layout of the public pages, copy a file from the plugin's t
 msgstr ""
 
 #: admin/class-ev-admin.php:157
-#: admin/class-ev-admin.php:793
-#: admin/class-evda-pro-promo.php:72
-#: admin/class-evda-settings.php:531
+#: admin/class-ev-admin.php:805
+#: admin/class-evda-pro-promo.php:73
+#: admin/class-evda-settings.php:554
 #: includes/class-evda-audit-log.php:339
 #: includes/class-evda-backup.php:359
 msgid "You do not have permission to access this page."
@@ -179,133 +179,136 @@ msgstr ""
 msgid "Security check failed."
 msgstr ""
 
-#: admin/class-ev-admin.php:212
+#: admin/class-ev-admin.php:214
 msgid "Add New"
 msgstr ""
 
-#: admin/class-ev-admin.php:217
-#: admin/class-evda-settings.php:1346
-#: admin/class-evda-settings.php:1362
+#: admin/class-ev-admin.php:219
+#: admin/class-evda-settings.php:1378
+#: admin/class-evda-settings.php:1394
 #: includes/class-ev-shortcodes.php:466
 msgid "Active"
 msgstr ""
 
-#: admin/class-ev-admin.php:218
+#: admin/class-ev-admin.php:220
 #: includes/class-evda-audit-log.php:240
 msgid "Archived"
 msgstr ""
 
-#: admin/class-ev-admin.php:222
+#: admin/class-ev-admin.php:224
 msgid "Archived employees are hidden from the employee list and the public employee lookup. Their letters stay verifiable."
 msgstr ""
 
-#: admin/class-ev-admin.php:237
+#: admin/class-ev-admin.php:239
 msgid "Search name or ID…"
 msgstr ""
 
-#: admin/class-ev-admin.php:241
+#: admin/class-ev-admin.php:243
 msgid "All Departments"
 msgstr ""
 
-#: admin/class-ev-admin.php:250
+#: admin/class-ev-admin.php:252
 msgid "All Statuses"
 msgstr ""
 
-#: admin/class-ev-admin.php:259
-#: admin/class-evda-documents-table.php:248
+#: admin/class-ev-admin.php:261
+#: admin/class-evda-documents-table.php:249
 msgid "Filter"
 msgstr ""
 
-#: admin/class-ev-admin.php:264
+#: admin/class-ev-admin.php:266
 msgid "Clear"
 msgstr ""
 
-#: admin/class-ev-admin.php:286
+#: admin/class-ev-admin.php:288
 msgid "Export CSV"
 msgstr ""
 
-#: admin/class-ev-admin.php:292
+#: admin/class-ev-admin.php:294
 msgid "What to do when an Employee ID in the file already exists"
 msgstr ""
 
-#: admin/class-ev-admin.php:293
+#: admin/class-ev-admin.php:295
 msgid "Skip existing employees"
 msgstr ""
 
-#: admin/class-ev-admin.php:294
+#: admin/class-ev-admin.php:296
 msgid "Update existing employees"
 msgstr ""
 
-#: admin/class-ev-admin.php:297
+#: admin/class-ev-admin.php:299
 msgid "Import CSV"
 msgstr ""
 
-#: admin/class-ev-admin.php:299
+#: admin/class-ev-admin.php:301
 msgid "Sample file"
 msgstr ""
 
-#: admin/class-ev-admin.php:308
+#: admin/class-ev-admin.php:310
 msgid "Filtering by:"
 msgstr ""
 
 #. translators: %d = number of employees matching the current filter
-#: admin/class-ev-admin.php:322
+#: admin/class-ev-admin.php:324
+#, php-format
 msgid "%d employee(s) found"
 msgstr ""
 
-#: admin/class-ev-admin.php:328
+#: admin/class-ev-admin.php:330
 msgid "CSV Import headers: employee_id, full_name, position, department, joining_date, intern_start, intern_end, status"
 msgstr ""
 
-#: admin/class-ev-admin.php:348
+#: admin/class-ev-admin.php:350
 msgid "Select bulk action"
 msgstr ""
 
-#: admin/class-ev-admin.php:350
+#: admin/class-ev-admin.php:352
 msgid "Bulk actions"
 msgstr ""
 
-#: admin/class-ev-admin.php:355
+#: admin/class-ev-admin.php:357
 msgid "Apply"
 msgstr ""
 
-#: admin/class-ev-admin.php:373
+#: admin/class-ev-admin.php:375
 msgid "Select all"
 msgstr ""
 
-#: admin/class-ev-admin.php:375
+#: admin/class-ev-admin.php:377
 #: includes/class-evda-lookup.php:20
 #: includes/class-evda-privacy.php:120
 msgid "Photo"
 msgstr ""
 
-#: admin/class-ev-admin.php:376
-#: admin/class-ev-admin.php:608
-#: admin/class-evda-settings.php:637
-#: includes/class-ev-letter-types.php:433
+#: admin/class-ev-admin.php:378
+#: admin/class-ev-admin.php:620
+#: admin/class-evda-settings.php:660
+#: includes/class-ev-letter-types.php:439
 #: includes/class-ev-shortcodes.php:293
 #: includes/class-ev-shortcodes.php:390
+#: includes/class-evda-id-card.php:289
 #: includes/class-evda-lookup.php:21
 #: includes/class-evda-privacy.php:106
 msgid "Employee ID"
 msgstr ""
 
-#: admin/class-ev-admin.php:377
+#: admin/class-ev-admin.php:379
+#: includes/class-evda-id-card.php:288
 msgid "Name"
 msgstr ""
 
-#: admin/class-ev-admin.php:378
+#: admin/class-ev-admin.php:380
 msgid "Position / Dept"
 msgstr ""
 
-#: admin/class-ev-admin.php:379
-#: admin/class-ev-admin.php:686
-#: admin/class-ev-admin.php:849
-#: admin/class-ev-admin.php:974
+#: admin/class-ev-admin.php:381
+#: admin/class-ev-admin.php:698
+#: admin/class-ev-admin.php:861
+#: admin/class-ev-admin.php:986
 #: admin/class-ev-import.php:131
 #: admin/class-evda-documents-table.php:56
-#: admin/class-evda-settings.php:1335
-#: admin/class-evda-settings.php:1443
+#: admin/class-evda-settings.php:1367
+#: admin/class-evda-settings.php:1475
 #: includes/class-ev-shortcodes.php:402
 #: includes/class-ev-shortcodes.php:547
 #: includes/class-evda-lookup.php:26
@@ -314,315 +317,336 @@ msgstr ""
 msgid "Status"
 msgstr ""
 
-#: admin/class-ev-admin.php:380
-#: admin/class-ev-admin.php:395
+#: admin/class-ev-admin.php:382
+msgid "ID Card"
+msgstr ""
+
+#: admin/class-ev-admin.php:383
+#: admin/class-ev-admin.php:398
 msgid "Internship Letter"
 msgstr ""
 
-#: admin/class-ev-admin.php:381
-#: admin/class-ev-admin.php:396
-#: admin/class-evda-settings.php:810
-#: admin/class-evda-settings.php:820
+#: admin/class-ev-admin.php:384
+#: admin/class-ev-admin.php:399
+#: admin/class-evda-settings.php:839
+#: admin/class-evda-settings.php:849
 #: includes/class-ev-letter-types.php:41
 msgid "Experience Letter"
 msgstr ""
 
-#: admin/class-ev-admin.php:382
-#: admin/class-ev-admin.php:450
+#: admin/class-ev-admin.php:385
+#: admin/class-ev-admin.php:454
 msgid "Other Letters"
 msgstr ""
 
-#: admin/class-ev-admin.php:383
+#: admin/class-ev-admin.php:386
 #: admin/class-ev-import.php:131
-#: admin/class-evda-settings.php:1338
+#: admin/class-evda-settings.php:1370
 msgid "Actions"
 msgstr ""
 
-#: admin/class-ev-admin.php:388
+#: admin/class-ev-admin.php:391
 msgid "No employees found."
 msgstr ""
 
 #. translators: %s: employee name
-#: admin/class-ev-admin.php:401
+#: admin/class-ev-admin.php:404
+#, php-format
 msgid "Select %s"
 msgstr ""
 
-#: admin/class-ev-admin.php:415
+#: admin/class-ev-admin.php:419
 #: includes/class-evda-audit-log.php:225
+#: includes/class-evda-id-card.php:587
+#: includes/class-evda-id-card.php:891
 msgid "Issued"
 msgstr ""
 
-#: admin/class-ev-admin.php:419
+#: admin/class-ev-admin.php:423
 msgid "View"
 msgstr ""
 
-#: admin/class-ev-admin.php:421
+#: admin/class-ev-admin.php:425
 #: admin/class-ev-import.php:147
+#: includes/class-evda-id-card.php:875
 msgid "Verify"
 msgstr ""
 
 #. translators: 1: letter type, 2: employee name
-#: admin/class-ev-admin.php:424
+#: admin/class-ev-admin.php:428
+#, php-format
 msgid "%1$s for %2$s"
 msgstr ""
 
 #. translators: 1: letter type, 2: employee name
-#: admin/class-ev-admin.php:425
-#: admin/class-ev-admin.php:477
+#: admin/class-ev-admin.php:429
+#: admin/class-ev-admin.php:481
 #: admin/class-evda-documents-table.php:164
-#: admin/class-evda-settings.php:1386
-#: assets/js/admin.js:382
+#: admin/class-evda-settings.php:1418
+#: assets/js/admin.js:396
 msgid "Delete"
 msgstr ""
 
-#: admin/class-ev-admin.php:438
+#: admin/class-ev-admin.php:442
+#: includes/class-evda-id-card.php:914
 msgid "Generate"
 msgstr ""
 
-#: admin/class-ev-admin.php:472
-#: admin/class-evda-settings.php:1381
+#: admin/class-ev-admin.php:476
+#: admin/class-evda-settings.php:1413
 msgid "Edit"
 msgstr ""
 
-#: admin/class-ev-admin.php:474
+#: admin/class-ev-admin.php:478
 #: includes/class-evda-backup.php:403
 msgid "Restore"
 msgstr ""
 
-#: admin/class-ev-admin.php:475
+#: admin/class-ev-admin.php:479
 msgid "Delete permanently"
 msgstr ""
 
-#: admin/class-ev-admin.php:521
+#: admin/class-ev-admin.php:525
 msgid "Generate Document"
 msgstr ""
 
-#: admin/class-ev-admin.php:529
+#: admin/class-ev-admin.php:533
 msgid "Internship Start Date:"
 msgstr ""
 
-#: admin/class-ev-admin.php:531
+#: admin/class-ev-admin.php:535
 msgid "Internship End / Completion Date:"
 msgstr ""
 
-#: admin/class-ev-admin.php:533
+#: admin/class-ev-admin.php:537
 msgid "These will appear on the internship completion letter."
 msgstr ""
 
-#: admin/class-ev-admin.php:540
+#: admin/class-ev-admin.php:544
 msgid "Last Working Day (Leaving Date):"
 msgstr ""
 
-#: admin/class-ev-admin.php:542
+#: admin/class-ev-admin.php:546
 msgid "This will appear on the experience letter."
 msgstr ""
 
-#: admin/class-ev-admin.php:547
-msgid "Valid until (optional):"
-msgstr ""
-
-#: admin/class-ev-admin.php:549
-msgid "Filled in from the letter type's default validity (Settings > Letters). Change it, or clear it for a letter that never expires."
-msgstr ""
-
 #: admin/class-ev-admin.php:553
-#: admin/class-ev-admin.php:576
-#: assets/js/admin.js:225
-#: assets/js/admin.js:243
-#: assets/js/admin.js:703
-#: assets/js/admin.js:759
-#: assets/js/admin.js:774
-msgid "Generate Letter"
+msgid "This employee has no photo, so the card will show their initials instead. To add a photo, cancel and edit the employee first."
 msgstr ""
 
 #: admin/class-ev-admin.php:554
-#: admin/class-ev-admin.php:579
-#: admin/class-evda-settings.php:1553
+msgid "The card shows the employee's current name, position, photo and the details chosen under Settings > ID Cards. They are fixed on the card when it is issued."
+msgstr ""
+
+#: admin/class-ev-admin.php:559
+msgid "Valid until (optional):"
+msgstr ""
+
+#: admin/class-ev-admin.php:561
+msgid "Filled in from the letter type's default validity (Settings > Letters). Change it, or clear it for a letter that never expires."
+msgstr ""
+
+#: admin/class-ev-admin.php:565
+#: admin/class-ev-admin.php:588
+#: assets/js/admin.js:180
+#: assets/js/admin.js:223
+#: assets/js/admin.js:717
+#: assets/js/admin.js:773
+#: assets/js/admin.js:788
+msgid "Generate Letter"
+msgstr ""
+
+#: admin/class-ev-admin.php:566
+#: admin/class-ev-admin.php:591
+#: admin/class-evda-settings.php:1585
 msgid "Cancel"
 msgstr ""
 
-#: admin/class-ev-admin.php:570
+#: admin/class-ev-admin.php:582
 msgid "Valid until (optional)"
 msgstr ""
 
-#: admin/class-ev-admin.php:572
+#: admin/class-ev-admin.php:584
 msgid "Filled in from this letter type's default validity. Clear it for a letter that never expires."
 msgstr ""
 
-#: admin/class-ev-admin.php:597
+#: admin/class-ev-admin.php:609
 msgid "Edit Employee"
 msgstr ""
 
-#: admin/class-ev-admin.php:598
+#: admin/class-ev-admin.php:610
 msgid "Back to list"
 msgstr ""
 
-#: admin/class-ev-admin.php:605
+#: admin/class-ev-admin.php:617
 msgid "Basic Information"
 msgstr ""
 
 #. translators: example employee ID
-#: admin/class-ev-admin.php:611
+#: admin/class-ev-admin.php:623
 #: includes/class-ev-shortcodes.php:299
 msgid "e.g. EMP-001"
 msgstr ""
 
-#: admin/class-ev-admin.php:614
-#: admin/class-evda-settings.php:645
+#: admin/class-ev-admin.php:626
+#: admin/class-evda-settings.php:668
 #: includes/class-ev-shortcodes.php:294
 msgid "Full Name"
 msgstr ""
 
-#: admin/class-ev-admin.php:619
+#: admin/class-ev-admin.php:631
 msgid "Father Name"
 msgstr ""
 
-#: admin/class-ev-admin.php:622
+#: admin/class-ev-admin.php:634
 msgid "Father's full name"
 msgstr ""
 
-#: admin/class-ev-admin.php:630
+#: admin/class-ev-admin.php:642
 msgid "National identity card number. Change the label under Settings > Verification."
 msgstr ""
 
-#: admin/class-ev-admin.php:635
+#: admin/class-ev-admin.php:647
 msgid "Date of Birth"
 msgstr ""
 
-#: admin/class-ev-admin.php:639
+#: admin/class-ev-admin.php:651
 msgid "Optional. Never shown publicly. Used only when Settings > Verification asks visitors for the date of birth as a second detail, and in the {date_of_birth} placeholder."
 msgstr ""
 
-#: admin/class-ev-admin.php:644
+#: admin/class-ev-admin.php:656
 msgid "Email Address"
 msgstr ""
 
-#: admin/class-ev-admin.php:649
+#: admin/class-ev-admin.php:661
 msgid "Used to auto-send letters when generated."
 msgstr ""
 
-#: admin/class-ev-admin.php:653
+#: admin/class-ev-admin.php:665
 msgid "Profile Photo"
 msgstr ""
 
-#: admin/class-ev-admin.php:657
+#: admin/class-ev-admin.php:669
 msgid "Upload Photo"
 msgstr ""
 
-#: admin/class-ev-admin.php:668
+#: admin/class-ev-admin.php:680
 msgid "Employment Details"
 msgstr ""
 
-#: admin/class-ev-admin.php:671
+#: admin/class-ev-admin.php:683
 #: includes/class-ev-shortcodes.php:393
 #: includes/class-ev-shortcodes.php:541
+#: includes/class-evda-id-card.php:290
 #: includes/class-evda-lookup.php:22
 #: includes/class-evda-privacy.php:112
 msgid "Position"
 msgstr ""
 
-#: admin/class-ev-admin.php:676
-#: includes/class-ev-letter-types.php:435
+#: admin/class-ev-admin.php:688
+#: includes/class-ev-letter-types.php:441
 #: includes/class-ev-shortcodes.php:396
 #: includes/class-ev-shortcodes.php:542
+#: includes/class-evda-id-card.php:138
 #: includes/class-evda-lookup.php:23
 #: includes/class-evda-privacy.php:113
 msgid "Department"
 msgstr ""
 
-#: admin/class-ev-admin.php:681
+#: admin/class-ev-admin.php:693
 #: includes/class-ev-shortcodes.php:399
 msgid "Joining Date"
 msgstr ""
 
-#: admin/class-ev-admin.php:696
+#: admin/class-ev-admin.php:708
 msgid "Internship Start"
 msgstr ""
 
-#: admin/class-ev-admin.php:701
+#: admin/class-ev-admin.php:713
 msgid "Internship End / Completion Date"
 msgstr ""
 
-#: admin/class-ev-admin.php:706
+#: admin/class-ev-admin.php:718
 #: admin/class-ev-import.php:72
 #: includes/class-ev-shortcodes.php:414
 #: includes/class-ev-shortcodes.php:544
 msgid "Leaving Date"
 msgstr ""
 
-#: admin/class-ev-admin.php:710
+#: admin/class-ev-admin.php:722
 msgid "Shown publicly on the Employee Verification page."
 msgstr ""
 
-#: admin/class-ev-admin.php:718
+#: admin/class-ev-admin.php:730
 msgid "Tasks Completed"
 msgstr ""
 
-#: admin/class-ev-admin.php:721
+#: admin/class-ev-admin.php:733
 msgid "Tasks / Responsibilities"
 msgstr ""
 
-#: admin/class-ev-admin.php:724
+#: admin/class-ev-admin.php:736
 msgid "e.g. Virtual Assistant, Data Entry, Email Handling, Social Media Management"
 msgstr ""
 
 #. translators: %s: the {tasks_section} placeholder
-#: admin/class-ev-admin.php:728
+#: admin/class-ev-admin.php:740
+#, php-format
 msgid "Comma-separated list. These appear as a bullet list in the letter using the %s placeholder."
 msgstr ""
 
-#: admin/class-ev-admin.php:739
+#: admin/class-ev-admin.php:751
 msgid "Custom Fields"
 msgstr ""
 
-#: admin/class-ev-admin.php:754
+#: admin/class-ev-admin.php:766
 msgid "Show in letter"
 msgstr ""
 
-#: admin/class-ev-admin.php:763
+#: admin/class-ev-admin.php:775
 msgid "No custom fields defined yet."
 msgstr ""
 
-#: admin/class-ev-admin.php:764
+#: admin/class-ev-admin.php:776
 msgid "Add them under Settings → Advanced."
 msgstr ""
 
-#: admin/class-ev-admin.php:769
+#: admin/class-ev-admin.php:781
 #: assets/js/admin.js:129
 #: assets/js/admin.js:140
 msgid "Save Employee"
 msgstr ""
 
-#: admin/class-ev-admin.php:776
-#: admin/class-ev-admin.php:926
+#: admin/class-ev-admin.php:788
+#: admin/class-ev-admin.php:938
 msgid "Timeline"
 msgstr ""
 
-#: admin/class-ev-admin.php:778
+#: admin/class-ev-admin.php:790
 msgid "This employee is archived."
 msgstr ""
 
-#: admin/class-ev-admin.php:807
-#: admin/class-ev-admin.php:815
+#: admin/class-ev-admin.php:819
+#: admin/class-ev-admin.php:827
 msgid "Issued Documents"
 msgstr ""
 
-#: admin/class-ev-admin.php:807
+#: admin/class-ev-admin.php:819
 msgid "The documents list becomes available after the database update shown at the top of this page."
 msgstr ""
 
-#: admin/class-ev-admin.php:823
+#: admin/class-ev-admin.php:835
 msgid "Search ID, reference or name"
 msgstr ""
 
-#: admin/class-ev-admin.php:835
+#: admin/class-ev-admin.php:847
 msgid "Back to documents"
 msgstr ""
 
-#: admin/class-ev-admin.php:837
-#: admin/class-ev-admin.php:1377
-#: admin/class-ev-admin.php:1400
-#: admin/class-ev-admin.php:1485
+#: admin/class-ev-admin.php:849
+#: admin/class-ev-admin.php:1394
+#: admin/class-ev-admin.php:1417
+#: admin/class-ev-admin.php:1502
 #: includes/class-ev-document.php:370
 #: includes/class-ev-document.php:409
 #: includes/class-ev-document.php:441
@@ -632,408 +656,420 @@ msgstr ""
 msgid "Document not found."
 msgstr ""
 
-#: admin/class-ev-admin.php:844
-#: admin/class-ev-admin.php:974
+#: admin/class-ev-admin.php:856
+#: admin/class-ev-admin.php:986
 #: admin/class-ev-import.php:130
 #: admin/class-evda-documents-table.php:51
-#: includes/class-ev-letter-types.php:438
+#: includes/class-ev-letter-types.php:444
 #: includes/class-ev-shortcodes.php:546
 #: includes/class-ev-shortcodes.php:752
 #: includes/class-evda-audit-log.php:385
+#: includes/class-evda-id-card.php:649
 #: includes/class-evda-privacy.php:142
 msgid "Verification ID"
 msgstr ""
 
-#: admin/class-ev-admin.php:845
-#: admin/class-ev-admin.php:974
+#: admin/class-ev-admin.php:857
+#: admin/class-ev-admin.php:986
 #: admin/class-ev-import.php:130
 #: admin/class-evda-documents-table.php:53
 msgid "Type"
 msgstr ""
 
-#: admin/class-ev-admin.php:846
-#: admin/class-ev-admin.php:974
+#: admin/class-ev-admin.php:858
+#: admin/class-ev-admin.php:986
 #: admin/class-ev-import.php:44
 #: admin/class-ev-import.php:130
 #: admin/class-evda-documents-table.php:52
-#: admin/class-evda-settings.php:1601
+#: admin/class-evda-settings.php:1633
 msgid "Employee"
 msgstr ""
 
-#: admin/class-ev-admin.php:847
-#: includes/class-ev-letter-types.php:437
+#: admin/class-ev-admin.php:859
+#: includes/class-ev-letter-types.php:443
 #: includes/class-evda-privacy.php:144
 msgid "Issue date"
 msgstr ""
 
-#: admin/class-ev-admin.php:848
-#: admin/class-ev-admin.php:916
+#: admin/class-ev-admin.php:860
+#: admin/class-ev-admin.php:928
 #: admin/class-ev-import.php:79
+#: includes/class-evda-id-card.php:584
 #: includes/class-evda-privacy.php:152
 msgid "Valid until"
 msgstr ""
 
-#: admin/class-ev-admin.php:848
+#: admin/class-ev-admin.php:860
 msgid "No expiry"
 msgstr ""
 
-#: admin/class-ev-admin.php:852
+#: admin/class-ev-admin.php:864
 msgid "Revoke reason"
 msgstr ""
 
-#: admin/class-ev-admin.php:855
+#: admin/class-ev-admin.php:867
 msgid "Replaced by"
 msgstr ""
 
-#: admin/class-ev-admin.php:858
+#: admin/class-ev-admin.php:870
 msgid "Issued by"
 msgstr ""
 
-#: admin/class-ev-admin.php:861
-#: admin/class-ev-admin.php:865
+#: admin/class-ev-admin.php:873
+#: admin/class-ev-admin.php:877
 #: admin/class-evda-documents-table.php:57
 msgid "Content"
 msgstr ""
 
-#: admin/class-ev-admin.php:862
+#: admin/class-ev-admin.php:874
 msgid "Fixed at issue (integrity check passed)"
 msgstr ""
 
-#: admin/class-ev-admin.php:863
+#: admin/class-ev-admin.php:875
 msgid "Fixed at issue, but the stored content no longer matches its hash. The record may have been edited directly in the database."
 msgstr ""
 
-#: admin/class-ev-admin.php:865
+#: admin/class-ev-admin.php:877
 msgid "No letter (imported record)"
 msgstr ""
 
-#: admin/class-ev-admin.php:865
+#: admin/class-ev-admin.php:877
 msgid "Live (built from current data each time it is opened)"
 msgstr ""
 
-#: admin/class-ev-admin.php:872
+#: admin/class-ev-admin.php:884
 msgid "Document details"
 msgstr ""
 
-#: admin/class-ev-admin.php:883
+#: admin/class-ev-admin.php:895
 msgid "Open letter"
 msgstr ""
 
-#: admin/class-ev-admin.php:885
+#: admin/class-ev-admin.php:897
 msgid "Open verification page"
 msgstr ""
 
-#: admin/class-ev-admin.php:893
+#: admin/class-ev-admin.php:905
 msgid "Letter content"
 msgstr ""
 
-#: admin/class-ev-admin.php:899
+#: admin/class-ev-admin.php:911
 msgid "Fixed: the letter always shows the wording it had when it was issued or frozen. Unfreezing makes it follow the current employee record and template, so the text may change from what the employee received. The fixed wording is kept and can be restored."
 msgstr ""
 
-#: admin/class-ev-admin.php:900
+#: admin/class-ev-admin.php:912
 msgid "I understand the letter text may change."
 msgstr ""
 
-#: admin/class-ev-admin.php:901
+#: admin/class-ev-admin.php:913
 #: admin/class-evda-documents-table.php:152
 msgid "Unfreeze content"
 msgstr ""
 
-#: admin/class-ev-admin.php:903
+#: admin/class-ev-admin.php:915
 msgid "Live: the letter is built from the current employee record and template each time it is opened."
 msgstr ""
 
-#: admin/class-ev-admin.php:905
+#: admin/class-ev-admin.php:917
 msgid "Restore fixed wording"
 msgstr ""
 
-#: admin/class-ev-admin.php:906
+#: admin/class-ev-admin.php:918
 msgid "Shows the exact wording the letter had before it was unfrozen."
 msgstr ""
 
-#: admin/class-ev-admin.php:909
+#: admin/class-ev-admin.php:921
 msgid "Freeze current wording"
 msgstr ""
 
-#: admin/class-ev-admin.php:910
+#: admin/class-ev-admin.php:922
 msgid "Fixes the letter as it reads today."
 msgstr ""
 
-#: admin/class-ev-admin.php:922
+#: admin/class-ev-admin.php:934
 msgid "Save expiry date"
 msgstr ""
 
-#: admin/class-ev-admin.php:923
+#: admin/class-ev-admin.php:935
 msgid "Clear the date for a letter that never expires. The verification page shows the new date at once; the letter text is not changed."
 msgstr ""
 
 #. translators: %d: number of log entries kept
-#: admin/class-ev-admin.php:965
+#: admin/class-ev-admin.php:977
+#, php-format
 msgid "Every email the plugin tried to send when a letter was issued. The most recent %d entries are kept."
 msgstr ""
 
-#: admin/class-ev-admin.php:971
+#: admin/class-ev-admin.php:983
 msgid "No emails have been sent yet."
 msgstr ""
 
-#: admin/class-ev-admin.php:974
-#: admin/class-evda-pro-promo.php:60
-#: admin/class-evda-settings.php:47
+#: admin/class-ev-admin.php:986
+#: admin/class-evda-pro-promo.php:61
+#: admin/class-evda-settings.php:48
+#: includes/class-evda-id-card.php:143
 #: includes/class-evda-privacy.php:110
 msgid "Email"
 msgstr ""
 
-#: admin/class-ev-admin.php:974
+#: admin/class-ev-admin.php:986
 msgid "Sent At"
 msgstr ""
 
-#: admin/class-ev-admin.php:984
+#: admin/class-ev-admin.php:996
 msgid "Sent"
 msgstr ""
 
-#: admin/class-ev-admin.php:986
+#: admin/class-ev-admin.php:998
 msgid "Failed"
 msgstr ""
 
-#: admin/class-ev-admin.php:1069
-#: admin/class-ev-admin.php:1201
-#: admin/class-ev-admin.php:1529
-#: admin/class-ev-admin.php:1556
-#: admin/class-ev-admin.php:1581
-#: admin/class-ev-admin.php:1675
-#: admin/class-ev-admin.php:1719
-#: admin/class-ev-admin.php:1741
-#: admin/class-ev-admin.php:1801
-#: admin/class-ev-admin.php:1840
+#: admin/class-ev-admin.php:1081
+#: admin/class-ev-admin.php:1213
+#: admin/class-ev-admin.php:1546
+#: admin/class-ev-admin.php:1573
+#: admin/class-ev-admin.php:1598
+#: admin/class-ev-admin.php:1692
+#: admin/class-ev-admin.php:1736
+#: admin/class-ev-admin.php:1758
+#: admin/class-ev-admin.php:1818
+#: admin/class-ev-admin.php:1857
 #: admin/class-ev-import.php:300
 #: admin/class-ev-import.php:331
-#: employee-verification.php:119
-#: employee-verification.php:155
-#: employee-verification.php:191
-#: employee-verification.php:204
-#: employee-verification.php:214
+#: employee-verification.php:121
+#: employee-verification.php:157
+#: employee-verification.php:193
+#: employee-verification.php:206
+#: employee-verification.php:216
 msgid "Unauthorized."
 msgstr ""
 
-#: admin/class-ev-admin.php:1117
+#: admin/class-ev-admin.php:1129
 msgid "Required fields missing: Employee ID, Full Name, Position, Department."
 msgstr ""
 
-#: admin/class-ev-admin.php:1126
+#: admin/class-ev-admin.php:1138
 msgid "Another employee already has that Employee ID."
 msgstr ""
 
-#: admin/class-ev-admin.php:1144
+#: admin/class-ev-admin.php:1156
 msgid "Employee updated successfully."
 msgstr ""
 
-#: admin/class-ev-admin.php:1147
+#: admin/class-ev-admin.php:1159
 msgid "An employee with this ID already exists."
 msgstr ""
 
-#: admin/class-ev-admin.php:1154
+#: admin/class-ev-admin.php:1166
 msgid "Employee added successfully."
 msgstr ""
 
-#: admin/class-ev-admin.php:1156
+#: admin/class-ev-admin.php:1168
 msgid "Failed to save employee. Please try again."
 msgstr ""
 
-#: admin/class-ev-admin.php:1165
+#: admin/class-ev-admin.php:1177
 msgid "Invalid employee ID."
 msgstr ""
 
-#: admin/class-ev-admin.php:1167
-#: admin/class-ev-admin.php:1196
-#: admin/class-ev-admin.php:1270
-#: admin/class-ev-admin.php:1599
+#: admin/class-ev-admin.php:1179
+#: admin/class-ev-admin.php:1208
+#: admin/class-ev-admin.php:1283
+#: admin/class-ev-admin.php:1616
 #: includes/evda-functions.php:37
 msgid "Employee not found."
 msgstr ""
 
-#: admin/class-ev-admin.php:1173
+#: admin/class-ev-admin.php:1185
 msgid "This employee has documents, so they were archived instead of deleted. Their documents stay verifiable. You can find them under \"Archived\"."
 msgstr ""
 
-#: admin/class-ev-admin.php:1176
+#: admin/class-ev-admin.php:1188
 msgid "Employee deleted."
 msgstr ""
 
-#: admin/class-ev-admin.php:1182
+#: admin/class-ev-admin.php:1194
 msgid "The employee could not be restored."
 msgstr ""
 
-#: admin/class-ev-admin.php:1183
+#: admin/class-ev-admin.php:1195
 msgid "Employee restored."
 msgstr ""
 
-#: admin/class-ev-admin.php:1198
+#: admin/class-ev-admin.php:1210
 msgid "The Employee ID you typed does not match. Nothing was deleted."
 msgstr ""
 
-#: admin/class-ev-admin.php:1205
+#: admin/class-ev-admin.php:1217
 msgid "Employee record deleted"
 msgstr ""
 
-#: admin/class-ev-admin.php:1210
+#: admin/class-ev-admin.php:1222
 msgid "Employee deleted permanently."
 msgstr ""
 
-#: admin/class-ev-admin.php:1264
+#: admin/class-ev-admin.php:1277
 #: admin/class-ev-import.php:200
 msgid "Employee ID is required."
 msgstr ""
 
 #. translators: %s: employee email address
-#: admin/class-ev-admin.php:1307
-#: admin/class-ev-admin.php:1653
+#: admin/class-ev-admin.php:1324
+#: admin/class-ev-admin.php:1670
+#, php-format
 msgid "Email sent to %s."
 msgstr ""
 
 #. translators: %s: employee email address
-#: admin/class-ev-admin.php:1308
-#: admin/class-ev-admin.php:1656
+#: admin/class-ev-admin.php:1325
+#: admin/class-ev-admin.php:1673
 msgid "(Email failed. Check your SMTP settings.)"
 msgstr ""
 
 #. translators: %s: letter type
-#: admin/class-ev-admin.php:1317
-#: admin/class-ev-admin.php:1665
+#: admin/class-ev-admin.php:1334
+#: admin/class-ev-admin.php:1682
+#, php-format
 msgid "%s generated successfully."
 msgstr ""
 
-#: admin/class-ev-admin.php:1330
+#: admin/class-ev-admin.php:1347
 msgid "Please enter a reason for revoking this document."
 msgstr ""
 
-#: admin/class-ev-admin.php:1333
+#: admin/class-ev-admin.php:1350
 msgid "The document could not be revoked."
 msgstr ""
 
-#: admin/class-ev-admin.php:1335
+#: admin/class-ev-admin.php:1352
 msgid "Document revoked."
 msgstr ""
 
-#: admin/class-ev-admin.php:1341
+#: admin/class-ev-admin.php:1358
 msgid "The document could not be reactivated."
 msgstr ""
 
-#: admin/class-ev-admin.php:1343
+#: admin/class-ev-admin.php:1360
 msgid "Note: its validity period has ended, so it shows as expired."
 msgstr ""
 
-#: admin/class-ev-admin.php:1344
+#: admin/class-ev-admin.php:1361
 msgid "Document reactivated."
 msgstr ""
 
 #. translators: %s: new verification ID
-#: admin/class-ev-admin.php:1356
+#: admin/class-ev-admin.php:1373
+#, php-format
 msgid "New letter issued with verification ID %s. The old one is marked as replaced."
 msgstr ""
 
 #. translators: 1: new verification ID, 2: status, for example "Awaiting approval"
-#: admin/class-ev-admin.php:1358
+#: admin/class-ev-admin.php:1375
+#, php-format
 msgid "New letter %1$s created (%2$s). The old one stays valid until the new one becomes valid."
 msgstr ""
 
-#: admin/class-ev-admin.php:1369
+#: admin/class-ev-admin.php:1386
 msgid "The letter content is now fixed and will not change."
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-ev-admin.php:1385
+#: admin/class-ev-admin.php:1402
+#, php-format
 msgid "This document is now valid until %s."
 msgstr ""
 
-#: admin/class-ev-admin.php:1386
+#: admin/class-ev-admin.php:1403
 msgid "This document no longer expires."
 msgstr ""
 
-#: admin/class-ev-admin.php:1395
-#: admin/class-ev-admin.php:1445
+#: admin/class-ev-admin.php:1412
+#: admin/class-ev-admin.php:1462
 #: admin/class-evda-onboarding.php:173
 #: admin/class-evda-onboarding.php:208
-#: admin/class-evda-pro-promo.php:139
-#: admin/class-evda-settings.php:425
+#: admin/class-evda-pro-promo.php:140
+#: admin/class-evda-settings.php:448
 #: includes/class-evda-backup.php:44
 #: includes/class-evda-backup.php:177
+#: includes/class-evda-id-card.php:799
 #: includes/class-evda-migrations.php:210
 msgid "You do not have permission to do this."
 msgstr ""
 
 #. translators: %s: date
-#: admin/class-ev-admin.php:1413
+#: admin/class-ev-admin.php:1430
+#, php-format
 msgid "Saved. This document is now valid until %s."
 msgstr ""
 
-#: admin/class-ev-admin.php:1415
+#: admin/class-ev-admin.php:1432
 msgid "Saved. This document no longer expires."
 msgstr ""
 
-#: admin/class-ev-admin.php:1434
+#: admin/class-ev-admin.php:1451
 msgid "The letter is unfrozen. It is now built from the current employee data and template each time it is opened. Its earlier fixed wording is kept and can be restored from the Details page."
 msgstr ""
 
-#: admin/class-ev-admin.php:1449
+#: admin/class-ev-admin.php:1466
 msgid "Saved. The letter wording is now fixed and will not change."
 msgstr ""
 
-#: admin/class-ev-admin.php:1452
+#: admin/class-ev-admin.php:1469
 msgid "Saved. The letter is unfrozen and now follows the current employee data and template."
 msgstr ""
 
-#: admin/class-ev-admin.php:1455
+#: admin/class-ev-admin.php:1472
 msgid "Saved. The letter shows its earlier fixed wording again."
 msgstr ""
 
-#: admin/class-ev-admin.php:1457
+#: admin/class-ev-admin.php:1474
 msgid "Unknown action."
 msgstr ""
 
-#: admin/class-ev-admin.php:1476
+#: admin/class-ev-admin.php:1493
 msgid "The email could not be sent. Check that the employee has an email address and that email sending is enabled."
 msgstr ""
 
-#: admin/class-ev-admin.php:1477
+#: admin/class-ev-admin.php:1494
 msgid "Email sent."
 msgstr ""
 
-#: admin/class-ev-admin.php:1484
+#: admin/class-ev-admin.php:1501
 msgid "Invalid document ID."
 msgstr ""
 
-#: admin/class-ev-admin.php:1487
+#: admin/class-ev-admin.php:1504
 msgid "Document deleted."
 msgstr ""
 
-#: admin/class-ev-admin.php:1493
+#: admin/class-ev-admin.php:1510
 msgid "No file uploaded."
 msgstr ""
 
-#: admin/class-ev-admin.php:1495
+#: admin/class-ev-admin.php:1512
 msgid "Invalid file."
 msgstr ""
 
-#: admin/class-ev-admin.php:1515
+#: admin/class-ev-admin.php:1532
 msgid "Employee Verification Plugin:"
 msgstr ""
 
-#: admin/class-ev-admin.php:1516
+#: admin/class-ev-admin.php:1533
 msgid "Database tables are missing:"
 msgstr ""
 
-#: admin/class-ev-admin.php:1518
-#: assets/js/admin.js:638
+#: admin/class-ev-admin.php:1535
+#: assets/js/admin.js:652
 msgid "Create Tables Now"
 msgstr ""
 
-#: admin/class-ev-admin.php:1532
+#: admin/class-ev-admin.php:1549
 msgid "Invalid email address."
 msgstr ""
 
 #. translators: %s: site name (in bold)
-#: admin/class-ev-admin.php:1541
+#: admin/class-ev-admin.php:1558
+#, php-format
 msgid ""
 "Dear Recipient,\n"
 "\n"
@@ -1045,56 +1081,61 @@ msgid ""
 msgstr ""
 
 #. translators: %s: site name
-#: admin/class-ev-admin.php:1547
+#: admin/class-ev-admin.php:1564
+#, php-format
 msgid "Test Email: %s Employee Verification"
 msgstr ""
 
 #. translators: %s: email address
-#: admin/class-ev-admin.php:1550
+#: admin/class-ev-admin.php:1567
+#, php-format
 msgid "Test email sent to %s."
 msgstr ""
 
-#: admin/class-ev-admin.php:1551
+#: admin/class-ev-admin.php:1568
 msgid "wp_mail() returned false. Check your hosting email/SMTP settings."
 msgstr ""
 
 #. translators: 1: number of employees, 2: number of documents
-#: admin/class-ev-admin.php:1563
+#: admin/class-ev-admin.php:1580
+#, php-format
 msgid "Migration complete! Found %1$d employees and %2$d documents."
 msgstr ""
 
-#: admin/class-ev-admin.php:1588
+#: admin/class-ev-admin.php:1605
 msgid "Employee ID and letter type are required."
 msgstr ""
 
-#: admin/class-ev-admin.php:1594
-#: admin/class-evda-settings.php:433
+#: admin/class-ev-admin.php:1611
+#: admin/class-evda-settings.php:456
 msgid "Invalid letter type."
 msgstr ""
 
 #. translators: %s: field label
-#: admin/class-ev-admin.php:1616
+#: admin/class-ev-admin.php:1633
+#, php-format
 msgid "Field \"%s\" is required."
 msgstr ""
 
-#: admin/class-ev-admin.php:1707
+#: admin/class-ev-admin.php:1724
 msgid "Letter type saved successfully."
 msgstr ""
 
-#: admin/class-ev-admin.php:1723
+#: admin/class-ev-admin.php:1740
 msgid "Slug is required."
 msgstr ""
 
-#: admin/class-ev-admin.php:1728
+#: admin/class-ev-admin.php:1745
 msgid "Letter type deleted."
 msgstr ""
 
-#: admin/class-ev-admin.php:1846
+#: admin/class-ev-admin.php:1863
 msgid "Tables created. Reloading…"
 msgstr ""
 
 #. translators: %s: comma-separated list of database table names
-#: admin/class-ev-admin.php:1855
+#: admin/class-ev-admin.php:1872
+#, php-format
 msgid "These tables could not be created: %s. Please ask your hosting provider to check that the database user is allowed to create tables."
 msgstr ""
 
@@ -1159,7 +1200,7 @@ msgid "Optional internal note"
 msgstr ""
 
 #: admin/class-ev-import.php:93
-#: assets/js/admin.js:504
+#: assets/js/admin.js:518
 msgid "Import Record"
 msgstr ""
 
@@ -1222,26 +1263,31 @@ msgstr ""
 
 #. translators: %s: employee ID
 #: admin/class-ev-import.php:205
+#, php-format
 msgid "No employee found with ID \"%s\". Add the employee first."
 msgstr ""
 
 #. translators: %s: document type from the file
 #: admin/class-ev-import.php:214
+#, php-format
 msgid "Unknown document type \"%s\"."
 msgstr ""
 
 #. translators: %s: the value found
 #: admin/class-ev-import.php:220
+#, php-format
 msgid "Issue date \"%s\" is not a valid date. Please use YYYY-MM-DD."
 msgstr ""
 
 #. translators: %s: the value found
 #: admin/class-ev-import.php:228
+#, php-format
 msgid "Leaving date \"%s\" is not a valid date. Please use YYYY-MM-DD."
 msgstr ""
 
 #. translators: 1: letter type name, 2: employee name
 #: admin/class-ev-import.php:243
+#, php-format
 msgid "%2$s already has a record of this type (%1$s)."
 msgstr ""
 
@@ -1251,6 +1297,7 @@ msgstr ""
 
 #. translators: %s: verification ID
 #: admin/class-ev-import.php:254
+#, php-format
 msgid "Verification ID \"%s\" is already in use."
 msgstr ""
 
@@ -1260,6 +1307,7 @@ msgstr ""
 
 #. translators: 1: employee name, 2: verification ID
 #: admin/class-ev-import.php:322
+#, php-format
 msgid "Record imported for %1$s. Verification ID: %2$s"
 msgstr ""
 
@@ -1279,6 +1327,7 @@ msgstr ""
 
 #. translators: 1: line number in the file, 2: error message
 #: admin/class-ev-import.php:386
+#, php-format
 msgid "Line %1$d: %2$s"
 msgstr ""
 
@@ -1306,7 +1355,7 @@ msgid "Details"
 msgstr ""
 
 #: admin/class-evda-documents-table.php:135
-#: admin/class-evda-settings.php:1603
+#: admin/class-evda-settings.php:1635
 msgid "Letter"
 msgstr ""
 
@@ -1315,6 +1364,7 @@ msgid "Verify page"
 msgstr ""
 
 #: admin/class-evda-documents-table.php:141
+#: includes/class-evda-id-card.php:878
 msgid "Reissue"
 msgstr ""
 
@@ -1362,25 +1412,25 @@ msgstr ""
 msgid "Live"
 msgstr ""
 
-#: admin/class-evda-documents-table.php:227
+#: admin/class-evda-documents-table.php:228
 msgid "All types"
 msgstr ""
 
-#: admin/class-evda-documents-table.php:233
+#: admin/class-evda-documents-table.php:234
 msgid "All statuses"
 msgstr ""
 
-#: admin/class-evda-documents-table.php:239
+#: admin/class-evda-documents-table.php:240
 msgid "All departments"
 msgstr ""
 
-#: admin/class-evda-documents-table.php:244
 #: admin/class-evda-documents-table.php:245
+#: admin/class-evda-documents-table.php:246
 msgid "Issued from"
 msgstr ""
 
-#: admin/class-evda-documents-table.php:246
 #: admin/class-evda-documents-table.php:247
+#: admin/class-evda-documents-table.php:248
 msgid "Issued until"
 msgstr ""
 
@@ -1422,11 +1472,13 @@ msgstr ""
 
 #. translators: 1: steps done, 2: total steps
 #: admin/class-evda-onboarding.php:90
+#, php-format
 msgid "%1$d of %2$d done"
 msgstr ""
 
 #. translators: %d: number of pages
 #: admin/class-evda-onboarding.php:100
+#, php-format
 msgid "%d page created and selected in Settings."
 msgid_plural "%d pages created and selected in Settings."
 msgstr[0] ""
@@ -1486,8 +1538,8 @@ msgid "Document Verification"
 msgstr ""
 
 #: admin/class-evda-pro-promo.php:47
-#: admin/class-evda-pro-promo.php:76
-#: admin/class-evda-pro-promo.php:83
+#: admin/class-evda-pro-promo.php:77
+#: admin/class-evda-pro-promo.php:84
 msgid "Pro add-on"
 msgstr ""
 
@@ -1513,173 +1565,186 @@ msgid "All built-in letter types, unlimited custom types, extra fields, rich tem
 msgstr ""
 
 #: admin/class-evda-pro-promo.php:54
-msgid "Real PDF download, PDF attached to emails, letterhead background, several signatories, A4 or US Letter"
+msgid "Four more letter designs (Modern, Executive, Sidebar, Contemporary), real PDF download, PDF attached to emails, letterhead background, several signatories, A4 or US Letter"
 msgstr ""
 
 #: admin/class-evda-pro-promo.php:55
+msgid "ID cards"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php:55
+msgid "Employee ID cards with photo and QR code, printed from the browser on A4, US Letter or a card printer, emailed to the employee, revoke and reissue"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php:55
+msgid "Four more card designs (Modern, Sidebar, Corporate landscape, Campus), PDF of the card, PDF attached to the email, company branding per card, issue ID cards to many employees at once"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php:56
 msgid "Issuing"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:55
+#: admin/class-evda-pro-promo.php:56
 msgid "One letter at a time"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:55
+#: admin/class-evda-pro-promo.php:56
 msgid "Bulk actions: issue a letter to many selected employees at once, unlimited background bulk issue, CSV-driven issue with per-row fields, scheduled issue"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:56
+#: admin/class-evda-pro-promo.php:57
 msgid "Search, filters, details and history; revoke, reactivate, reissue, freeze and email again one letter at a time"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:56
+#: admin/class-evda-pro-promo.php:57
 msgid "Bulk actions on many letters at once: revoke with one reason, freeze content, email again, export to CSV"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:57
+#: admin/class-evda-pro-promo.php:58
 msgid "Integrity"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:57
+#: admin/class-evda-pro-promo.php:58
 msgid "Wording fixed at issue, statuses, expiry, revoke with reason, reissue, reference numbers"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:57
+#: admin/class-evda-pro-promo.php:58
 msgid "Check of PDF files against the original, digitally signed PDFs"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:58
+#: admin/class-evda-pro-promo.php:59
 #: admin/class-evda-settings.php:45
 msgid "Verification"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:58
+#: admin/class-evda-pro-promo.php:59
 msgid "Two shortcodes, QR codes, second detail, rate limiting, short links, responsive result pages"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:58
+#: admin/class-evda-pro-promo.php:59
 msgid "Verification page builder, custom result layouts, white label"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:59
+#: admin/class-evda-pro-promo.php:60
 msgid "Logs"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:59
+#: admin/class-evda-pro-promo.php:60
 msgid "Activity and verification logs, kept up to 90 days"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:59
+#: admin/class-evda-pro-promo.php:60
 msgid "Unlimited retention, CSV export, alerts on failed attempts, analytics and scheduled reports"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:60
+#: admin/class-evda-pro-promo.php:61
 msgid "Templates per letter type, From name and address, test email, log"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:60
+#: admin/class-evda-pro-promo.php:61
 msgid "Expiry reminders, revocation notices to the employee"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:61
+#: admin/class-evda-pro-promo.php:62
 msgid "People"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:61
+#: admin/class-evda-pro-promo.php:62
 msgid "HR Manager and HR Officer roles"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:61
+#: admin/class-evda-pro-promo.php:62
 msgid "Department-scoped permissions, approval workflow"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:62
+#: admin/class-evda-pro-promo.php:63
 msgid "Workflow"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:62
+#: admin/class-evda-pro-promo.php:63
 msgid "Verification requests portal, employee self-service portal"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:63
+#: admin/class-evda-pro-promo.php:64
 msgid "Integrations"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:63
+#: admin/class-evda-pro-promo.php:64
 msgid "Developer actions and filters"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:63
+#: admin/class-evda-pro-promo.php:64
 msgid "REST API with keys, webhooks"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:64
+#: admin/class-evda-pro-promo.php:65
 msgid "Organisations"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:64
+#: admin/class-evda-pro-promo.php:65
 msgid "One company profile"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:64
+#: admin/class-evda-pro-promo.php:65
 msgid "Several company profiles (branches or legal entities)"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:65
-#: admin/class-evda-settings.php:1213
+#: admin/class-evda-pro-promo.php:66
+#: admin/class-evda-settings.php:1245
 msgid "Privacy"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:65
+#: admin/class-evda-pro-promo.php:66
 msgid "Personal data export and erase, log retention setting"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:65
+#: admin/class-evda-pro-promo.php:66
 msgid "Automatic anonymising of former employees after a set time"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:66
+#: admin/class-evda-pro-promo.php:67
 msgid "Full export and restore"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:66
+#: admin/class-evda-pro-promo.php:67
 msgid "Scheduled automatic backups"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:77
+#: admin/class-evda-pro-promo.php:78
 msgid "The free plugin is complete: everything needed to issue, verify and protect letters is free, and stays free. Pro is a separate add-on for organisations that issue many letters, have several HR staff or need to connect other systems. Your data always stays in this plugin, so adding or removing Pro never moves or deletes anything."
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:81
+#: admin/class-evda-pro-promo.php:82
 msgid "Area"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:82
+#: admin/class-evda-pro-promo.php:83
 msgid "Free (this plugin)"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:96
+#: admin/class-evda-pro-promo.php:97
 msgid "Learn more about Pro"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:96
+#: admin/class-evda-pro-promo.php:97
 msgid "(opens in a new tab)"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:97
+#: admin/class-evda-pro-promo.php:98
 msgid "Security features are never part of Pro. Support for the free plugin is on the WordPress.org forum."
 msgstr ""
 
 #. translators: %d: number of documents
-#: admin/class-evda-pro-promo.php:121
+#: admin/class-evda-pro-promo.php:122
+#, php-format
 msgid "You have issued %d or more letters with Employee Verification. If you issue letters in large batches, need PDF attachments or want verification requests from employers, the Pro add-on may help."
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:125
+#: admin/class-evda-pro-promo.php:126
 msgid "Compare free and Pro"
 msgstr ""
 
-#: admin/class-evda-pro-promo.php:130
+#: admin/class-evda-pro-promo.php:131
 msgid "Dismiss, don't show again"
 msgstr ""
 
@@ -1687,1064 +1752,1079 @@ msgstr ""
 msgid "General"
 msgstr ""
 
-#: admin/class-evda-settings.php:48
-msgid "Advanced"
+#: admin/class-evda-settings.php:47
+msgid "ID Cards"
 msgstr ""
 
 #: admin/class-evda-settings.php:49
-#: admin/class-evda-settings.php:220
+msgid "Advanced"
+msgstr ""
+
+#: admin/class-evda-settings.php:50
+#: admin/class-evda-settings.php:229
 #: includes/class-evda-backup.php:361
 msgid "Tools"
 msgstr ""
 
-#: admin/class-evda-settings.php:385
+#: admin/class-evda-settings.php:394
 msgid "This value was not saved."
 msgstr ""
 
-#: admin/class-evda-settings.php:492
+#: admin/class-evda-settings.php:515
 msgid "Sample Employee"
 msgstr ""
 
-#: admin/class-evda-settings.php:494
+#: admin/class-evda-settings.php:517
 msgid "Sample Father Name"
 msgstr ""
 
-#: admin/class-evda-settings.php:497
+#: admin/class-evda-settings.php:520
 msgid "Web Developer"
 msgstr ""
 
-#: admin/class-evda-settings.php:498
+#: admin/class-evda-settings.php:521
 msgid "IT"
 msgstr ""
 
-#: admin/class-evda-settings.php:506
+#: admin/class-evda-settings.php:529
 msgid "Data Entry, Reporting, Customer Support"
 msgstr ""
 
-#: admin/class-evda-settings.php:584
+#: admin/class-evda-settings.php:607
 msgid "Segoe UI (Default)"
 msgstr ""
 
-#: admin/class-evda-settings.php:596
+#: admin/class-evda-settings.php:619
 msgid "Settings sections"
 msgstr ""
 
-#: admin/class-evda-settings.php:606
+#: admin/class-evda-settings.php:629
 msgid "Settings saved."
 msgstr ""
 
-#: admin/class-evda-settings.php:615
-#: admin/class-evda-settings.php:1303
+#: admin/class-evda-settings.php:638
+#: admin/class-evda-settings.php:1335
 msgid "Save Changes"
 msgstr ""
 
-#: admin/class-evda-settings.php:624
+#: admin/class-evda-settings.php:647
 msgid "Public lookup"
 msgstr ""
 
-#: admin/class-evda-settings.php:627
+#: admin/class-evda-settings.php:650
 msgid "Employee Search Fields"
 msgstr ""
 
-#: admin/class-evda-settings.php:630
+#: admin/class-evda-settings.php:653
 msgid "Choose which fields visitors can use to search on the [evda_employee_verification] shortcode page. At least one must be selected."
 msgstr ""
 
-#: admin/class-evda-settings.php:638
+#: admin/class-evda-settings.php:661
 msgid "Search by the unique employee code (e.g. EMP-001)"
 msgstr ""
 
-#: admin/class-evda-settings.php:646
+#: admin/class-evda-settings.php:669
 msgid "Search by the employee's name (see \"Name search\" below for exact or partial matching)"
 msgstr ""
 
-#: admin/class-evda-settings.php:654
+#: admin/class-evda-settings.php:677
 msgid "Search by national identity card number"
 msgstr ""
 
-#: admin/class-evda-settings.php:659
+#: admin/class-evda-settings.php:682
 msgid "Enabled fields show as separate inputs on the verification page. Only one needs to match to find the employee."
 msgstr ""
 
-#: admin/class-evda-settings.php:664
+#: admin/class-evda-settings.php:687
 msgid "Public Lookup Protection"
 msgstr ""
 
-#: admin/class-evda-settings.php:669
+#: admin/class-evda-settings.php:692
 msgid "Allow visitors to look up employees"
 msgstr ""
 
-#: admin/class-evda-settings.php:670
+#: admin/class-evda-settings.php:693
 msgid "Untick to switch off the [evda_employee_verification] form. Document verification by ID and QR code keeps working."
 msgstr ""
 
-#: admin/class-evda-settings.php:674
+#: admin/class-evda-settings.php:697
 msgid "Name search"
 msgstr ""
 
-#: admin/class-evda-settings.php:677
+#: admin/class-evda-settings.php:700
 msgid "Exact: the visitor must type the full name (recommended)"
 msgstr ""
 
-#: admin/class-evda-settings.php:681
+#: admin/class-evda-settings.php:704
 msgid "Partial: any 3 or more letters of the name"
 msgstr ""
 
-#: admin/class-evda-settings.php:683
+#: admin/class-evda-settings.php:706
 msgid "Applies when \"Full Name\" is ticked above. Partial search lets anyone discover staff by typing a few letters, so Exact is the safer choice."
 msgstr ""
 
-#: admin/class-evda-settings.php:685
+#: admin/class-evda-settings.php:708
 msgid "Details shown when an employee is found"
 msgstr ""
 
-#: admin/class-evda-settings.php:692
+#: admin/class-evda-settings.php:715
 msgid "The employee name is always shown. Untick anything you do not want the public to see."
 msgstr ""
 
-#: admin/class-evda-settings.php:694
+#: admin/class-evda-settings.php:717
 msgid "Lookups per visitor"
 msgstr ""
 
-#: admin/class-evda-settings.php:696
+#: admin/class-evda-settings.php:719
 msgid "every 10 minutes"
 msgstr ""
 
-#: admin/class-evda-settings.php:697
+#: admin/class-evda-settings.php:720
 msgid "Stops people working through names or IDs one after another. Employee lookups all count; for documents only failed attempts count, so a valid link or QR code can be opened any number of times. Enter 0 to switch the limit off (for example if your whole site sits behind a proxy that hides visitor addresses)."
 msgstr ""
 
-#: admin/class-evda-settings.php:701
+#: admin/class-evda-settings.php:724
 msgid "Revoked documents"
 msgstr ""
 
-#: admin/class-evda-settings.php:705
+#: admin/class-evda-settings.php:728
 msgid "Show the reason for revoking on the public verification page"
 msgstr ""
 
-#: admin/class-evda-settings.php:707
+#: admin/class-evda-settings.php:730
 msgid "Off by default: visitors see only that the document was revoked and when. The reason is always visible to staff."
 msgstr ""
 
-#: admin/class-evda-settings.php:711
+#: admin/class-evda-settings.php:734
 msgid "Verification pages"
 msgstr ""
 
-#: admin/class-evda-settings.php:716
+#: admin/class-evda-settings.php:739
 msgid "Document page: heading"
 msgstr ""
 
-#: admin/class-evda-settings.php:717
+#: admin/class-evda-settings.php:740
 msgid "Document page: introduction"
 msgstr ""
 
-#: admin/class-evda-settings.php:718
+#: admin/class-evda-settings.php:741
 msgid "Document page: button"
 msgstr ""
 
-#: admin/class-evda-settings.php:719
+#: admin/class-evda-settings.php:742
 msgid "Employee page: heading"
 msgstr ""
 
-#: admin/class-evda-settings.php:720
+#: admin/class-evda-settings.php:743
 msgid "Employee page: introduction"
 msgstr ""
 
-#: admin/class-evda-settings.php:721
+#: admin/class-evda-settings.php:744
 msgid "Employee page: button"
 msgstr ""
 
-#: admin/class-evda-settings.php:727
+#: admin/class-evda-settings.php:750
 msgid "Second detail"
 msgstr ""
 
-#: admin/class-evda-settings.php:735
+#: admin/class-evda-settings.php:758
 msgid "When set, visitors must also give this detail to find an employee, and to check a letter by its reference number. Letters checked by verification ID or QR code never need it: that ID is 16 random characters and cannot be guessed."
 msgstr ""
 
 #. translators: %d: number of employees
-#: admin/class-evda-settings.php:747
+#: admin/class-evda-settings.php:770
+#, php-format
 msgid "%d active employee has no value for this detail, so the public lookup cannot find them until it is filled in."
 msgid_plural "%d active employees have no value for this detail, so the public lookup cannot find them until it is filled in."
 msgstr[0] ""
 msgstr[1] ""
 
-#: admin/class-evda-settings.php:757
+#: admin/class-evda-settings.php:780
 msgid "Name of the national ID number"
 msgstr ""
 
-#: admin/class-evda-settings.php:759
+#: admin/class-evda-settings.php:782
 #: includes/evda-functions.php:183
 msgid "National ID"
 msgstr ""
 
-#: admin/class-evda-settings.php:760
+#: admin/class-evda-settings.php:783
 msgid "For example CNIC, Emirates ID, SSN or Passport. Used on the employee form and the public pages. Leave empty for \"National ID\". The {cnic} placeholder keeps its name."
 msgstr ""
 
-#: admin/class-evda-settings.php:764
+#: admin/class-evda-settings.php:787
 msgid "Wording on the public pages"
 msgstr ""
 
-#: admin/class-evda-settings.php:769
+#: admin/class-evda-settings.php:792
 msgid "Built from the search fields"
 msgstr ""
 
-#: admin/class-evda-settings.php:772
+#: admin/class-evda-settings.php:795
 msgid "Leave a field empty to use the default wording (shown in grey) in the site language."
 msgstr ""
 
-#: admin/class-evda-settings.php:776
+#: admin/class-evda-settings.php:799
 msgid "Company logo"
 msgstr ""
 
-#: admin/class-evda-settings.php:777
+#: admin/class-evda-settings.php:800
 msgid "Show the company logo (Settings > General) on verification results"
 msgstr ""
 
-#: admin/class-evda-settings.php:780
+#: admin/class-evda-settings.php:803
 msgid "Short verification links"
 msgstr ""
 
 #. translators: %s: example address
-#: admin/class-evda-settings.php:785
+#: admin/class-evda-settings.php:808
+#, php-format
 msgid "Use short links such as %s on letters and QR codes"
 msgstr ""
 
-#: admin/class-evda-settings.php:787
+#: admin/class-evda-settings.php:810
 msgid "Off by default. Letters and QR codes printed earlier keep their current links, which always keep working. Once switched on, the short links also keep working if you switch this off again later."
 msgstr ""
 
-#: admin/class-evda-settings.php:789
+#: admin/class-evda-settings.php:812
 msgid "Short links need \"pretty\" permalinks (Settings > Permalinks, any option other than Plain)."
 msgstr ""
 
-#: admin/class-evda-settings.php:798
+#: admin/class-evda-settings.php:827
 msgid "Letter templates"
 msgstr ""
 
-#: admin/class-evda-settings.php:799
+#: admin/class-evda-settings.php:828
 msgid "Available Placeholders:"
 msgstr ""
 
-#: admin/class-evda-settings.php:801
+#: admin/class-evda-settings.php:830
 msgid "bulleted list built from the \"Tasks Completed\" field."
 msgstr ""
 
-#: admin/class-evda-settings.php:802
+#: admin/class-evda-settings.php:831
 msgid "custom fields marked \"Show in letter\"."
 msgstr ""
 
-#: admin/class-evda-settings.php:803
+#: admin/class-evda-settings.php:832
 msgid "the letter's reference number, when its type has a pattern (see below)."
 msgstr ""
 
-#: admin/class-evda-settings.php:804
+#: admin/class-evda-settings.php:833
 msgid "Bold, italic, lists and links are supported. Use the buttons to insert placeholders."
 msgstr ""
 
-#: admin/class-evda-settings.php:806
-#: admin/class-evda-settings.php:816
+#: admin/class-evda-settings.php:835
+#: admin/class-evda-settings.php:845
 #: includes/class-ev-letter-types.php:38
 msgid "Internship Completion Letter"
 msgstr ""
 
-#: admin/class-evda-settings.php:808
+#: admin/class-evda-settings.php:837
 msgid "Edit freely. Leave completely blank and save to reset to default."
 msgstr ""
 
-#: admin/class-evda-settings.php:813
+#: admin/class-evda-settings.php:842
 msgid "Validity period"
 msgstr ""
 
-#: admin/class-evda-settings.php:817
-#: admin/class-evda-settings.php:821
-#: admin/class-evda-settings.php:1218
+#: admin/class-evda-settings.php:846
+#: admin/class-evda-settings.php:850
+#: admin/class-evda-settings.php:1250
+#: includes/class-evda-id-card.php:995
 msgid "days"
 msgstr ""
 
-#: admin/class-evda-settings.php:824
+#: admin/class-evda-settings.php:853
 msgid "Letters issued from now on expire this many days after their issue date. 0 means they never expire. Letters already issued are not changed. Set the period for other letter types under Other Letter Types below."
 msgstr ""
 
-#: admin/class-evda-settings.php:826
+#: admin/class-evda-settings.php:855
 msgid "Opening and closing lines"
 msgstr ""
 
-#: admin/class-evda-settings.php:827
+#: admin/class-evda-settings.php:856
 msgid "The opening line is printed above the letter text; the closing line above the signature (only when the signature is switched on under Letter styling). Leave a line empty to leave it out, for example when the template already starts with \"Dear ...\" or ends with \"Yours sincerely\". Letters already issued keep the lines they were issued with."
 msgstr ""
 
-#: admin/class-evda-settings.php:831
-#: admin/class-evda-settings.php:1484
+#: admin/class-evda-settings.php:860
+#: admin/class-evda-settings.php:1516
 msgid "Opening line"
 msgstr ""
 
-#: admin/class-evda-settings.php:832
-#: admin/class-evda-settings.php:1491
+#: admin/class-evda-settings.php:861
+#: admin/class-evda-settings.php:1523
 msgid "Closing line"
 msgstr ""
 
-#: admin/class-evda-settings.php:844
-#: admin/class-evda-settings.php:1501
+#: admin/class-evda-settings.php:873
+#: admin/class-evda-settings.php:1533
 msgid "Remove the duplicate line"
 msgstr ""
 
-#: admin/class-evda-settings.php:851
+#: admin/class-evda-settings.php:880
+#: includes/class-evda-id-card.php:999
 msgid "Reference numbers"
 msgstr ""
 
-#: admin/class-evda-settings.php:853
+#: admin/class-evda-settings.php:882
 msgid "Give new letters a readable reference number such as EXP-2026-0007, printed on the letter next to the verification ID. Leave empty for no reference numbers. Letters already issued keep their verification ID and get no reference number."
 msgstr ""
 
 #. translators: %s: suggested pattern
-#: admin/class-evda-settings.php:856
+#: admin/class-evda-settings.php:885
+#, php-format
 msgid "Placeholders: {TYPE} letter type code, {YYYY} or {YY} year, {MM} month, {SEQ} running number ({SEQ:4} = 4 digits, 0001). The number starts again at 1 each year when the pattern contains the year. Suggested: %s"
 msgstr ""
 
 #. translators: %s: example reference number
-#: admin/class-evda-settings.php:869
+#: admin/class-evda-settings.php:898
+#, php-format
 msgid "Next letters look like: %s"
 msgstr ""
 
-#: admin/class-evda-settings.php:875
+#: admin/class-evda-settings.php:904
 msgid "Set the pattern for other letter types with Edit under Other Letter Types below."
 msgstr ""
 
-#: admin/class-evda-settings.php:877
+#: admin/class-evda-settings.php:906
 msgid "Reference numbers start working once the database update shown at the top of the page has finished."
 msgstr ""
 
-#: admin/class-evda-settings.php:880
+#: admin/class-evda-settings.php:909
 msgid "Date format on letters"
 msgstr ""
 
-#: admin/class-evda-settings.php:886
+#: admin/class-evda-settings.php:915
 msgid "Used for dates on letters, in emails and on the verification pages. Letters issued from version 1.6.0 onwards keep the dates written in their text; the date in the letter header follows this setting."
 msgstr ""
 
-#: admin/class-evda-settings.php:889
+#: admin/class-evda-settings.php:918
 msgid "Letters issued from version 1.6.0 onwards keep the wording they had when they were issued; template changes apply to new letters only. Letters issued earlier are still built from the current template each time they are opened, until you choose \"Freeze content\" for them in the Documents list."
 msgstr ""
 
-#: admin/class-evda-settings.php:891
+#: admin/class-evda-settings.php:920
 msgid "Letter styling"
 msgstr ""
 
-#: admin/class-evda-settings.php:895
+#: admin/class-evda-settings.php:924
 msgid "Colors"
 msgstr ""
 
-#: admin/class-evda-settings.php:898
+#: admin/class-evda-settings.php:927
 msgid "Primary / Accent Color"
 msgstr ""
 
-#: admin/class-evda-settings.php:898
+#: admin/class-evda-settings.php:927
 msgid "Title, borders, links, strong text"
 msgstr ""
 
-#: admin/class-evda-settings.php:899
+#: admin/class-evda-settings.php:928
 msgid "Body Text Color"
 msgstr ""
 
-#: admin/class-evda-settings.php:899
+#: admin/class-evda-settings.php:928
 msgid "Main paragraph text"
 msgstr ""
 
-#: admin/class-evda-settings.php:900
+#: admin/class-evda-settings.php:929
 msgid "Page Background"
 msgstr ""
 
-#: admin/class-evda-settings.php:900
+#: admin/class-evda-settings.php:929
 msgid "Letter background"
 msgstr ""
 
-#: admin/class-evda-settings.php:901
+#: admin/class-evda-settings.php:930
 msgid "Header Border"
 msgstr ""
 
-#: admin/class-evda-settings.php:901
+#: admin/class-evda-settings.php:930
 msgid "Line under the header"
 msgstr ""
 
-#: admin/class-evda-settings.php:902
+#: admin/class-evda-settings.php:931
 msgid "Print Bar Color"
 msgstr ""
 
-#: admin/class-evda-settings.php:902
+#: admin/class-evda-settings.php:931
 msgid "Background of the \"Print / Save as PDF\" bar at the top"
 msgstr ""
 
-#: admin/class-evda-settings.php:923
+#: admin/class-evda-settings.php:952
 msgid "Typography"
 msgstr ""
 
-#: admin/class-evda-settings.php:926
+#: admin/class-evda-settings.php:955
 msgid "Font Family"
 msgstr ""
 
-#: admin/class-evda-settings.php:940
+#: admin/class-evda-settings.php:969
 msgid "Body Font Size"
 msgstr ""
 
-#: admin/class-evda-settings.php:944
+#: admin/class-evda-settings.php:973
 msgid "Title Font Size"
 msgstr ""
 
-#: admin/class-evda-settings.php:948
+#: admin/class-evda-settings.php:977
 msgid "Line Height"
 msgstr ""
 
-#: admin/class-evda-settings.php:953
+#: admin/class-evda-settings.php:982
 msgid "Layout"
 msgstr ""
 
-#: admin/class-evda-settings.php:956
+#: admin/class-evda-settings.php:985
 msgid "Page Padding"
 msgstr ""
 
 #. translators: %s: example value
-#: admin/class-evda-settings.php:961
+#: admin/class-evda-settings.php:990
+#, php-format
 msgid "e.g. %s (top/bottom left/right)"
 msgstr ""
 
-#: admin/class-evda-settings.php:965
+#: admin/class-evda-settings.php:994
 msgid "Page margins (mm)"
 msgstr ""
 
-#: admin/class-evda-settings.php:970
+#: admin/class-evda-settings.php:999
 msgid "Top"
 msgstr ""
 
-#: admin/class-evda-settings.php:971
+#: admin/class-evda-settings.php:1000
 msgid "Right"
 msgstr ""
 
-#: admin/class-evda-settings.php:972
+#: admin/class-evda-settings.php:1001
 msgid "Bottom"
 msgstr ""
 
-#: admin/class-evda-settings.php:973
+#: admin/class-evda-settings.php:1002
 msgid "Left"
 msgstr ""
 
-#: admin/class-evda-settings.php:981
+#: admin/class-evda-settings.php:1010
 msgid "A4 page margins for the letter on screen and when printed. Leave all four empty to keep the layout used before 1.8.0 (Page Padding on screen; 14, 18, 12 and 18 mm when printed). Empty sides use the grey value."
 msgstr ""
 
-#: admin/class-evda-settings.php:985
+#: admin/class-evda-settings.php:1014
 msgid "Border & Shadow"
 msgstr ""
 
-#: admin/class-evda-settings.php:986
+#: admin/class-evda-settings.php:1015
 msgid "Show border & drop shadow around letter"
 msgstr ""
 
-#: admin/class-evda-settings.php:989
+#: admin/class-evda-settings.php:1018
 msgid "Underline Title"
 msgstr ""
 
-#: admin/class-evda-settings.php:990
+#: admin/class-evda-settings.php:1019
 msgid "Underline the letter title text"
 msgstr ""
 
-#: admin/class-evda-settings.php:993
+#: admin/class-evda-settings.php:1022
 #: includes/class-ev-qrcode.php:76
 #: includes/class-ev-qrcode.php:100
 msgid "QR Code"
 msgstr ""
 
-#: admin/class-evda-settings.php:994
+#: admin/class-evda-settings.php:1023
 msgid "Show QR code on letter"
 msgstr ""
 
-#: admin/class-evda-settings.php:1002
+#: admin/class-evda-settings.php:1031
 msgid "Signature Block"
 msgstr ""
 
-#: admin/class-evda-settings.php:1005
+#: admin/class-evda-settings.php:1034
 msgid "Show Signature on Letters"
 msgstr ""
 
-#: admin/class-evda-settings.php:1011
+#: admin/class-evda-settings.php:1040
 msgid "Display a signature block (name, title, image) at the bottom of letters"
 msgstr ""
 
-#: admin/class-evda-settings.php:1016
+#: admin/class-evda-settings.php:1045
 #: includes/class-evda-privacy.php:156
 msgid "Issued letters"
 msgstr ""
 
-#: admin/class-evda-settings.php:1020
+#: admin/class-evda-settings.php:1049
 msgid "Apply the current signature to letters that were already issued"
 msgstr ""
 
-#: admin/class-evda-settings.php:1022
+#: admin/class-evda-settings.php:1051
 msgid "Untick to keep, on each letter issued from version 1.6.0 onwards, the signature that was in use when it was issued (useful when the signatory changes)."
 msgstr ""
 
-#: admin/class-evda-settings.php:1029
+#: admin/class-evda-settings.php:1058
 msgid "Signatory Name"
 msgstr ""
 
-#: admin/class-evda-settings.php:1033
+#: admin/class-evda-settings.php:1062
 msgid "e.g. Muhammad Ali"
 msgstr ""
 
-#: admin/class-evda-settings.php:1034
+#: admin/class-evda-settings.php:1063
 msgid "Printed in bold under the signature image."
 msgstr ""
 
-#: admin/class-evda-settings.php:1038
+#: admin/class-evda-settings.php:1067
 msgid "Signatory Title / Role"
 msgstr ""
 
-#: admin/class-evda-settings.php:1042
+#: admin/class-evda-settings.php:1071
 msgid "e.g. CEO / HR Manager / Director"
 msgstr ""
 
-#: admin/class-evda-settings.php:1046
+#: admin/class-evda-settings.php:1075
 msgid "Signature Image"
 msgstr ""
 
-#: admin/class-evda-settings.php:1051
+#: admin/class-evda-settings.php:1080
 msgid "Upload Signature Image"
 msgstr ""
 
-#: admin/class-evda-settings.php:1054
-#: assets/js/admin.js:561
+#: admin/class-evda-settings.php:1083
+#: assets/js/admin.js:575
 msgid "Remove"
 msgstr ""
 
-#: admin/class-evda-settings.php:1062
+#: admin/class-evda-settings.php:1091
 msgid "Optional. Upload a PNG with transparent background for best results. Recommended size: 400×160px."
 msgstr ""
 
-#: admin/class-evda-settings.php:1071
+#: admin/class-evda-settings.php:1100
 msgid "Letter Header (Top Right)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1073
+#: admin/class-evda-settings.php:1102
 msgid "This text appears in the top-right corner of every letter, next to the logo. Use it for your address, phone, website, or any other info you want visible in the header. The issue date (and the reference number, if any) is shown automatically below this text."
 msgstr ""
 
-#: admin/class-evda-settings.php:1079
+#: admin/class-evda-settings.php:1108
 msgid "Leave blank to show only the date. Each line break creates a new line in the header."
 msgstr ""
 
-#: admin/class-evda-settings.php:1085
+#: admin/class-evda-settings.php:1114
 msgid "Letter Footer Message"
 msgstr ""
 
-#: admin/class-evda-settings.php:1087
+#: admin/class-evda-settings.php:1116
 msgid "This text appears at the very bottom of every letter, above the Verification ID strip. Use it for your office address, phone number, website, or any other contact info."
 msgstr ""
 
-#: admin/class-evda-settings.php:1093
+#: admin/class-evda-settings.php:1122
 msgid "Leave blank for no footer message. Each line you enter shows as a separate line in the footer."
 msgstr ""
 
-#: admin/class-evda-settings.php:1100
+#: admin/class-evda-settings.php:1132
 msgid "Email Placeholders:"
 msgstr ""
 
-#: admin/class-evda-settings.php:1103
+#: admin/class-evda-settings.php:1135
 msgid "Enable Emails"
 msgstr ""
 
-#: admin/class-evda-settings.php:1106
+#: admin/class-evda-settings.php:1138
 msgid "Auto-email employees when a letter is issued"
 msgstr ""
 
-#: admin/class-evda-settings.php:1107
+#: admin/class-evda-settings.php:1139
 msgid "Sent with WordPress wp_mail(). If emails don't arrive, install an SMTP plugin."
 msgstr ""
 
-#: admin/class-evda-settings.php:1111
+#: admin/class-evda-settings.php:1143
 msgid "From Name"
 msgstr ""
 
-#: admin/class-evda-settings.php:1114
+#: admin/class-evda-settings.php:1146
 msgid "Leave empty to use the site name."
 msgstr ""
 
-#: admin/class-evda-settings.php:1118
+#: admin/class-evda-settings.php:1150
 msgid "From Address"
 msgstr ""
 
-#: admin/class-evda-settings.php:1121
+#: admin/class-evda-settings.php:1153
 msgid "Leave empty to use the site admin email. For reliable delivery use an address on your own website domain, for example hr@yourcompany.com."
 msgstr ""
 
-#: admin/class-evda-settings.php:1125
+#: admin/class-evda-settings.php:1157
 msgid "Internship Subject"
 msgstr ""
 
-#: admin/class-evda-settings.php:1129
+#: admin/class-evda-settings.php:1161
 msgid "Internship Body"
 msgstr ""
 
-#: admin/class-evda-settings.php:1132
+#: admin/class-evda-settings.php:1164
 msgid "Leave blank to use the built-in default."
 msgstr ""
 
-#: admin/class-evda-settings.php:1136
+#: admin/class-evda-settings.php:1168
 msgid "Experience Subject"
 msgstr ""
 
-#: admin/class-evda-settings.php:1140
+#: admin/class-evda-settings.php:1172
 msgid "Experience Body"
 msgstr ""
 
-#: admin/class-evda-settings.php:1147
+#: admin/class-evda-settings.php:1179
 msgid "Email Template Colors"
 msgstr ""
 
-#: admin/class-evda-settings.php:1149
+#: admin/class-evda-settings.php:1181
 msgid "Customize the colors used in the HTML email sent to employees when a letter is issued."
 msgstr ""
 
-#: admin/class-evda-settings.php:1154
+#: admin/class-evda-settings.php:1186
 msgid "Header Background"
 msgstr ""
 
-#: admin/class-evda-settings.php:1154
+#: admin/class-evda-settings.php:1186
 msgid "Background color of the email header bar"
 msgstr ""
 
-#: admin/class-evda-settings.php:1155
+#: admin/class-evda-settings.php:1187
 msgid "Title Bar Background"
 msgstr ""
 
-#: admin/class-evda-settings.php:1155
+#: admin/class-evda-settings.php:1187
 msgid "Background of the \"Letter Issued\" heading bar"
 msgstr ""
 
-#: admin/class-evda-settings.php:1156
+#: admin/class-evda-settings.php:1188
 msgid "Title Bar Text & Border"
 msgstr ""
 
-#: admin/class-evda-settings.php:1156
+#: admin/class-evda-settings.php:1188
 msgid "Text color of the heading and the bottom border"
 msgstr ""
 
-#: admin/class-evda-settings.php:1157
+#: admin/class-evda-settings.php:1189
 msgid "Verify Button"
 msgstr ""
 
-#: admin/class-evda-settings.php:1157
+#: admin/class-evda-settings.php:1189
 msgid "Background color of the \"Verify This Letter\" button"
 msgstr ""
 
-#: admin/class-evda-settings.php:1158
+#: admin/class-evda-settings.php:1190
 msgid "Email Background"
 msgstr ""
 
-#: admin/class-evda-settings.php:1158
+#: admin/class-evda-settings.php:1190
 msgid "Outer background behind the email card"
 msgstr ""
 
-#: admin/class-evda-settings.php:1159
+#: admin/class-evda-settings.php:1191
 msgid "Body Text"
 msgstr ""
 
-#: admin/class-evda-settings.php:1159
+#: admin/class-evda-settings.php:1191
 msgid "Main body text color"
 msgstr ""
 
-#: admin/class-evda-settings.php:1179
-#: admin/class-evda-settings.php:1185
-#: assets/js/admin.js:480
+#: admin/class-evda-settings.php:1211
+#: admin/class-evda-settings.php:1217
+#: assets/js/admin.js:494
 msgid "Send Test Email"
 msgstr ""
 
-#: admin/class-evda-settings.php:1182
+#: admin/class-evda-settings.php:1214
 msgid "Test Recipient"
 msgstr ""
 
-#: admin/class-evda-settings.php:1187
+#: admin/class-evda-settings.php:1219
 msgid "Sends a test email with your current color settings so you can see how it looks in an inbox."
 msgstr ""
 
-#: admin/class-evda-settings.php:1195
+#: admin/class-evda-settings.php:1227
 msgid "Custom employee fields"
 msgstr ""
 
-#: admin/class-evda-settings.php:1196
+#: admin/class-evda-settings.php:1228
 msgid "Define extra fields for every employee's profile. After saving, they appear in the Add/Edit Employee form. Toggle \"Show in letter\" per employee to include them in generated letters via {custom_fields}."
 msgstr ""
 
-#: admin/class-evda-settings.php:1198
-#: assets/js/admin.js:559
+#: admin/class-evda-settings.php:1230
+#: assets/js/admin.js:573
 msgid "Field Label"
 msgstr ""
 
-#: admin/class-evda-settings.php:1198
+#: admin/class-evda-settings.php:1230
 msgid "Field Key"
 msgstr ""
 
-#: admin/class-evda-settings.php:1198
+#: admin/class-evda-settings.php:1230
 msgid "(no spaces)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1209
+#: admin/class-evda-settings.php:1241
 msgid "Add Custom Field"
 msgstr ""
 
-#: admin/class-evda-settings.php:1211
+#: admin/class-evda-settings.php:1243
 msgid "Examples: LinkedIn URL / linkedin | Salary / salary | Reference / reference"
 msgstr ""
 
-#: admin/class-evda-settings.php:1216
+#: admin/class-evda-settings.php:1248
 msgid "Keep public verification log for"
 msgstr ""
 
 #. translators: %d: maximum number of days
-#: admin/class-evda-settings.php:1222
+#: admin/class-evda-settings.php:1254
+#, php-format
 msgid "Each public check of a letter or employee is logged with its time, result, referring website and a one-way hash of the visitor's IP address. Older entries are deleted every day. Maximum %d days."
 msgstr ""
 
-#: admin/class-evda-settings.php:1228
+#: admin/class-evda-settings.php:1260
 msgid "Personal data erasure requests"
 msgstr ""
 
-#: admin/class-evda-settings.php:1230
+#: admin/class-evda-settings.php:1262
 msgid "Keep employee records and letters, and report that they were kept (recommended: issued letters stay verifiable)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1231
+#: admin/class-evda-settings.php:1263
 msgid "Anonymise: remove email, photo, father name, ID number, date of birth and custom field values, and archive the employee. Name, employment details and letters are kept."
 msgstr ""
 
-#: admin/class-evda-settings.php:1233
+#: admin/class-evda-settings.php:1265
 msgid "Employees are matched by their email address."
 msgstr ""
 
-#: admin/class-evda-settings.php:1234
+#: admin/class-evda-settings.php:1266
 msgid "Export Personal Data"
 msgstr ""
 
-#: admin/class-evda-settings.php:1235
+#: admin/class-evda-settings.php:1267
 msgid "Erase Personal Data"
 msgstr ""
 
-#: admin/class-evda-settings.php:1236
+#: admin/class-evda-settings.php:1268
 msgid "Suggested privacy policy text"
 msgstr ""
 
-#: admin/class-evda-settings.php:1241
+#: admin/class-evda-settings.php:1273
 msgid "Data safety"
 msgstr ""
 
-#: admin/class-evda-settings.php:1244
+#: admin/class-evda-settings.php:1276
 msgid "Data Safety"
 msgstr ""
 
-#: admin/class-evda-settings.php:1250
+#: admin/class-evda-settings.php:1282
 msgid "Delete all plugin data when the plugin is deleted"
 msgstr ""
 
-#: admin/class-evda-settings.php:1251
+#: admin/class-evda-settings.php:1283
 msgid "Leave this unticked to keep your employees, documents and settings if the plugin is ever deleted. This is the safe default: issued letters stay verifiable after you reinstall. Tick it only if you want a complete, permanent removal."
 msgstr ""
 
-#: admin/class-evda-settings.php:1256
+#: admin/class-evda-settings.php:1288
 msgid "Warning: deleting the plugin will permanently erase every employee, every issued document and all settings. Printed verification IDs and QR codes will stop working."
 msgstr ""
 
-#: admin/class-evda-settings.php:1268
+#: admin/class-evda-settings.php:1300
 msgid "Company Logo"
 msgstr ""
 
-#: admin/class-evda-settings.php:1271
+#: admin/class-evda-settings.php:1303
 msgid "Upload / Change Logo"
 msgstr ""
 
-#: admin/class-evda-settings.php:1274
+#: admin/class-evda-settings.php:1306
 msgid "Current company logo"
 msgstr ""
 
-#: admin/class-evda-settings.php:1276
+#: admin/class-evda-settings.php:1308
 msgid "The saved logo can no longer be found in the Media Library. Please choose it again."
 msgstr ""
 
-#: admin/class-evda-settings.php:1278
+#: admin/class-evda-settings.php:1310
 msgid "Appears in all generated letters and on verification results."
 msgstr ""
 
-#: admin/class-evda-settings.php:1282
+#: admin/class-evda-settings.php:1314
 msgid "Employee Verification Page"
 msgstr ""
 
-#: admin/class-evda-settings.php:1284
-#: admin/class-evda-settings.php:1293
+#: admin/class-evda-settings.php:1316
+#: admin/class-evda-settings.php:1325
 msgid "Select a page"
 msgstr ""
 
 #. translators: %s: shortcode
-#: admin/class-evda-settings.php:1287
-#: admin/class-evda-settings.php:1296
+#: admin/class-evda-settings.php:1319
+#: admin/class-evda-settings.php:1328
+#, php-format
 msgid "Page containing the %s shortcode."
 msgstr ""
 
-#: admin/class-evda-settings.php:1291
+#: admin/class-evda-settings.php:1323
 msgid "Document Verification Page"
 msgstr ""
 
-#: admin/class-evda-settings.php:1308
+#: admin/class-evda-settings.php:1340
 msgid "Other Letter Types"
 msgstr ""
 
-#: admin/class-evda-settings.php:1311
+#: admin/class-evda-settings.php:1343
 msgid "Restore the default templates and email text for the included letter types. Letter types you created and your other settings are not changed."
 msgstr ""
 
-#: admin/class-evda-settings.php:1312
-#: assets/js/admin.js:992
-#: assets/js/admin.js:999
+#: admin/class-evda-settings.php:1344
+#: assets/js/admin.js:1006
+#: assets/js/admin.js:1013
 msgid "Reset Templates to Default"
 msgstr ""
 
-#: admin/class-evda-settings.php:1315
-#: admin/class-evda-settings.php:1423
-#: assets/js/admin.js:785
+#: admin/class-evda-settings.php:1347
+#: admin/class-evda-settings.php:1455
+#: assets/js/admin.js:799
 msgid "Add New Letter Type"
 msgstr ""
 
-#: admin/class-evda-settings.php:1320
+#: admin/class-evda-settings.php:1352
 msgid "Add and edit letter types here. Active types appear in the \"Other Letters\" menu on the Employees page."
 msgstr ""
 
-#: admin/class-evda-settings.php:1326
+#: admin/class-evda-settings.php:1358
 msgid "Internship Completion Letter (built-in)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1327
+#: admin/class-evda-settings.php:1359
 msgid "Experience Letter (built-in)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1333
-#: admin/class-evda-settings.php:1428
+#: admin/class-evda-settings.php:1365
+#: admin/class-evda-settings.php:1460
 msgid "Letter Name"
 msgstr ""
 
-#: admin/class-evda-settings.php:1334
-#: admin/class-evda-settings.php:1432
+#: admin/class-evda-settings.php:1366
+#: admin/class-evda-settings.php:1464
 msgid "Slug"
 msgstr ""
 
-#: admin/class-evda-settings.php:1336
+#: admin/class-evda-settings.php:1368
 msgid "Multiple?"
 msgstr ""
 
-#: admin/class-evda-settings.php:1337
-#: admin/class-evda-settings.php:1524
+#: admin/class-evda-settings.php:1369
+#: admin/class-evda-settings.php:1556
 msgid "Extra Fields"
 msgstr ""
 
-#: admin/class-evda-settings.php:1347
-#: admin/class-evda-settings.php:1365
+#: admin/class-evda-settings.php:1379
+#: admin/class-evda-settings.php:1397
 msgid "No"
 msgstr ""
 
-#: admin/class-evda-settings.php:1349
+#: admin/class-evda-settings.php:1381
 msgid "Built-in"
 msgstr ""
 
-#: admin/class-evda-settings.php:1362
+#: admin/class-evda-settings.php:1394
 msgid "Inactive"
 msgstr ""
 
-#: admin/class-evda-settings.php:1365
+#: admin/class-evda-settings.php:1397
 msgid "Yes"
 msgstr ""
 
-#: admin/class-evda-settings.php:1375
+#: admin/class-evda-settings.php:1407
 msgid "None"
 msgstr ""
 
-#: admin/class-evda-settings.php:1394
+#: admin/class-evda-settings.php:1426
 msgid "No custom letter types yet. Click \"Add New Letter Type\" to create one."
 msgstr ""
 
-#: admin/class-evda-settings.php:1409
+#: admin/class-evda-settings.php:1441
 msgid "Migrate Old Letters to Live Rendering"
 msgstr ""
 
-#: admin/class-evda-settings.php:1411
+#: admin/class-evda-settings.php:1443
 msgid "Letters generated before v1.1.4 were saved as static HTML files that don't update when you change settings. Click the button below to convert them to live rendering. After that, every letter uses your current settings (typography, signature, footer and so on)."
 msgstr ""
 
-#: admin/class-evda-settings.php:1413
+#: admin/class-evda-settings.php:1445
 msgid "Convert to Live Rendering"
 msgstr ""
 
-#: admin/class-evda-settings.php:1429
+#: admin/class-evda-settings.php:1461
 msgid "e.g. Salary Certificate"
 msgstr ""
 
-#: admin/class-evda-settings.php:1434
+#: admin/class-evda-settings.php:1466
 msgid "e.g. salary_certificate"
 msgstr ""
 
-#: admin/class-evda-settings.php:1435
+#: admin/class-evda-settings.php:1467
 msgid "Auto-generated from name. Lowercase, numbers, underscores only. Cannot be changed after creation."
 msgstr ""
 
-#: admin/class-evda-settings.php:1439
+#: admin/class-evda-settings.php:1471
 msgid "Description"
 msgstr ""
 
-#: admin/class-evda-settings.php:1446
+#: admin/class-evda-settings.php:1478
 msgid "Active (visible in Other Letters dropdown)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1447
+#: admin/class-evda-settings.php:1479
 msgid "Inactive (hidden)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1452
+#: admin/class-evda-settings.php:1484
 msgid "Validity"
 msgstr ""
 
-#: admin/class-evda-settings.php:1454
+#: admin/class-evda-settings.php:1486
 msgid "days (0 = never expires)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1458
+#: admin/class-evda-settings.php:1490
 msgid "Allow Multiple"
 msgstr ""
 
-#: admin/class-evda-settings.php:1462
+#: admin/class-evda-settings.php:1494
 msgid "Allow issuing multiple letters of this type to the same employee"
 msgstr ""
 
-#: admin/class-evda-settings.php:1467
+#: admin/class-evda-settings.php:1499
 msgid "Letter Template"
 msgstr ""
 
-#: admin/class-evda-settings.php:1471
-#: admin/class-evda-settings.php:1592
+#: admin/class-evda-settings.php:1503
+#: admin/class-evda-settings.php:1624
 msgid "Preview with sample data"
 msgstr ""
 
-#: admin/class-evda-settings.php:1472
+#: admin/class-evda-settings.php:1504
 msgid "Uses the text in this window. Save the letter type first if you have just added new extra fields."
 msgstr ""
 
-#: admin/class-evda-settings.php:1474
+#: admin/class-evda-settings.php:1506
 msgid "Available placeholders:"
 msgstr ""
 
-#: admin/class-evda-settings.php:1479
+#: admin/class-evda-settings.php:1511
 msgid "Extra fields you define below also become placeholders, e.g. {salary}, {bank_name}"
 msgstr ""
 
-#: admin/class-evda-settings.php:1487
+#: admin/class-evda-settings.php:1519
 msgid "Printed above the letter text. Leave empty for none."
 msgstr ""
 
-#: admin/class-evda-settings.php:1494
+#: admin/class-evda-settings.php:1526
 msgid "Printed above the signature when the signature is switched on. Leave empty for none."
 msgstr ""
 
-#: admin/class-evda-settings.php:1506
+#: admin/class-evda-settings.php:1538
 msgid "Reference number pattern"
 msgstr ""
 
-#: admin/class-evda-settings.php:1509
+#: admin/class-evda-settings.php:1541
 msgid "Optional, for example {TYPE}-{YYYY}-{SEQ:4}. Leave empty for no reference numbers. Placeholders are explained under Settings > Letters."
 msgstr ""
 
-#: admin/class-evda-settings.php:1513
+#: admin/class-evda-settings.php:1545
 msgid "Email Subject"
 msgstr ""
 
 #. translators: placeholders in braces stay as they are
-#: admin/class-evda-settings.php:1514
-#: includes/class-ev-email.php:67
+#: admin/class-evda-settings.php:1546
+#: includes/class-ev-email.php:69
+#: includes/class-evda-id-card.php:1015
 msgid "Your {letter_type} from {company}"
 msgstr ""
 
-#: admin/class-evda-settings.php:1517
+#: admin/class-evda-settings.php:1549
 msgid "Email Body"
 msgstr ""
 
-#: admin/class-evda-settings.php:1518
+#: admin/class-evda-settings.php:1550
 msgid "Dear {employee_name}, ..."
 msgstr ""
 
-#: admin/class-evda-settings.php:1526
+#: admin/class-evda-settings.php:1558
 msgid "Fields shown to the admin when generating this letter. Each field key becomes a {placeholder} in the template above."
 msgstr ""
 
-#: admin/class-evda-settings.php:1531
+#: admin/class-evda-settings.php:1563
 msgid "Key (→ {placeholder})"
 msgstr ""
 
-#: admin/class-evda-settings.php:1532
+#: admin/class-evda-settings.php:1564
 msgid "Label (shown to admin)"
 msgstr ""
 
-#: admin/class-evda-settings.php:1533
+#: admin/class-evda-settings.php:1565
 msgid "Input Type"
 msgstr ""
 
-#: admin/class-evda-settings.php:1534
+#: admin/class-evda-settings.php:1566
 msgid "Required"
 msgstr ""
 
-#: admin/class-evda-settings.php:1543
+#: admin/class-evda-settings.php:1575
 msgid "Add Field"
 msgstr ""
 
-#: admin/class-evda-settings.php:1550
-#: assets/js/admin.js:943
-#: assets/js/admin.js:952
+#: admin/class-evda-settings.php:1582
+#: assets/js/admin.js:957
+#: assets/js/admin.js:966
 msgid "Save Letter Type"
 msgstr ""
 
-#: admin/class-evda-settings.php:1593
+#: admin/class-evda-settings.php:1625
 msgid "Opens in a new tab and uses what is on this screen now, including unsaved changes to the styling below. Nothing is saved or issued."
 msgstr ""
 
-#: admin/class-evda-settings.php:1602
+#: admin/class-evda-settings.php:1634
 msgid "Dates"
 msgstr ""
 
-#: admin/class-evda-settings.php:1607
+#: admin/class-evda-settings.php:1639
 msgid "Insert placeholder:"
 msgstr ""
 
 #. translators: %d: number of letters
-#: employee-verification.php:146
+#: employee-verification.php:148
+#, php-format
 msgid "%d old static letter file converted to live rendering."
 msgid_plural "%d old static letter files converted to live rendering."
 msgstr[0] ""
 msgstr[1] ""
 
-#: employee-verification.php:147
+#: employee-verification.php:149
 msgid "All letters are already using live rendering. No changes needed."
 msgstr ""
 
-#: employee-verification.php:207
+#: employee-verification.php:209
 msgid "Letter templates and email text have been reset to the defaults."
 msgstr ""
 
-#: employee-verification.php:234
+#: employee-verification.php:236
 msgid "Missing required parameters."
 msgstr ""
 
-#: employee-verification.php:237
+#: employee-verification.php:239
 msgid "Invalid security token."
 msgstr ""
 
-#: employee-verification.php:245
+#: employee-verification.php:247
 msgid "Invalid request target."
 msgstr ""
 
-#: employee-verification.php:251
+#: employee-verification.php:253
 msgid "QR code could not be generated."
 msgstr ""
 
@@ -2756,7 +2836,7 @@ msgstr ""
 #: includes/class-ev-document.php:245
 #: includes/class-ev-shortcodes.php:669
 #: includes/class-evda-audit-log.php:228
-#: assets/js/admin.js:260
+#: assets/js/admin.js:274
 msgid "Revoked"
 msgstr ""
 
@@ -2816,6 +2896,7 @@ msgstr ""
 
 #. translators: %s: the value typed
 #: includes/class-ev-document.php:554
+#, php-format
 msgid "Valid until \"%s\" is not a valid date. Please use YYYY-MM-DD."
 msgstr ""
 
@@ -2829,22 +2910,47 @@ msgstr ""
 msgid "Expiry date changed"
 msgstr ""
 
+#: includes/class-ev-document.php:653
+msgid "This employee already has an ID card. To replace it (for example a lost card), use \"Reissue\" in the ID Card column, or revoke the current card first."
+msgstr ""
+
 #. translators: %s: letter type name
-#: includes/class-ev-document.php:652
+#: includes/class-ev-document.php:660
+#, php-format
 msgid "A %s has already been issued for this employee. Use \"Reissue\" on the existing letter to replace it, or revoke it first."
 msgstr ""
 
-#: includes/class-ev-document.php:709
+#: includes/class-ev-document.php:718
 msgid "The document could not be saved. Please try again."
 msgstr ""
 
 #. translators: %s: status, for example "Awaiting approval"
-#: includes/class-ev-document.php:788
+#: includes/class-ev-document.php:797
+#, php-format
 msgid "No email was sent because the letter is not valid yet (%s)."
 msgstr ""
 
 #. translators: placeholders in braces stay as they are
-#: includes/class-ev-email.php:120
+#: includes/class-ev-email.php:122
+msgid ""
+"Dear {employee_name},\n"
+"\n"
+"Your {letter_type} from {company} has been issued on {issue_date}.\n"
+"\n"
+"<strong>Employee ID:</strong> {employee_id}\n"
+"<strong>Position:</strong> {position}\n"
+"<strong>Department:</strong> {department}\n"
+"\n"
+"<a href=\"{document_url}\">View and print your ID card</a>\n"
+"\n"
+"Anyone can check that your card is genuine by scanning its QR code, or with the button below.\n"
+"\n"
+"Best regards,\n"
+"{company}"
+msgstr ""
+
+#. translators: placeholders in braces stay as they are
+#: includes/class-ev-email.php:126
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -2866,7 +2972,7 @@ msgid ""
 msgstr ""
 
 #. translators: placeholders in braces stay as they are
-#: includes/class-ev-email.php:124
+#: includes/class-ev-email.php:130
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -2886,7 +2992,7 @@ msgid ""
 msgstr ""
 
 #. translators: placeholders in braces stay as they are
-#: includes/class-ev-email.php:128
+#: includes/class-ev-email.php:134
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -2903,31 +3009,37 @@ msgid ""
 msgstr ""
 
 #. translators: %s: letter type
-#: includes/class-ev-email.php:168
+#: includes/class-ev-email.php:174
+#, php-format
 msgid "%s Issued"
 msgstr ""
 
-#: includes/class-ev-email.php:177
+#: includes/class-ev-email.php:183
+msgid "Verify This ID Card"
+msgstr ""
+
+#: includes/class-ev-email.php:183
 msgid "Verify This Letter"
 msgstr ""
 
-#: includes/class-ev-email.php:179
-#: includes/class-ev-pdf.php:295
-#: includes/class-ev-pdf.php:778
-#: assets/js/admin.js:231
+#: includes/class-ev-email.php:185
+#: includes/class-ev-pdf.php:311
+#: includes/class-ev-pdf.php:841
+#: assets/js/admin.js:245
 msgid "Verification ID:"
 msgstr ""
 
-#: includes/class-ev-email.php:180
+#: includes/class-ev-email.php:186
 msgid "Or copy this link:"
 msgstr ""
 
 #. translators: %s: organisation name
-#: includes/class-ev-email.php:185
+#: includes/class-ev-email.php:191
+#, php-format
 msgid "This email was sent by %s"
 msgstr ""
 
-#: includes/class-ev-email.php:213
+#: includes/class-ev-email.php:219
 msgid "Test Email"
 msgstr ""
 
@@ -2937,36 +3049,43 @@ msgstr ""
 
 #. translators: %d: line number in the CSV file
 #: includes/class-ev-employee.php:672
+#, php-format
 msgid "Line %d: employee_id is empty."
 msgstr ""
 
 #. translators: 1: line number, 2: employee ID
 #: includes/class-ev-employee.php:678
+#, php-format
 msgid "Line %1$d: employee_id \"%2$s\" appears more than once in the file."
 msgstr ""
 
 #. translators: 1: line number, 2: column name, 3: the value found
 #: includes/class-ev-employee.php:693
+#, php-format
 msgid "Line %1$d: %2$s \"%3$s\" is not a date this importer understands. Please use YYYY-MM-DD."
 msgstr ""
 
 #. translators: 1: line number, 2: the value found
 #: includes/class-ev-employee.php:710
+#, php-format
 msgid "Line %1$d: status \"%2$s\" was not recognised and has been set to Active."
 msgstr ""
 
 #. translators: 1: line number, 2: employee ID
 #: includes/class-ev-employee.php:773
+#, php-format
 msgid "Line %1$d: employee \"%2$s\" could not be updated."
 msgstr ""
 
 #. translators: 1: line number, 2: employee ID
 #: includes/class-ev-employee.php:784
+#, php-format
 msgid "Line %1$d: full_name is empty for employee \"%2$s\"."
 msgstr ""
 
 #. translators: 1: line number, 2: employee ID
 #: includes/class-ev-employee.php:805
+#, php-format
 msgid "Line %1$d: employee \"%2$s\" could not be saved."
 msgstr ""
 
@@ -2974,291 +3093,297 @@ msgstr ""
 msgid "The file is empty."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:47
+#: includes/class-ev-letter-types.php:50
 msgid "Document"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:99
+#: includes/class-ev-letter-types.php:105
 msgid "Please enter a name for the letter type."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:102
+#: includes/class-ev-letter-types.php:108
 msgid "Please enter a slug for the letter type."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:105
+#: includes/class-ev-letter-types.php:111
 msgid "The slug must start with a letter and use only lowercase letters, numbers and underscores (2 to 50 characters)."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:108
+#: includes/class-ev-letter-types.php:114
 msgid "This slug is used by a built-in letter. Please choose a different one."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:129
+#: includes/class-ev-letter-types.php:135
 msgid "This letter type no longer exists. Please reload the page and try again."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:132
+#: includes/class-ev-letter-types.php:138
 msgid "A letter type with this slug already exists. Please choose a different slug."
 msgstr ""
 
 #. translators: %s: field label
-#: includes/class-ev-letter-types.php:163
+#: includes/class-ev-letter-types.php:169
+#, php-format
 msgid "The extra field \"%s\" needs a key."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/class-ev-letter-types.php:167
+#: includes/class-ev-letter-types.php:173
+#, php-format
 msgid "The field key \"%s\" is already used by a standard placeholder. Please choose a different key."
 msgstr ""
 
 #. translators: %s: field key
-#: includes/class-ev-letter-types.php:171
+#: includes/class-ev-letter-types.php:177
+#, php-format
 msgid "The field key \"%s\" is used more than once."
 msgstr ""
 
 #. translators: %s: letter type name
-#: includes/class-ev-letter-types.php:231
+#: includes/class-ev-letter-types.php:237
+#, php-format
 msgid "Your %s from {company}"
 msgstr ""
 
 #. translators: %s: letter type name
-#: includes/class-ev-letter-types.php:238
+#: includes/class-ev-letter-types.php:244
+#, php-format
 msgid "Dear {employee_name}, your %s has been issued. You can view and verify it using the button below. Regards, {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:289
+#: includes/class-ev-letter-types.php:295
 msgid "To Whom It May Concern,"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:294
+#: includes/class-ev-letter-types.php:300
 msgid "Sincerely,"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:384
+#: includes/class-ev-letter-types.php:390
 msgid "Built-in letter types cannot be deleted."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:397
+#: includes/class-ev-letter-types.php:403
 msgid "This letter type no longer exists. Please reload the page."
 msgstr ""
 
 #. translators: %d: number of issued documents
-#: includes/class-ev-letter-types.php:404
+#: includes/class-ev-letter-types.php:410
+#, php-format
 msgid "%d issued document uses this letter type, so it cannot be deleted. Edit it and set its status to Inactive to stop new letters being issued."
 msgid_plural "%d issued documents use this letter type, so it cannot be deleted. Edit it and set its status to Inactive to stop new letters being issued."
 msgstr[0] ""
 msgstr[1] ""
 
-#: includes/class-ev-letter-types.php:432
+#: includes/class-ev-letter-types.php:438
 msgid "Full name of the employee"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:434
+#: includes/class-ev-letter-types.php:440
 msgid "Job position"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:436
+#: includes/class-ev-letter-types.php:442
 msgid "Company name"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:445
+#: includes/class-ev-letter-types.php:451
 msgid "Bank Account Opening Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:445
+#: includes/class-ev-letter-types.php:451
 msgid "Bank Name"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:445
+#: includes/class-ev-letter-types.php:451
 msgid "Branch / City"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:445
+#: includes/class-ev-letter-types.php:451
 msgid "Account Type"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:445
+#: includes/class-ev-letter-types.php:451
 msgid "Issued for bank account opening."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Salary Certificate"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Monthly Gross Salary"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Salary in Words"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Allowances"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Purpose"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:446
+#: includes/class-ev-letter-types.php:452
 msgid "Official salary certificate."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Joining Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Date of Joining"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Probation Period"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Offered Monthly Salary"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Reporting To"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Working Hours"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:447
+#: includes/class-ev-letter-types.php:453
 msgid "Issued to new employees upon joining."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "Promotion Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "New Position"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "Promotion Date"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "Revised Salary"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "New Department"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:448
+#: includes/class-ev-letter-types.php:454
 msgid "Issued when an employee is promoted."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:449
+#: includes/class-ev-letter-types.php:455
 msgid "Warning Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:449
+#: includes/class-ev-letter-types.php:455
 msgid "Reason for Warning"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:449
+#: includes/class-ev-letter-types.php:455
 msgid "Date of Incident"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:449
+#: includes/class-ev-letter-types.php:455
 msgid "Improvement Period"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:449
+#: includes/class-ev-letter-types.php:455
 msgid "Formal warning issued to an employee."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "Transfer Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "Transfer To"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "Effective Date"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "New Reporting Manager"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "Reason for Transfer"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:450
+#: includes/class-ev-letter-types.php:456
 msgid "Issued when an employee is transferred."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:451
+#: includes/class-ev-letter-types.php:457
 msgid "Relieving Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:451
+#: includes/class-ev-letter-types.php:457
 msgid "Last Working Day"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:451
+#: includes/class-ev-letter-types.php:457
 msgid "Notice Period Served"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:451
+#: includes/class-ev-letter-types.php:457
 msgid "Clearance Status"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:451
+#: includes/class-ev-letter-types.php:457
 msgid "Issued upon completion of notice period."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:452
+#: includes/class-ev-letter-types.php:458
 msgid "No Objection Certificate"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:452
+#: includes/class-ev-letter-types.php:458
 msgid "Purpose of NOC"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:452
+#: includes/class-ev-letter-types.php:458
 msgid "Country / University / Body"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:452
+#: includes/class-ev-letter-types.php:458
 msgid "Duration / Period"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:452
+#: includes/class-ev-letter-types.php:458
 msgid "NOC for visa, studies, or other purposes."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:453
+#: includes/class-ev-letter-types.php:459
 msgid "Custom Employee Letter"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:453
+#: includes/class-ev-letter-types.php:459
 msgid "Letter Title"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:453
+#: includes/class-ev-letter-types.php:459
 msgid "Letter Content"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:453
+#: includes/class-ev-letter-types.php:459
 msgid "A fully customizable letter."
 msgstr ""
 
-#: includes/class-ev-letter-types.php:503
+#: includes/class-ev-letter-types.php:509
 msgid ""
 "To Whom It May Concern,\n"
 "\n"
@@ -3276,11 +3401,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:517
+#: includes/class-ev-letter-types.php:523
 msgid "Bank Account Opening Letter from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:518
+#: includes/class-ev-letter-types.php:524
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3295,7 +3420,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:531
+#: includes/class-ev-letter-types.php:537
 msgid ""
 "To Whom It May Concern,\n"
 "\n"
@@ -3313,11 +3438,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:545
+#: includes/class-ev-letter-types.php:551
 msgid "Your Salary Certificate from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:546
+#: includes/class-ev-letter-types.php:552
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3332,7 +3457,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:559
+#: includes/class-ev-letter-types.php:565
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3358,11 +3483,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:581
+#: includes/class-ev-letter-types.php:587
 msgid "Your Joining Letter from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:582
+#: includes/class-ev-letter-types.php:588
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3377,7 +3502,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:595
+#: includes/class-ev-letter-types.php:601
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3399,11 +3524,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:613
+#: includes/class-ev-letter-types.php:619
 msgid "Your Promotion Letter from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:614
+#: includes/class-ev-letter-types.php:620
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3416,7 +3541,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:625
+#: includes/class-ev-letter-types.php:631
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3441,11 +3566,11 @@ msgid ""
 "Employee Acknowledgment: _____________________ Date: ___________"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:646
+#: includes/class-ev-letter-types.php:652
 msgid "Formal Warning Notice from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:647
+#: includes/class-ev-letter-types.php:653
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3460,7 +3585,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:660
+#: includes/class-ev-letter-types.php:666
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3483,11 +3608,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:679
+#: includes/class-ev-letter-types.php:685
 msgid "Transfer Order from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:680
+#: includes/class-ev-letter-types.php:686
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3502,7 +3627,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:693
+#: includes/class-ev-letter-types.php:699
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3520,11 +3645,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:707
+#: includes/class-ev-letter-types.php:713
 msgid "Relieving Letter from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:708
+#: includes/class-ev-letter-types.php:714
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3539,7 +3664,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:721
+#: includes/class-ev-letter-types.php:727
 msgid ""
 "TO WHOM IT MAY CONCERN\n"
 "\n"
@@ -3561,11 +3686,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:739
+#: includes/class-ev-letter-types.php:745
 msgid "No Objection Certificate from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:740
+#: includes/class-ev-letter-types.php:746
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3580,7 +3705,7 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:753
+#: includes/class-ev-letter-types.php:759
 msgid ""
 "{custom_title}\n"
 "\n"
@@ -3600,11 +3725,11 @@ msgid ""
 "{company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:769
+#: includes/class-ev-letter-types.php:775
 msgid "{custom_title} from {company}"
 msgstr ""
 
-#: includes/class-ev-letter-types.php:770
+#: includes/class-ev-letter-types.php:776
 msgid ""
 "Dear {employee_name},\n"
 "\n"
@@ -3628,140 +3753,162 @@ msgid "Document not found"
 msgstr ""
 
 #: includes/class-ev-pdf.php:170
-msgid "This letter cannot be displayed because the employee record no longer exists."
+msgid "This ID card cannot be displayed because the employee record no longer exists."
 msgstr ""
 
 #: includes/class-ev-pdf.php:171
+msgid "ID card unavailable"
+msgstr ""
+
+#: includes/class-ev-pdf.php:183
+msgid "This letter cannot be displayed because the employee record no longer exists."
+msgstr ""
+
+#: includes/class-ev-pdf.php:184
 msgid "Letter unavailable"
 msgstr ""
 
 #. translators: %s: document status, e.g. "Revoked"
-#: includes/class-ev-pdf.php:178
+#: includes/class-ev-pdf.php:191
+#, php-format
 msgid "%s: this document is no longer valid. Only staff can see this copy."
 msgstr ""
 
-#: includes/class-ev-pdf.php:267
+#: includes/class-ev-pdf.php:283
 msgid "This document has expired"
 msgstr ""
 
-#: includes/class-ev-pdf.php:268
+#: includes/class-ev-pdf.php:284
 #: includes/class-ev-shortcodes.php:663
 msgid "The validity period of this document has ended. It should no longer be accepted."
 msgstr ""
 
-#: includes/class-ev-pdf.php:271
+#: includes/class-ev-pdf.php:287
 msgid "This document has been replaced"
 msgstr ""
 
-#: includes/class-ev-pdf.php:272
+#: includes/class-ev-pdf.php:288
 msgid "The issuing organisation has replaced this document with a newer one. Please ask for the current version."
 msgstr ""
 
-#: includes/class-ev-pdf.php:275
+#: includes/class-ev-pdf.php:291
 msgid "This document is suspended"
 msgstr ""
 
-#: includes/class-ev-pdf.php:276
+#: includes/class-ev-pdf.php:292
 #: includes/class-ev-shortcodes.php:665
 msgid "This document is temporarily not valid. Please contact the issuing organisation."
 msgstr ""
 
-#: includes/class-ev-pdf.php:279
-#: includes/class-ev-pdf.php:289
+#: includes/class-ev-pdf.php:295
+#: includes/class-ev-pdf.php:305
 msgid "This document has been revoked"
 msgstr ""
 
-#: includes/class-ev-pdf.php:280
-#: includes/class-ev-pdf.php:290
+#: includes/class-ev-pdf.php:296
+#: includes/class-ev-pdf.php:306
 msgid "The organisation that issued this document has withdrawn it. It is no longer valid and should not be accepted."
 msgstr ""
 
-#: includes/class-ev-pdf.php:285
+#: includes/class-ev-pdf.php:301
 msgid "This document is not valid yet"
 msgstr ""
 
-#: includes/class-ev-pdf.php:286
+#: includes/class-ev-pdf.php:302
 msgid "This document has not been approved by the issuing organisation. It should not be accepted."
 msgstr ""
 
-#: includes/class-ev-pdf.php:297
+#: includes/class-ev-pdf.php:313
 msgid "Check the status of this document"
 msgstr ""
 
-#: includes/class-ev-pdf.php:302
+#: includes/class-ev-pdf.php:318
 msgid "Document revoked"
 msgstr ""
 
-#: includes/class-ev-pdf.php:332
+#: includes/class-ev-pdf.php:348
+#: includes/class-evda-id-card.php:663
+#: includes/class-evda-id-card.php:989
 msgid "Signature"
 msgstr ""
 
-#: includes/class-ev-pdf.php:453
-#: includes/class-ev-pdf.php:627
+#: includes/class-ev-pdf.php:469
+#: includes/class-ev-pdf.php:643
+#: includes/class-evda-id-card.php:214
+#: includes/class-evda-id-card.php:597
 msgid "Company"
 msgstr ""
 
-#: includes/class-ev-pdf.php:456
+#: includes/class-ev-pdf.php:472
 #: includes/class-ev-shortcodes.php:387
 msgid "N/A"
 msgstr ""
 
-#: includes/class-ev-pdf.php:467
+#: includes/class-ev-pdf.php:483
 msgid "INTERNSHIP COMPLETION LETTER"
 msgstr ""
 
-#: includes/class-ev-pdf.php:469
+#: includes/class-ev-pdf.php:485
 msgid "EXPERIENCE LETTER"
 msgstr ""
 
-#: includes/class-ev-pdf.php:489
+#: includes/class-ev-pdf.php:505
 msgid "Key Responsibilities & Tasks:"
 msgstr ""
 
-#: includes/class-ev-pdf.php:637
+#: includes/class-ev-pdf.php:653
 msgid "Logo"
 msgstr ""
 
-#: includes/class-ev-pdf.php:651
+#: includes/class-ev-pdf.php:667
+#: includes/class-evda-id-card.php:634
 msgid "QR code"
 msgstr ""
 
-#: includes/class-ev-pdf.php:652
+#: includes/class-ev-pdf.php:668
+#: includes/class-evda-id-card.php:647
 msgid "Scan to verify"
 msgstr ""
 
 #. translators: %s: reference number
-#: includes/class-ev-pdf.php:693
+#: includes/class-ev-pdf.php:709
+#, php-format
 msgid "Ref: %s"
 msgstr ""
 
-#: includes/class-ev-pdf.php:698
+#: includes/class-ev-pdf.php:714
 msgid "Reference:"
 msgstr ""
 
-#: includes/class-ev-pdf.php:755
+#: includes/class-ev-pdf.php:778
+#: includes/class-ev-pdf.php:845
+msgid "This is an electronically generated document. Verify its authenticity using the Verification ID or QR code above."
+msgstr ""
+
+#: includes/class-ev-pdf.php:809
+#: includes/class-ev-pdf.php:818
 msgid "Print / Save as PDF"
 msgstr ""
 
-#: includes/class-ev-pdf.php:755
+#: includes/class-ev-pdf.php:809
+#: includes/class-ev-pdf.php:818
+#: includes/class-evda-id-card.php:519
 msgid "Ctrl+P"
 msgstr ""
 
-#: includes/class-ev-pdf.php:755
+#: includes/class-ev-pdf.php:809
+#: includes/class-ev-pdf.php:818
 msgid "Save as PDF"
 msgstr ""
 
 #. translators: %s: issue date
-#: includes/class-ev-pdf.php:769
+#: includes/class-ev-pdf.php:832
+#, php-format
 msgid "Date: %s"
 msgstr ""
 
-#: includes/class-ev-pdf.php:780
+#: includes/class-ev-pdf.php:843
 msgid "Verify:"
-msgstr ""
-
-#: includes/class-ev-pdf.php:782
-msgid "This is an electronically generated document. Verify its authenticity using the Verification ID or QR code above."
 msgstr ""
 
 #: includes/class-ev-shortcodes.php:186
@@ -3791,6 +3938,7 @@ msgstr ""
 
 #. translators: %s: name of the second detail, e.g. "Date of birth"
 #: includes/class-ev-shortcodes.php:331
+#, php-format
 msgid "Please also enter the %s."
 msgstr ""
 
@@ -3800,11 +3948,13 @@ msgstr ""
 
 #. translators: %s: the search fields used, e.g. "Employee ID / Full Name"
 #: includes/class-ev-shortcodes.php:370
+#, php-format
 msgid "No employee found matching the provided %s."
 msgstr ""
 
 #. translators: %s: the search fields, e.g. "Employee ID, or Full Name"
 #: includes/class-ev-shortcodes.php:382
+#, php-format
 msgid "Search by %s."
 msgstr ""
 
@@ -3848,6 +3998,7 @@ msgstr ""
 
 #. translators: %s: name of the second detail, e.g. "Date of birth"
 #: includes/class-ev-shortcodes.php:584
+#, php-format
 msgid "Document not found. Please check the verification ID. If you entered a reference number, also enter the correct %s."
 msgstr ""
 
@@ -3991,11 +4142,13 @@ msgstr ""
 
 #. translators: %s: result of a public verification, e.g. "valid"
 #: includes/class-evda-audit-log.php:310
+#, php-format
 msgid "Public verification: %s"
 msgstr ""
 
 #. translators: %s: website host name
 #: includes/class-evda-audit-log.php:311
+#, php-format
 msgid "from %s"
 msgstr ""
 
@@ -4009,6 +4162,7 @@ msgstr ""
 
 #. translators: %d: number of days
 #: includes/class-evda-audit-log.php:359
+#, php-format
 msgid "Entries are kept for %d days, then removed automatically. Visitor addresses are stored only as a one-way hash."
 msgstr ""
 
@@ -4064,6 +4218,7 @@ msgstr ""
 
 #. translators: 1-4: numbers of records
 #: includes/class-evda-backup.php:210
+#, php-format
 msgid "Backup restored. Employees added: %1$d (already present, skipped: %2$d). Documents added: %3$d (already present, skipped: %4$d)."
 msgstr ""
 
@@ -4139,11 +4294,230 @@ msgstr ""
 msgid "HR Officer"
 msgstr ""
 
+#: includes/class-evda-id-card.php:48
+msgid "Employee ID Card"
+msgstr ""
+
+#: includes/class-evda-id-card.php:104
+#: includes/class-evda-id-card.php:945
+msgid "Employee Identity Card"
+msgstr ""
+
+#. translators: {company} stays as it is; it is replaced by the organisation name.
+#: includes/class-evda-id-card.php:124
+msgid "This card is the property of {company}. It identifies the holder as a member of staff and must be shown on request and returned when employment ends. If found, please return it to the address below."
+msgstr ""
+
+#: includes/class-evda-id-card.php:139
 #: includes/class-evda-lookup.php:24
 #: includes/class-evda-lookup.php:120
 #: includes/class-evda-lookup.php:153
 #: includes/class-evda-privacy.php:115
 msgid "Joining date"
+msgstr ""
+
+#: includes/class-evda-id-card.php:140
+#: includes/class-evda-lookup.php:119
+#: includes/class-evda-lookup.php:151
+#: includes/class-evda-privacy.php:111
+msgid "Date of birth"
+msgstr ""
+
+#: includes/class-evda-id-card.php:142
+msgid "Father's name"
+msgstr ""
+
+#. translators: %s: document status, e.g. "Revoked"
+#: includes/class-evda-id-card.php:460
+#, php-format
+msgid "%s: this ID card is no longer valid. Only staff can see this copy."
+msgstr ""
+
+#: includes/class-evda-id-card.php:466
+msgid "SPECIMEN"
+msgstr ""
+
+#: includes/class-evda-id-card.php:469
+msgid "A4 sheet (cut out)"
+msgstr ""
+
+#: includes/class-evda-id-card.php:470
+msgid "US Letter sheet (cut out)"
+msgstr ""
+
+#: includes/class-evda-id-card.php:471
+msgid "Card printer (CR80, one side per page)"
+msgstr ""
+
+#: includes/class-evda-id-card.php:519
+msgid "Print ID card"
+msgstr ""
+
+#: includes/class-evda-id-card.php:520
+msgid "Print layout:"
+msgstr ""
+
+#: includes/class-evda-id-card.php:530
+msgid "Print at 100% (actual size) with background graphics on. On a sheet, cut along the dotted lines and glue or laminate the two sides back to back."
+msgstr ""
+
+#: includes/class-evda-id-card.php:580
+msgid "ID No."
+msgstr ""
+
+#: includes/class-evda-id-card.php:589
+msgid "Reference"
+msgstr ""
+
+#: includes/class-evda-id-card.php:665
+msgid "Authorised signatory"
+msgstr ""
+
+#: includes/class-evda-id-card.php:674
+msgid "If found, please return to:"
+msgstr ""
+
+#: includes/class-evda-id-card.php:677
+msgid "Verify this card:"
+msgstr ""
+
+#: includes/class-evda-id-card.php:874
+msgid "View / Print"
+msgstr ""
+
+#. translators: %s: date
+#: includes/class-evda-id-card.php:896
+#, php-format
+msgid "Valid until %s"
+msgstr ""
+
+#: includes/class-evda-id-card.php:931
+msgid "Employee ID cards"
+msgstr ""
+
+#: includes/class-evda-id-card.php:932
+msgid "Issue ID cards from the \"ID Card\" column on the Employees screen. Each card has its own verification ID and the same QR code as letters, so anyone can scan it to check that the card is genuine and still valid. Cards are the standard bank-card size (54 × 85.6 mm) and print from the browser on an A4 or US Letter sheet, or on a card printer."
+msgstr ""
+
+#: includes/class-evda-id-card.php:933
+msgid "Preview a sample card"
+msgstr ""
+
+#: includes/class-evda-id-card.php:933
+msgid "Save first to see your changes."
+msgstr ""
+
+#: includes/class-evda-id-card.php:944
+msgid "Card heading"
+msgstr ""
+
+#: includes/class-evda-id-card.php:946
+msgid "Printed under the organisation name, for example \"Staff ID Card\" or \"Student ID Card\". Leave empty for the default."
+msgstr ""
+
+#: includes/class-evda-id-card.php:949
+msgid "Colours"
+msgstr ""
+
+#: includes/class-evda-id-card.php:951
+msgid "Main colour"
+msgstr ""
+
+#: includes/class-evda-id-card.php:953
+msgid "Accent stripe"
+msgstr ""
+
+#: includes/class-evda-id-card.php:954
+msgid "The logo and organisation name come from Settings > General (or the employee's company profile in Pro)."
+msgstr ""
+
+#: includes/class-evda-id-card.php:958
+msgid "Details on the front"
+msgstr ""
+
+#: includes/class-evda-id-card.php:960
+msgid "The photo, name, position, Employee ID, \"valid until\" date and QR code are always printed."
+msgstr ""
+
+#: includes/class-evda-id-card.php:965
+msgid "Two or three details fit on the front. Empty details are left out."
+msgstr ""
+
+#: includes/class-evda-id-card.php:969
+msgid "Details on the back"
+msgstr ""
+
+#: includes/class-evda-id-card.php:975
+msgid "The issue date and reference number are always printed on the back. Custom employee fields (for example a blood group or emergency contact) are added under Settings > Advanced. Think twice before printing a date of birth or ID number on a card that is worn in public."
+msgstr ""
+
+#: includes/class-evda-id-card.php:979
+msgid "Text on the back"
+msgstr ""
+
+#: includes/class-evda-id-card.php:981
+msgid "{company} is replaced by the organisation name. Leave empty for the default text. Keep it short: about 40 words fit."
+msgstr ""
+
+#: includes/class-evda-id-card.php:984
+msgid "Return address"
+msgstr ""
+
+#: includes/class-evda-id-card.php:986
+msgid "Printed on the back under \"If found, please return to\". Leave empty to use the letter header details (Settings > Letters)."
+msgstr ""
+
+#: includes/class-evda-id-card.php:990
+msgid "Print the letter signature on the back of the card"
+msgstr ""
+
+#: includes/class-evda-id-card.php:991
+msgid "Uses the signature set under Settings > Letters, when it is switched on there."
+msgstr ""
+
+#: includes/class-evda-id-card.php:994
+msgid "Valid for"
+msgstr ""
+
+#: includes/class-evda-id-card.php:996
+msgid "Fills in the \"valid until\" date when a card is issued (it can be changed then). 0 = cards do not expire. After that date the card shows as expired when it is scanned."
+msgstr ""
+
+#: includes/class-evda-id-card.php:1001
+msgid "Optional, for example {TYPE}-{YYYY}-{SEQ:4} (gives ID-2026-0001). Printed on the back. Leave empty for none."
+msgstr ""
+
+#: includes/class-evda-id-card.php:1004
+#: includes/class-evda-privacy.php:146
+msgid "Verification page"
+msgstr ""
+
+#: includes/class-evda-id-card.php:1005
+msgid "Show the card photo when a valid card is verified"
+msgstr ""
+
+#: includes/class-evda-id-card.php:1006
+msgid "Lets the person who scans the card compare the photo with the card holder."
+msgstr ""
+
+#: includes/class-evda-id-card.php:1010
+msgid "Email to the employee"
+msgstr ""
+
+#: includes/class-evda-id-card.php:1011
+msgid "Sent when a card is issued, like letters (when emails are switched on under Settings > Email and the employee has an email address). Placeholders: {employee_name}, {employee_id}, {position}, {department}, {company}, {issue_date}, {verification_id}, {reference_no}, {verify_url}, {document_url}, {letter_type}."
+msgstr ""
+
+#: includes/class-evda-id-card.php:1014
+msgid "Subject"
+msgstr ""
+
+#: includes/class-evda-id-card.php:1018
+msgid "Body"
+msgstr ""
+
+#: includes/class-evda-id-card.php:1020
+msgid "Leave blank to use the built-in default, which links to the card so the employee can print it."
 msgstr ""
 
 #: includes/class-evda-lookup.php:25
@@ -4154,19 +4528,15 @@ msgstr ""
 msgid "None (as before 1.7.0)"
 msgstr ""
 
-#: includes/class-evda-lookup.php:119
-#: includes/class-evda-lookup.php:151
-#: includes/class-evda-privacy.php:111
-msgid "Date of birth"
-msgstr ""
-
 #. translators: %s: name of the national ID number, e.g. CNIC
 #: includes/class-evda-lookup.php:122
+#, php-format
 msgid "Last 4 digits of the %s number"
 msgstr ""
 
 #. translators: %s: name of the national ID number, e.g. CNIC
 #: includes/class-evda-lookup.php:156
+#, php-format
 msgid "Last 4 digits of %s"
 msgstr ""
 
@@ -4254,21 +4624,19 @@ msgstr ""
 msgid "Letter type"
 msgstr ""
 
-#: includes/class-evda-privacy.php:146
-msgid "Verification page"
-msgstr ""
-
 #: includes/class-evda-privacy.php:149
 msgid "Reference number"
 msgstr ""
 
 #. translators: %s: employee ID
 #: includes/class-evda-privacy.php:199
+#, php-format
 msgid "Employee record %s and its issued letters were kept. They are employment records that letters are verified against. To remove some personal details automatically, choose \"Anonymise\" under Employee Verify > Settings > Advanced; to delete the record, use the Employees screen."
 msgstr ""
 
 #. translators: %s: employee ID
 #: includes/class-evda-privacy.php:231
+#, php-format
 msgid "Employee record %s: email, photo, father name, ID number, date of birth and custom field values were removed and the employee was archived. The name, employment details and issued letters were kept so that letters can still be verified."
 msgstr ""
 
@@ -4290,6 +4658,7 @@ msgstr ""
 
 #. translators: %d: number of days
 #: includes/class-evda-privacy.php:254
+#, php-format
 msgid "When you check a letter or an employee on our verification pages, we record the time, the result, the website you came from and a one-way coded form of your IP address (the address itself is not stored). These entries are deleted after %d days. They help us detect misuse, such as someone trying many IDs one after another."
 msgstr ""
 
@@ -4303,6 +4672,7 @@ msgstr ""
 
 #. translators: %d: maximum number of characters
 #: includes/class-evda-reference.php:54
+#, php-format
 msgid "A reference number pattern can be at most %d characters long."
 msgstr ""
 
@@ -4312,6 +4682,7 @@ msgstr ""
 
 #. translators: %s: the unknown placeholder
 #: includes/class-evda-reference.php:63
+#, php-format
 msgid "The pattern contains an unknown placeholder: {%s}. Use {TYPE}, {YYYY}, {YY}, {MM} and {SEQ} or {SEQ:4}."
 msgstr ""
 
@@ -4321,27 +4692,34 @@ msgstr ""
 
 #. translators: %s: an example date
 #: includes/evda-functions.php:105
+#, php-format
 msgid "As before 1.7.0, always in English (%s)"
 msgstr ""
 
 #. translators: %s: an example date
 #: includes/evda-functions.php:107
+#, php-format
 msgid "Site date format and language (%s)"
 msgstr ""
 
-#: templates/verification-document.php:94
+#: templates/verification-document.php:87
+#: templates/verification-document.php:88
+msgid "Photo on the ID card"
+msgstr ""
+
+#: templates/verification-document.php:101
 msgid "Check the newer document"
 msgstr ""
 
-#: templates/verification-document.php:99
+#: templates/verification-document.php:106
 msgid "View Document"
 msgstr ""
 
-#: templates/verification-document.php:113
+#: templates/verification-document.php:120
 msgid "QR code of this verification page"
 msgstr ""
 
-#: templates/verification-document.php:117
+#: templates/verification-document.php:124
 msgid "QR code for sharing"
 msgstr ""
 
@@ -4351,6 +4729,7 @@ msgstr ""
 
 #. translators: %s: organisation name
 #: templates/verification-employee.php:80
+#, php-format
 msgid "This person is in the staff records of %s."
 msgstr ""
 
@@ -4384,15 +4763,17 @@ msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
 #: assets/js/admin.js:137
-#: assets/js/admin.js:240
-#: assets/js/admin.js:411
-#: assets/js/admin.js:514
-#: assets/js/admin.js:547
+#: assets/js/admin.js:254
+#: assets/js/admin.js:425
+#: assets/js/admin.js:528
+#: assets/js/admin.js:561
+#, js-format
 msgid "Error: %s"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
 #: assets/js/admin.js:142
+#, js-format
 msgid "Server error (HTTP %s). Check WP debug log."
 msgstr ""
 
@@ -4404,62 +4785,93 @@ msgid ""
 msgstr ""
 
 #: assets/js/admin.js:180
+#: assets/js/admin.js:223
+msgid "Generate ID Card"
+msgstr ""
+
+#: assets/js/admin.js:183
+msgid "Generate Employee ID Card"
+msgstr ""
+
+#. translators: %s: employee name and ID
+#: assets/js/admin.js:185
+#, js-format
+msgid "This will issue an ID card for %s, with its own verification ID and QR code."
+msgstr ""
+
+#: assets/js/admin.js:191
 msgid "Generate Internship Completion Letter"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:182
+#: assets/js/admin.js:193
+#, js-format
 msgid "This will generate an Internship Completion Letter for %s. Please confirm or adjust the internship dates below."
 msgstr ""
 
-#: assets/js/admin.js:186
+#: assets/js/admin.js:197
 msgid "Generate Experience Letter"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:188
+#: assets/js/admin.js:199
+#, js-format
 msgid "This will generate an Experience Letter for %s. Please enter the employee's last working day."
 msgstr ""
 
-#: assets/js/admin.js:212
+#: assets/js/admin.js:226
 msgid "Generating..."
 msgstr ""
 
-#: assets/js/admin.js:213
+#: assets/js/admin.js:227
+msgid "Please wait, issuing the ID card..."
+msgstr ""
+
+#: assets/js/admin.js:227
 msgid "Please wait, generating letter..."
 msgstr ""
 
-#: assets/js/admin.js:230
+#: assets/js/admin.js:244
+msgid "ID Card Issued Successfully!"
+msgstr ""
+
+#: assets/js/admin.js:244
 msgid "Letter Generated Successfully!"
 msgstr ""
 
-#: assets/js/admin.js:234
+#: assets/js/admin.js:248
+msgid "Open and Print ID Card"
+msgstr ""
+
+#: assets/js/admin.js:248
 msgid "Open Letter"
 msgstr ""
 
-#: assets/js/admin.js:235
+#: assets/js/admin.js:249
 msgid "Verify Link"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:245
+#: assets/js/admin.js:259
+#, js-format
 msgid "Server error (HTTP %s)"
 msgstr ""
 
-#: assets/js/admin.js:253
+#: assets/js/admin.js:267
 msgid ""
 "Revoke this document? It will show as invalid when verified.\n"
 "\n"
 "Please enter the reason (kept for your records):"
 msgstr ""
 
-#: assets/js/admin.js:255
-#: assets/js/admin.js:282
+#: assets/js/admin.js:269
+#: assets/js/admin.js:296
 msgid "A reason is required to revoke a document."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:280
+#: assets/js/admin.js:294
+#, js-format
 msgid ""
 "Revoke %s? It will show as invalid when verified.\n"
 "\n"
@@ -4467,12 +4879,14 @@ msgid ""
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:287
+#: assets/js/admin.js:301
+#, js-format
 msgid "Reactivate %s? It will show as valid again when verified."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:291
+#: assets/js/admin.js:305
+#, js-format
 msgid ""
 "Reissue this letter?\n"
 "\n"
@@ -4480,7 +4894,8 @@ msgid ""
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:295
+#: assets/js/admin.js:309
+#, js-format
 msgid ""
 "Freeze the content of %s?\n"
 "\n"
@@ -4488,12 +4903,14 @@ msgid ""
 msgstr ""
 
 #. translators: %s: verification ID
-#: assets/js/admin.js:299
+#: assets/js/admin.js:313
+#, js-format
 msgid "Email %s to the employee again?"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:303
+#: assets/js/admin.js:317
+#, js-format
 msgid ""
 "Unfreeze the content of %s?\n"
 "\n"
@@ -4503,7 +4920,8 @@ msgid ""
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:308
+#: assets/js/admin.js:322
+#, js-format
 msgid ""
 "Valid until date for %s (YYYY-MM-DD).\n"
 "\n"
@@ -4511,37 +4929,39 @@ msgid ""
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:314
+#: assets/js/admin.js:328
+#, js-format
 msgid ""
 "Delete %s permanently?\n"
 "\n"
 "Its verification link and QR code will stop working. To withdraw a letter but keep its record, use Revoke instead."
 msgstr ""
 
-#: assets/js/admin.js:326
+#: assets/js/admin.js:340
 msgid "The action failed."
 msgstr ""
 
-#: assets/js/admin.js:328
-#: assets/js/admin.js:343
-#: assets/js/admin.js:775
-#: assets/js/admin.js:1000
+#: assets/js/admin.js:342
+#: assets/js/admin.js:357
+#: assets/js/admin.js:789
+#: assets/js/admin.js:1014
 msgid "Request failed. Please try again."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:359
+#: assets/js/admin.js:373
+#, js-format
 msgid ""
 "Delete this employee permanently?\n"
 "\n"
 "This cannot be undone. Type the Employee ID (%s) to confirm:"
 msgstr ""
 
-#: assets/js/admin.js:361
+#: assets/js/admin.js:375
 msgid "The Employee ID does not match. Nothing was deleted."
 msgstr ""
 
-#: assets/js/admin.js:362
+#: assets/js/admin.js:376
 msgid ""
 "What should happen to this employee's documents?\n"
 "\n"
@@ -4549,51 +4969,55 @@ msgid ""
 "Cancel = keep them valid (they stay verifiable without an employee record)"
 msgstr ""
 
-#: assets/js/admin.js:372
+#: assets/js/admin.js:386
 msgid "this document"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:374
+#: assets/js/admin.js:388
+#, js-format
 msgid ""
 "Delete %s?\n"
 "\n"
 "This will permanently remove the letter file and record."
 msgstr ""
 
-#: assets/js/admin.js:377
+#: assets/js/admin.js:391
 msgid "Deleting..."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:384
+#: assets/js/admin.js:398
+#, js-format
 msgid "Delete failed: %s"
 msgstr ""
 
-#: assets/js/admin.js:394
-#: assets/js/admin.js:524
+#: assets/js/admin.js:408
+#: assets/js/admin.js:538
 msgid "Please select a CSV file."
 msgstr ""
 
-#: assets/js/admin.js:411
+#: assets/js/admin.js:425
 msgid "Import failed."
 msgstr ""
 
-#: assets/js/admin.js:415
+#: assets/js/admin.js:429
 msgid "Import failed. Please try again."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:422
+#: assets/js/admin.js:436
+#, js-format
 msgid "Added: %1$d | Updated: %2$d | Skipped (already exist): %3$d | Errors: %4$d"
 msgstr ""
 
-#: assets/js/admin.js:432
+#: assets/js/admin.js:446
 msgid "Checking file..."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:440
+#: assets/js/admin.js:454
+#, js-format
 msgid ""
 "This file will:\n"
 "\n"
@@ -4604,92 +5028,95 @@ msgid ""
 "Empty cells never erase existing details. Continue?"
 msgstr ""
 
-#: assets/js/admin.js:443
+#: assets/js/admin.js:457
 msgid "Import cancelled. Nothing was changed."
 msgstr ""
 
-#: assets/js/admin.js:444
-#: assets/js/admin.js:491
-#: assets/js/admin.js:530
+#: assets/js/admin.js:458
+#: assets/js/admin.js:505
+#: assets/js/admin.js:544
 msgid "Importing..."
 msgstr ""
 
-#: assets/js/admin.js:461
+#: assets/js/admin.js:475
 msgid "Please enter an email address."
 msgstr ""
 
-#: assets/js/admin.js:462
+#: assets/js/admin.js:476
 msgid "Sending..."
 msgstr ""
 
-#: assets/js/admin.js:472
+#: assets/js/admin.js:486
 msgid "Unknown error"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:477
+#: assets/js/admin.js:491
+#, js-format
 msgid "Request failed: %1$s - %2$s"
 msgstr ""
 
-#: assets/js/admin.js:509
+#: assets/js/admin.js:523
 msgid "Open Verification Link"
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:535
+#: assets/js/admin.js:549
+#, js-format
 msgid "Imported: %1$d | Errors: %2$d"
 msgstr ""
 
-#: assets/js/admin.js:607
+#: assets/js/admin.js:621
 msgid "Select Signature Image"
 msgstr ""
 
-#: assets/js/admin.js:608
+#: assets/js/admin.js:622
 msgid "Use This Image"
 msgstr ""
 
-#: assets/js/admin.js:632
+#: assets/js/admin.js:646
 msgid "Creating tables..."
 msgstr ""
 
-#: assets/js/admin.js:651
+#: assets/js/admin.js:665
 msgid "Running..."
 msgstr ""
 
-#: assets/js/admin.js:659
+#: assets/js/admin.js:673
 msgid "Re-run Data Migration"
 msgstr ""
 
-#: assets/js/admin.js:743
+#: assets/js/admin.js:757
 msgid "Generating…"
 msgstr ""
 
-#: assets/js/admin.js:765
+#: assets/js/admin.js:779
 msgid "View Letter"
 msgstr ""
 
-#: assets/js/admin.js:785
+#: assets/js/admin.js:799
 msgid "Edit Letter Type"
 msgstr ""
 
-#: assets/js/admin.js:851
+#: assets/js/admin.js:865
 msgid "Monthly Salary"
 msgstr ""
 
-#: assets/js/admin.js:903
+#: assets/js/admin.js:917
 msgid "Saving…"
 msgstr ""
 
-#: assets/js/admin.js:953
+#: assets/js/admin.js:967
 msgid "Request failed."
 msgstr ""
 
 #. translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically.
-#: assets/js/admin.js:962
+#: assets/js/admin.js:976
+#, js-format
 msgid "Delete \"%s\"? This cannot be undone."
 msgstr ""
 
-#: assets/js/admin.js:982
+#: assets/js/admin.js:996
 msgid ""
 "This replaces the templates and email text of the included letter types with the defaults.\n"
 "\n"
@@ -4698,11 +5125,11 @@ msgid ""
 "Continue?"
 msgstr ""
 
-#: assets/js/admin.js:986
+#: assets/js/admin.js:1000
 msgid "Resetting…"
 msgstr ""
 
-#: assets/js/admin.js:1009
+#: assets/js/admin.js:1023
 msgid ""
 "Are you sure?\n"
 "\n"
@@ -4711,30 +5138,30 @@ msgid ""
 "Click Cancel to keep your data safe."
 msgstr ""
 
-#: assets/js/admin.js:1023
+#: assets/js/admin.js:1037
 msgid "No additional information required for this letter type."
 msgstr ""
 
-#: assets/js/admin.js:1107
+#: assets/js/admin.js:1121
 msgid "The template already starts with its own salutation and ends with its own sign-off, so letters would show both twice."
 msgstr ""
 
-#: assets/js/admin.js:1109
+#: assets/js/admin.js:1123
 msgid "The template already starts with its own salutation, so letters would show it twice."
 msgstr ""
 
-#: assets/js/admin.js:1111
+#: assets/js/admin.js:1125
 msgid "The template already ends with its own sign-off, so letters with a signature would show it twice."
 msgstr ""
 
-#: assets/js/admin.js:1136
+#: assets/js/admin.js:1150
 msgid "Done. Click \"Save Changes\" to keep the change."
 msgstr ""
 
-#: assets/js/admin.js:1177
+#: assets/js/admin.js:1191
 msgid "Extra fields:"
 msgstr ""
 
-#: assets/js/admin.js:1201
+#: assets/js/admin.js:1215
 msgid "Save the new letter type first, then preview it."
 msgstr ""

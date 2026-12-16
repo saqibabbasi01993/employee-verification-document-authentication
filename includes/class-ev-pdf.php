@@ -162,6 +162,19 @@ class EVDA_PDF {
             self::output_status_notice( $doc, $status );
         }
 
+        // ID cards (1.9.0) have their own page: both sides of the card, ready to print.
+        if ( EVDA_ID_Card::is_card( $doc ) ) {
+            $card_html = EVDA_ID_Card::render_for_document( $doc );
+            if ( null === $card_html ) {
+                wp_die(
+                    esc_html__( 'This ID card cannot be displayed because the employee record no longer exists.', 'employee-verification-document-authentication' ),
+                    esc_html__( 'ID card unavailable', 'employee-verification-document-authentication' ),
+                    array( 'response' => 404 )
+                );
+            }
+            EVDA_ID_Card::output( $card_html );
+        }
+
         // Snapshot letters (1.6.0+) use the text fixed at issuance; older letters are
         // rendered from current data exactly as before.
         $html = self::render_for_document( $doc );
@@ -198,6 +211,9 @@ class EVDA_PDF {
      * @return string|null HTML, or null if a live letter's employee no longer exists.
      */
     public static function render_for_document( $doc ) {
+        if ( EVDA_ID_Card::is_card( $doc ) ) {
+            return EVDA_ID_Card::render_for_document( $doc );
+        }
         $snapshot = EVDA_Snapshot::read( $doc );
         if ( $snapshot ) {
             $signature = get_option( 'evda_apply_current_signature', 1 ) ? null : ( $snapshot['signature'] ?? null );
@@ -727,6 +743,41 @@ class EVDA_PDF {
         );
 
         $inline_css = self::build_letter_css();
+
+        /**
+         * Lets an add-on lay the letter out in another design (1.9.2). Return null for
+         * the built-in layout, or an array: page (inner HTML of the .page element, escaped)
+         * and css (extra styles; no ">" characters, as the page passes through wp_kses()),
+         * key (design name, added as the classes evda-ld evda-ld--{key}).
+         *
+         * @param array|null $design Design, null by default.
+         * @param array      $parts  Everything the letter prints (see letter_parts()).
+         */
+        $design = apply_filters(
+            'evda_letter_design',
+            null,
+            array(
+                'vid'            => (string) $vid,
+                'type'           => isset( $extras['type'] ) ? (string) $extras['type'] : '',
+                'title'          => (string) $title,
+                'issue_date'     => $issue_date,
+                'reference'      => $reference,
+                'company'        => $company,
+                'logo_url'       => (string) $logo_url,
+                'logo_id'        => absint( $logo_id ),
+                'header_info'    => (string) $header_info,
+                'footer_message' => (string) $footer_msg,
+                'verify_url'     => (string) $verify_url,
+                'qr_src'         => (string) $qr_src,
+                'show_qr'        => ! empty( $s['show_qr'] ),
+                'opening'        => $opening,
+                'body_html'      => (string) $body_html,
+                'signature_html' => $signature_html,
+                'styles'         => $s,
+                'margins'        => self::margins(),
+                'note'           => __( 'This is an electronically generated document. Verify its authenticity using the Verification ID or QR code above.', 'employee-verification-document-authentication' ),
+            )
+        );
         if ( false !== strpos( $body_html, 'class="evda-rich"' ) ) {
             // Paragraphs and lists of templates written in the rich text editor (1.8.0).
             // Added only to such letters, so every other letter's page is unchanged.
@@ -749,6 +800,18 @@ class EVDA_PDF {
         $letter_head .= '<scr' . 'ipt>' . $inline_js . '</scr' . 'ipt>' . "\n";
         $letter_head .= '</head>';
         // phpcs:enable WordPress.Security.EscapeOutput.OutputNotEscaped
+
+        if ( is_array( $design ) && isset( $design['page'] ) ) {
+            $key  = ! empty( $design['key'] ) ? sanitize_html_class( (string) $design['key'] ) : 'custom';
+            $css  = str_replace( '>', ' ', (string) ( $design['css'] ?? '' ) );
+            $html = str_replace( '</st' . 'yle>', "\n" . $css . '</st' . 'yle>', $letter_head ) . '
+<body>
+<button class="print-btn evda-print-btn">🖨&nbsp; ' . esc_html__( 'Print / Save as PDF', 'employee-verification-document-authentication' ) . ' &nbsp;(' . esc_html__( 'Ctrl+P', 'employee-verification-document-authentication' ) . ' &rarr; ' . esc_html__( 'Save as PDF', 'employee-verification-document-authentication' ) . ')</button>
+<div class="page-wrap"><div class="page evda-ld evda-ld--' . esc_attr( $key ) . '">' . (string) $design['page'] . '</div></div>
+</body></html>';
+            /** This filter is documented below. */
+            return (string) apply_filters( 'evda_letter_html', $html, $vid );
+        }
 
         $html = $letter_head . '
 <body>

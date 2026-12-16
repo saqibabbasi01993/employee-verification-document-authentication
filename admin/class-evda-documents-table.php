@@ -220,6 +220,7 @@ class EVDA_Documents_Table extends WP_List_Table {
         }
         $f      = $this->filters;
         $types  = EVDA_Import::importable_types();
+        $types[ EVDA_ID_Card::TYPE ] = EVDA_ID_Card::label();
         $depts  = EVDA_Employee::get_departments();
         ?>
         <div class="alignleft actions evda-docs-filters">

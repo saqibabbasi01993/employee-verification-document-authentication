@@ -769,6 +769,8 @@ class EVDA_Shortcodes {
                 'qr_uri'       => $qr_uri,
                 'logo_url'     => self::logo_url( $issuer ),
                 'company'      => $issuer['name'],
+                // Photo of a valid ID card (1.9.0), '' for letters.
+                'photo_url'    => $doc ? EVDA_ID_Card::verification_photo( $doc, $status ) : '',
             )
         );
     }

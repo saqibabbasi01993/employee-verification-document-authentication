@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document verification, HR letters, experience letter, qr code
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.8.6
+Stable tag:        1.9.2
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -26,6 +26,7 @@ Visitors don't need an account, nothing goes through an outside service, and you
 * **Fake letters don't get through.** A made-up or mistyped ID simply shows "Not found", and a genuine letter shows your logo, the employee's name and the issue date, so the receiver can compare.
 * **You stay in control after a letter leaves the building.** Revoke a letter the moment it should no longer be trusted, give it an expiry date, or reissue it. The old QR code then points to the new letter.
 * **Professional letters in minutes.** Ready-made templates with your logo, colours, signature, footer and reference numbers such as `EXP-2026-0007`.
+* **Employee ID cards that verify themselves.** Print a corporate photo ID card for every employee or intern, with the same QR code check as your letters.
 * **Built to keep working for years.** Printed QR codes and links survive every update, and your records stay safe even if the plugin is deleted, unless you choose otherwise.
 * **Genuinely free.** No limits on employees, letters or letter types, and nothing in the free plugin is locked or time-limited.
 
@@ -136,6 +137,12 @@ The checklist can be dismissed at any time. The database tables are created when
 
 == Frequently Asked Questions ==
 
+= How do I issue an employee ID card? =
+Click **Generate** in the **ID Card** column on the **Employees** screen. The card gets its own verification ID and QR code and is emailed to the employee when they have an email address. **View / Print** opens both sides of the card, sized like a bank card (54 × 85.6 mm), ready to print on an A4 or US Letter sheet and cut out, or on a card printer. Choose the heading, colours, the details printed on each side, the text on the back and how long cards are valid under **Settings > ID Cards**. A lost card is replaced with **Reissue**: the old card then shows as replaced when it is scanned.
+
+= What does someone see when they scan an ID card? =
+Your verification page, with the card holder's name, position, department, the card's issue and expiry dates, its status (valid, expired, revoked or replaced) and, unless you switch it off, the photo on the card so they can compare it with the person in front of them.
+
 = Is my data safe when I update the plugin? =
 Yes. Updates only add things: new columns, tables and settings. They never remove or rename your employees, letters, settings, letter links or verification links, and printed QR codes keep working. New features start switched off on existing sites, or keep the behaviour you had, until you change them. If an update needs to change existing documents, the plugin asks you first and offers a backup download.
 
@@ -194,6 +201,25 @@ The plugin sends email through `wp_mail()`, like the rest of WordPress. If email
 This plugin does not connect to any external service. QR codes are generated on your own server (since 1.5.0). The Pro screen links to the developer's website, but nothing is loaded from it.
 
 == Changelog ==
+
+= 1.9.2 =
+* Developer: filter `evda_letter_design` (lay a letter out in another design; receives every part of the letter) and action `evda_letter_settings` (fields at the top of Settings > Letters). The Pro add-on 2.6.0 uses them for four more letter designs.
+* No visible change without the Pro add-on: letters, letter links and verification pages are unchanged. No database change.
+
+= 1.9.1 =
+* Developer: hooks for add-on ID card designs: filters `evda_id_card_design` (draw the card in another design and size) and `evda_id_card_toolbar` (extra controls on the card page), action `evda_id_card_settings` (fields in Settings > ID Cards), and `EVDA_ID_Card::context()` (everything a card prints). The Pro add-on 2.5.0 uses them for four more card designs.
+* No visible change without the Pro add-on: ID cards, letters and verification pages are unchanged. No database change.
+
+= 1.9.0 =
+* New: Employee ID cards. A new "ID Card" column on the Employees screen (after Status) issues a corporate photo ID card for an employee or intern: organisation logo and name, photo, name, position, Employee ID, chosen details, "valid until" date and a QR code on the front; details, terms, return address and signature on the back.
+* New: The card's QR code works exactly like a letter's: it opens your verification page, which shows whether the card is valid, expired, revoked or replaced, and (switchable) the photo on the card.
+* New: Cards print from the browser at the exact card size (54 × 85.6 mm): both sides on an A4 or US Letter sheet with cutting lines, or one side per page for a card printer.
+* New: The employee is emailed when a card is issued, with a link to view and print it (own subject and text under Settings > ID Cards). New placeholder `{document_url}` for every email template.
+* New: Settings > ID Cards: card heading, colours, details on each side (including custom employee fields such as a blood group), text on the back, return address, signature, validity, reference numbers (for example ID-2026-0001) and a sample preview.
+* New: One current card per employee; "Reissue" replaces a lost card and the old card shows as replaced. Cards can be revoked, reactivated, given a new expiry date and emailed again from the Documents screen, like letters. The card's content is fixed when it is issued.
+* Fixed: The very first save of custom employee fields under Settings > Advanced stored an empty list.
+* Developer: document type `evda_id_card` (class `EVDA_ID_Card`), filters `evda_id_card_content`, `evda_id_card_html` and `evda_id_card_cell_actions`. `evda_issue_document( $employee_id, 'evda_id_card' )` issues a card.
+* No database change. Letters, letter links, QR codes, verification pages and emails are unchanged.
 
 = 1.8.6 =
 * Changed: Bulk actions are now part of the Pro add-on. The free plugin issues, revokes, freezes and emails letters one at a time, from the letter buttons on the Employees screen and the row actions on the Documents screen. With the Pro add-on, the Employees screen has the "Issue letter" bulk action and the Documents screen has Revoke, Freeze content, Email again and Export to CSV for many letters at once.
@@ -434,6 +460,15 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.9.2 =
+Adds the hooks the Pro add-on needs for more letter designs. Nothing changes on its own. No database change.
+
+= 1.9.1 =
+Adds the hooks the Pro add-on needs for more ID card designs. Nothing changes on its own. No database change.
+
+= 1.9.0 =
+Adds employee ID cards with photo and QR code (new "ID Card" column on the Employees screen, Settings > ID Cards). No database change; existing letters, links and QR codes are unchanged.
 
 = 1.8.6 =
 Bulk actions on the Employees and Documents screens moved to the Pro add-on. Every letter can still be issued, revoked, frozen and emailed one at a time. No database or settings change.

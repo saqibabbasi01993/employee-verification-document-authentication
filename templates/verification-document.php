@@ -11,10 +11,11 @@
  * heading, intro, button, show_form (bool), form_action, method (get|post), carry_args (array),
  * field_name, field_label, placeholder, vid, factor (null or array: name, label, type, hint),
  * error, banner (null or array: state, title, text), doc (row or null), status,
- * rows (array of [label, value]), newer_url, download_url, verify_url, qr_uri, logo_url, company.
+ * rows (array of [label, value]), newer_url, download_url, verify_url, qr_uri, logo_url, company,
+ * photo_url (1.9.0: the photo of a valid ID card, otherwise '').
  *
  * @package employee-verification-document-authentication
- * @since   1.7.0 (the evda_document_result_actions hook since 1.8.1)
+ * @since   1.7.0 (the evda_document_result_actions hook since 1.8.1, photo_url since 1.9.0)
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -81,6 +82,12 @@ $evda_icons = array(
                             <img class="evda-result__logo" src="<?php echo esc_url( $evda['logo_url'] ); ?>" alt="<?php echo esc_attr( $evda['company'] ); ?>">
                         </div>
                     <?php endif; ?>
+<?php if ( ! empty( $evda['photo_url'] ) ) : ?>
+                    <div class="evda-result__photo">
+                        <img src="<?php echo esc_url( $evda['photo_url'] ); ?>" alt="<?php esc_attr_e( 'Photo on the ID card', 'employee-verification-document-authentication' ); ?>">
+                        <small><?php esc_html_e( 'Photo on the ID card', 'employee-verification-document-authentication' ); ?></small>
+                    </div>
+<?php endif; ?>
 
                     <?php if ( $evda['rows'] ) : ?>
                         <table class="evda-table ev-table">

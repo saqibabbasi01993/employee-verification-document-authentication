@@ -41,6 +41,10 @@ class EVDA_Snapshot {
      * @return array Column => value, ready for $wpdb->update().
      */
     public static function build( $employee, $doc_data, $vid ) {
+        // ID cards (1.9.0) store the card content instead of a letter text.
+        if ( EVDA_ID_Card::is_card( (string) ( $doc_data['document_type'] ?? '' ) ) ) {
+            return EVDA_ID_Card::snapshot_columns( $employee, $doc_data, $vid );
+        }
         $content = EVDA_PDF::build_content( $employee, $doc_data, $vid );
         $styles  = EVDA_PDF::get_all_styles();
 

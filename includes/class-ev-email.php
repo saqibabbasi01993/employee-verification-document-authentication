@@ -43,6 +43,8 @@ class EVDA_Email {
             '{verify_url}'      => esc_url( $verify_url ),
             '{letter_type}'     => esc_html( $label ),
             '{reference_no}'    => esc_html( (string) ( $doc['reference_no'] ?? '' ) ),
+            // Link to the letter or ID card itself (1.9.0).
+            '{document_url}'    => esc_url( EVDA_PDF::get_letter_url( $vid ) ),
         );
 
         // Extra fields filled in when the letter was issued (for example
@@ -75,7 +77,7 @@ class EVDA_Email {
         $body_text = str_replace( array_keys($replacements), array_values($replacements), $body_tpl );
 
         // Build HTML email
-        $html_body = self::wrap_html( $body_text, $label, $company, $verify_url, $vid );
+        $html_body = self::wrap_html( $body_text, $label, $company, $verify_url, $vid, $type );
 
         /**
          * Filters the notification email before it is sent.
@@ -115,6 +117,10 @@ class EVDA_Email {
     }
 
     private static function default_body( $type ) {
+        if ( EVDA_ID_Card::is_card( $type ) ) {
+            /* translators: placeholders in braces stay as they are */
+            return __( "Dear {employee_name},\n\nYour {letter_type} from {company} has been issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n\n<a href=\"{document_url}\">View and print your ID card</a>\n\nAnyone can check that your card is genuine by scanning its QR code, or with the button below.\n\nBest regards,\n{company}", 'employee-verification-document-authentication' );
+        }
         if ( $type === 'internship' ) {
             /* translators: placeholders in braces stay as they are */
             return __( "Dear {employee_name},\n\nCongratulations on completing your internship at {company}!\n\nWe are pleased to issue your Internship Completion Letter. Please find the details below:\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter at any time using the button below.\n\nWe wish you all the best in your future career.\n\nBest regards,\n{company}", 'employee-verification-document-authentication' );
@@ -134,7 +140,7 @@ class EVDA_Email {
      * Gmail, Outlook, and Apple Mail strip external stylesheets.
      * Inline CSS is the established industry standard for HTML emails.
      */
-    private static function wrap_html( $body_text, $label, $company, $verify_url, $vid ) {
+    private static function wrap_html( $body_text, $label, $company, $verify_url, $vid, $type = '' ) {
         $logo_id  = evda_issuer( array( 'vid' => (string) $vid, 'for' => 'email' ) )['logo_id'];
         $logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
         $logo_tag = $logo_url
@@ -174,7 +180,7 @@ class EVDA_Email {
       </td></tr>
       <tr><td style="padding:0 32px 28px;text-align:center;">
         <a href="' . esc_url($verify_url) . '" style="display:inline-block;background:' . esc_attr($c_button) . ';color:#fff;padding:12px 32px;border-radius:6px;text-decoration:none;font-size:15px;font-weight:600;">
-          🔗 ' . esc_html__( 'Verify This Letter', 'employee-verification-document-authentication' ) . '
+          🔗 ' . ( EVDA_ID_Card::is_card( (string) $type ) ? esc_html__( 'Verify This ID Card', 'employee-verification-document-authentication' ) : esc_html__( 'Verify This Letter', 'employee-verification-document-authentication' ) ) . '
         </a>
         <p style="margin-top:12px;font-size:12px;color:#888;">' . esc_html__( 'Verification ID:', 'employee-verification-document-authentication' ) . ' <strong style="font-family:monospace;color:' . esc_attr($c_accent) . ';">' . esc_html($vid) . '</strong></p>
         <p style="font-size:11px;color:#aaa;">' . esc_html__( 'Or copy this link:', 'employee-verification-document-authentication' ) . ' ' . esc_url($verify_url) . '</p>

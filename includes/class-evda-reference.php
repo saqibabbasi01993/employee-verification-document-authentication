@@ -80,7 +80,7 @@ class EVDA_Reference {
      */
     public static function type_code( $slug ) {
         $slug  = sanitize_key( $slug );
-        $codes = array( 'internship' => 'INT', 'experience' => 'EXP' );
+        $codes = array( 'internship' => 'INT', 'experience' => 'EXP', 'evda_id_card' => 'ID' );
         if ( isset( $codes[ $slug ] ) ) {
             $code = $codes[ $slug ];
         } else {

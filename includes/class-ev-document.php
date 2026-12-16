@@ -630,7 +630,8 @@ class EVDA_Document {
 
         // Built-in types stay as-is. Other letter slugs are accepted if they exist
         // in the EVDA_LetterTypes registry or if they are a known custom slug.
-        $built_in = array( 'internship', 'experience' );
+        // An employee has one current ID card (1.9.0); a lost card is replaced with Reissue.
+        $built_in = array( 'internship', 'experience', EVDA_ID_Card::TYPE );
 
         // --- Enforce one-per-type rule for built-in types and types with allow_multiple=false ---
         $enforce_one = in_array( $type, $built_in, true );
@@ -645,6 +646,13 @@ class EVDA_Document {
             $existing = self::get_existing_active( $employee_id, $type );
             if ( $existing ) {
                 $label = EVDA_LetterTypes::get_label( $type );
+                if ( EVDA_ID_Card::is_card( $type ) ) {
+                    return array(
+                        'success' => false,
+                        'vid'     => null,
+                        'error'   => __( 'This employee already has an ID card. To replace it (for example a lost card), use "Reissue" in the ID Card column, or revoke the current card first.', 'employee-verification-document-authentication' ),
+                    );
+                }
                 return array(
                     'success' => false,
                     'vid'     => null,
@@ -681,7 +689,8 @@ class EVDA_Document {
             'issue_date'      => current_time( 'Y-m-d' ),
             'is_valid'        => 'valid' === $start_status ? 1 : 0,
         );
-        if ( ! empty( $extra['leaving_date'] ) ) {
+        // An ID card (1.9.0) never has a leaving date, whoever issues it (bulk, API).
+        if ( ! empty( $extra['leaving_date'] ) && ! EVDA_ID_Card::is_card( $type ) ) {
             $data['leaving_date'] = sanitize_text_field( $extra['leaving_date'] );
         }
         // Store extra_data (dynamic fields for other letters) as JSON in notes.
