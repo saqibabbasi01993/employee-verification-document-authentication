@@ -64,6 +64,15 @@ ob_start();
                         <small class="evda-field__hint" id="evda-doc-check-hint"><?php echo esc_html( $evda['factor']['hint'] ); ?></small>
                     </div>
                 <?php endif; ?>
+                <?php
+                /**
+                 * Fires before the search button of the document form (2.1.0), for example for a CAPTCHA.
+                 * Check the answer with the evda_lookup_validate filter.
+                 *
+                 * @param string $form "document".
+                 */
+                do_action( 'evda_lookup_form_fields', 'document' );
+                ?>
                 <button type="submit" class="evda-btn ev-btn" name="evda_go" value="1"><?php echo esc_html( $evda['button'] ); ?></button>
             </div>
         </form>

@@ -224,6 +224,43 @@ class EVDA_Lookup {
     }
 
     /** Message shown when the limit has been reached. */
+    /**
+     * Lets a CAPTCHA plugin or add-on check a public form submission (2.1.0).
+     * Fields are added to the forms with the evda_lookup_form_fields action.
+     *
+     * @param string $form    "employee" or "document" (typed searches only; links and QR codes are never checked).
+     * @param array  $request The searched values (sanitized).
+     * @return true|string True when passed, otherwise the message to show.
+     */
+    public static function validate_form( $form, $request ) {
+        /**
+         * Filters whether a public lookup may go ahead (2.1.0).
+         *
+         * Return true to continue, false for the default message, or a WP_Error or
+         * string with the message to show. CAPTCHA fields arrive in $_POST (employee
+         * form, and the document form when a second detail is asked for) or $_GET
+         * (document form otherwise).
+         *
+         * @param bool|WP_Error|string $ok      True by default.
+         * @param string               $form    "employee" or "document".
+         * @param array                $request The searched values.
+         */
+        $ok = apply_filters( 'evda_lookup_validate', true, $form, (array) $request );
+        if ( true === $ok ) {
+            return true;
+        }
+        if ( is_wp_error( $ok ) ) {
+            return $ok->get_error_message();
+        }
+        if ( is_string( $ok ) && '' !== trim( $ok ) ) {
+            return $ok;
+        }
+        if ( $ok && ! is_string( $ok ) ) {
+            return true;
+        }
+        return __( 'The security check was not passed. Please try again.', 'employee-verification-document-authentication' );
+    }
+
     public static function limited_message() {
         return __( 'Too many lookups from your connection. Please wait a few minutes and try again.', 'employee-verification-document-authentication' );
     }

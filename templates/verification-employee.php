@@ -49,6 +49,15 @@ if ( ! defined( 'ABSPATH' ) ) exit;
                     </div>
                 <?php endif; ?>
 
+                <?php
+                /**
+                 * Fires before the search button of the employee form (2.1.0), for example for a CAPTCHA.
+                 * Check the answer with the evda_lookup_validate filter.
+                 *
+                 * @param string $form "employee".
+                 */
+                do_action( 'evda_lookup_form_fields', 'employee' );
+                ?>
                 <button type="submit" class="evda-btn ev-btn ev-btn-search"><?php echo esc_html( $evda['button'] ); ?></button>
             </div>
         </form>

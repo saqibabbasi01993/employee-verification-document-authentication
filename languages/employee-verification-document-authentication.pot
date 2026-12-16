@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 2.0.0\n"
+"Project-Id-Version: Employee Verification & Document Authentication 2.1.0\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "POT-Creation-Date: 2026-11-24T01:40:05+00:00\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
@@ -5460,6 +5460,352 @@ msgstr ""
 msgid "A name, title and optionally a signature image printed at the bottom of letters and ID cards."
 msgstr ""
 
-#: v200/employee-verification-document-authentication/admin/class-evda-pro-promo.php:130
+#: includes/class-evda-health.php:81
+msgid "The document verification page is published"
+msgstr ""
+
+#: includes/class-evda-health.php:81
+msgid "QR codes and verification links open the page chosen under Settings > General."
+msgstr ""
+
+#: includes/class-evda-health.php:85
+msgid "No published document verification page is selected"
+msgstr ""
+
+#: includes/class-evda-health.php:86
+msgid "QR codes still work, but they open a plain page without your theme. Choose or create the verification page so visitors see your site."
+msgstr ""
+
+#: includes/class-evda-health.php:88
+msgid "Choose the page"
+msgstr ""
+
+#: includes/class-evda-health.php:94
+msgid "Verification pages use HTTPS"
+msgstr ""
+
+#: includes/class-evda-health.php:94
+msgid "Visitors can see the padlock and your address, which is how they tell your verification page from a copy."
+msgstr ""
+
+#: includes/class-evda-health.php:98
+msgid "Verification pages are not served over HTTPS"
+msgstr ""
+
+#: includes/class-evda-health.php:99
+msgid "Without HTTPS a verification result can be changed on its way to the visitor, and browsers mark the page \"Not secure\", which makes genuine letters look doubtful. Ask your host for an SSL certificate and switch the site address to https."
+msgstr ""
+
+#: includes/class-evda-health.php:101
+msgid "Open General Settings"
+msgstr ""
+
+#: includes/class-evda-health.php:107
+msgid "Short verification links work"
+msgstr ""
+
+#: includes/class-evda-health.php:107
+msgid "Pretty permalinks are on, so links such as /verify/ID/ open the verification page."
+msgstr ""
+
+#: includes/class-evda-health.php:111
+msgid "Short verification links need pretty permalinks"
+msgstr ""
+
+#: includes/class-evda-health.php:112
+msgid "Short links (/verify/ID/) are switched on or were used before, but permalinks are set to Plain, so those links do not open. Choose any permalink setting other than Plain."
+msgstr ""
+
+#: includes/class-evda-health.php:114
+msgid "Open Permalinks"
+msgstr ""
+
+#: includes/class-evda-health.php:133
+msgid "Daily maintenance is running"
+msgstr ""
+
+#. translators: %s: time, for example "3 hours"
+#: includes/class-evda-health.php:136
+#, php-format
+msgid "Expired documents are marked and old log entries removed every day. Last run: %s ago."
+msgstr ""
+
+#: includes/class-evda-health.php:137
+msgid "Expired documents are marked and old log entries removed every day. The first run is expected within a day."
+msgstr ""
+
+#: includes/class-evda-health.php:142
+msgid "Daily maintenance has not run for more than two days"
+msgstr ""
+
+#: includes/class-evda-health.php:143
+msgid "The daily task that marks expired documents in the lists and removes old log entries has not run. Verification pages still show the right status, because expiry is checked on every visit. Scheduled tasks (WP-Cron) may be switched off on this site (DISABLE_WP_CRON) without a server cron job, or the site gets very few visits. Ask your host to run wp-cron.php regularly."
+msgstr ""
+
+#: includes/class-evda-health.php:162
+msgid "Visitor addresses can be told apart"
+msgstr ""
+
+#: includes/class-evda-health.php:162
+msgid "The lookup limit counts each visitor separately."
+msgstr ""
+
+#: includes/class-evda-health.php:166
+msgid "The site seems to be behind a proxy that hides visitor addresses"
+msgstr ""
+
+#: includes/class-evda-health.php:167
+msgid "Every visitor arrives with the same private address, so the lookup limit (Settings > Verification) may count all visitors together and block genuine checks. Ask your host how the real visitor address is passed on, then use the evda_client_ip filter, or set the limit to 0."
+msgstr ""
+
+#: includes/class-evda-health.php:169
+msgid "Open the lookup limit"
+msgstr ""
+
+#: includes/class-evda-health.php:177
+msgid "company logo"
+msgstr ""
+
+#: includes/class-evda-health.php:180
+msgid "signature"
+msgstr ""
+
+#: includes/class-evda-health.php:183
+msgid "Letters carry your logo and a signature"
+msgstr ""
+
+#: includes/class-evda-health.php:183
+msgid "Verifiers can compare the letter they hold with the result on your page."
+msgstr ""
+
+#. translators: %s: list of missing items, for example "company logo, signature"
+#: includes/class-evda-health.php:188
+#, php-format
+msgid "Letters are missing: %s"
+msgstr ""
+
+#: includes/class-evda-health.php:189
+msgid "A logo and a named signatory make letters look official and easier to compare with the verification result."
+msgstr ""
+
+#: includes/class-evda-health.php:191
+msgid "Open Settings"
+msgstr ""
+
+#: includes/class-evda-health.php:279
+msgid "a page-cache note in the page source"
+msgstr ""
+
+#: includes/class-evda-health.php:296
+msgid "Verification results are not served from a page cache"
+msgstr ""
+
+#: includes/class-evda-health.php:297
+msgid "Each visitor gets a fresh result, so a revoked or expired letter shows its current status at once."
+msgstr ""
+
+#: includes/class-evda-health.php:303
+msgid "Could not check whether verification results are cached"
+msgstr ""
+
+#. translators: %s: error message
+#: includes/class-evda-health.php:305
+#, php-format
+msgid "The site could not open its own verification page: %s"
+msgstr ""
+
+#: includes/class-evda-health.php:310
+msgid "Verification results may be served from a page cache"
+msgstr ""
+
+#: includes/class-evda-health.php:311
+msgid "A cached result can keep showing \"Valid\" for a while after you revoke a letter, and checks served from the cache are not logged. Exclude the verification page (and URLs with ?id= or /verify/) from your caching plugin or host cache, or switch on Settings > Verification > \"Show what was checked\", which tells page caches not to store results."
+msgstr ""
+
+#: includes/class-evda-health.php:312
+msgid "Seen:"
+msgstr ""
+
+#: includes/class-evda-health.php:313
+msgid "Open Settings > Verification"
+msgstr ""
+
+#: includes/class-evda-health.php:324
+msgid "Employee Verification setup"
+msgstr ""
+
+#: includes/class-evda-health.php:331
+msgid "Employee Verification: cached results"
+msgstr ""
+
+#: includes/class-evda-health.php:365
+msgid "Plugin version"
+msgstr ""
+
+#: includes/class-evda-health.php:366
+msgid "Database schema version"
+msgstr ""
+
+#: includes/class-evda-health.php:370
+msgid "Document verification page"
+msgstr ""
+
+#: includes/class-evda-health.php:372
+msgid "Lookups per visitor (10 minutes)"
+msgstr ""
+
+#: includes/class-evda-health.php:373
+msgid "evda_client_ip filter in use"
+msgstr ""
+
+#: includes/class-evda-health.php:376
+msgid "Employee lookup"
+msgstr ""
+
+#: includes/class-evda-health.php:378
+msgid "Fingerprint on documents"
+msgstr ""
+
+#: includes/class-evda-health.php:379
+msgid "Letter emails"
+msgstr ""
+
+#: includes/class-evda-health.php:380
+msgid "Tell employees when their document is checked"
+msgstr ""
+
+#: includes/class-evda-health.php:381
+msgid "Log retention (days)"
+msgstr ""
+
+#: includes/class-evda-health.php:382
+msgid "Daily maintenance last run"
+msgstr ""
+
+#: includes/class-evda-health.php:382
+msgid "Not recorded yet"
+msgstr ""
+
+#: includes/class-evda-notify.php:102
+msgid "Someone just checked one of your letters on your verification page."
+msgstr ""
+
+#: includes/class-evda-notify.php:103
+msgid "That is the plugin doing its job: one less call or email for your HR team. If it helps you, a short review on WordPress.org helps other organisations find it. This message is shown only once."
+msgstr ""
+
+#: includes/class-evda-notify.php:105
+msgid "Leave a review"
+msgstr ""
+
+#: includes/class-evda-notify.php:106
+msgid "No thanks"
+msgstr ""
+
+#: includes/class-evda-lookup.php:261
+msgid "The security check was not passed. Please try again."
+msgstr ""
+
+#: includes/class-evda-audit-log.php:280
+msgid "Employee emailed about a check"
+msgstr ""
+
+#: includes/class-evda-audit-log.php:292
+msgid "Security check not passed (CAPTCHA)"
+msgstr ""
+
+#: admin/class-ev-admin.php:234
+msgid "Recent checks"
+msgstr ""
+
+#: admin/class-ev-admin.php:236
+msgid "No public checks yet. They appear here when someone opens a verification link, scans a QR code or searches on your verification pages."
+msgstr ""
+
+#. translators: %s: employee name
+#: admin/class-ev-admin.php:247
+#, php-format
+msgid "Employee lookup: %s"
+msgstr ""
+
+#. translators: %s: the ID a visitor entered
+#: admin/class-ev-admin.php:256
+#, php-format
+msgid "Unknown ID %s"
+msgstr ""
+
+#: admin/class-ev-admin.php:258
+msgid "Document lookup"
+msgstr ""
+
+#. translators: %s: time span, for example "5 mins"
+#: admin/class-ev-admin.php:266
+#, php-format
+msgid "%s ago"
+msgstr ""
+
+#: admin/class-ev-admin.php:274
+msgid "All public verifications"
+msgstr ""
+
+#: admin/class-ev-admin.php:286
+msgid "Setup health"
+msgstr ""
+
+#: admin/class-ev-admin.php:288
+msgid "Everything checked looks good."
+msgstr ""
+
+#: admin/class-ev-admin.php:308
+msgid "Tools > Site Health also checks whether results are cached"
+msgstr ""
+
+#: admin/class-ev-admin.php:1045
+msgid "Revoke…"
+msgstr ""
+
+#: admin/class-evda-settings.php:1478
+msgid "Checks"
+msgstr ""
+
+#: admin/class-evda-settings.php:1485
+msgid "Off by default. Emails the employee when someone checks one of their documents on your verification page: at most one email per document per day, without the visitor's address. Checks by logged-in staff are not reported. Sent in the background by WordPress scheduled tasks; works even when letter emails above are off."
+msgstr ""
+
+#. translators: %s: document type, for example "Experience Letter"
+#: includes/class-ev-email.php:143
+#, php-format
+msgid "Your %s was checked"
+msgstr ""
+
+#. translators: 1: employee name, 2: document type, 3: verification ID, 4: issue date, 5: organisation, 6: date and time, 7: status, for example "Valid"
+#: includes/class-ev-email.php:146
+#, php-format
+msgid ""
+"Dear %1$s,\n"
+"\n"
+"Your %2$s (verification ID %3$s, issued on %4$s) was checked on the %5$s verification page on %6$s.\n"
+"The result shown was: <strong>%7$s</strong>.\n"
+"\n"
+"This is usually a bank, an embassy or an employer confirming the document you gave them. The person who checked it is not identified.\n"
+"\n"
+"If you did not give this document to anyone recently, please contact %5$s."
+msgstr ""
+
+#. translators: %d: number of checks
+#: admin/class-ev-admin.php:305
+#, php-format
+msgid "%d check passed."
+msgid_plural "%d checks passed."
+msgstr[0] ""
+msgstr[1] ""
+
+#. translators: %s: the ID a visitor entered
+#: admin/class-ev-admin.php:259
+#, php-format
+msgid "Document lookup: %s"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php:130
 msgid "Not included"
 msgstr ""

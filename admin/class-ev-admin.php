@@ -173,6 +173,7 @@ class EVDA_Admin {
             <h1><?php esc_html_e( 'Employee Verification System', 'employee-verification-document-authentication' ); ?></h1>
             <?php EVDA_Trust::render_notice(); ?>
             <?php EVDA_Pro_Promo::render_notice(); ?>
+            <?php EVDA_Notify::render_review_notice(); ?>
             <?php EVDA_Onboarding::render(); ?>
             <div class="ev-stats-row">
                 <?php foreach ( $stats as $stat ) : ?>
@@ -185,6 +186,7 @@ class EVDA_Admin {
             <?php if ( $expiring > 0 ) : ?>
                 <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=evda-documents&doc_status=valid&orderby=issue_date&order=asc' ) ); ?>"><?php esc_html_e( 'Review documents that are about to expire', 'employee-verification-document-authentication' ); ?></a></p>
             <?php endif; ?>
+            <?php $this->render_dashboard_cards(); ?>
             <h2><?php esc_html_e( 'Quick Links', 'employee-verification-document-authentication' ); ?></h2>
             <?php if ( current_user_can( 'evda_manage_employees' ) ) : ?>
             <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=evda-employees&action=add' ), 'evda_add_employee' ) ); ?>" class="ev-btn">+ <?php esc_html_e( 'Add Employee', 'employee-verification-document-authentication' ); ?></a>
@@ -196,7 +198,8 @@ class EVDA_Admin {
             <a href="<?php echo esc_url( EVDA_Settings::url( 'tools' ) ); ?>" class="ev-btn ev-btn-secondary"><?php esc_html_e( 'Backup', 'employee-verification-document-authentication' ); ?></a>
             <?php endif; ?>
             <hr>
-            <h2><?php esc_html_e( 'Shortcode Reference', 'employee-verification-document-authentication' ); ?></h2>
+            <details class="evda-shortcode-ref">
+            <summary><h2 style="display:inline;"><?php esc_html_e( 'Shortcode Reference', 'employee-verification-document-authentication' ); ?></h2></summary>
             <table class="widefat">
                 <thead><tr><th><?php esc_html_e( 'Shortcode', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Usage', 'employee-verification-document-authentication' ); ?></th></tr></thead>
                 <tbody>
@@ -208,8 +211,110 @@ class EVDA_Admin {
             </table>
             <p class="description"><?php esc_html_e( 'Block editor: add the "Document Verification" or "Employee Verification" block. Elementor: drag in the widget of the same name. Both have the same two options as the shortcodes.', 'employee-verification-document-authentication' ); ?></p>
             <p class="description"><?php esc_html_e( 'To change the layout of the public pages, copy a file from the plugin\'s templates folder to yourtheme/evda/ and edit the copy.', 'employee-verification-document-authentication' ); ?></p>
+            </details>
         </div>
         <?php
+    }
+
+    /**
+     * Dashboard cards (2.1.0): the latest public checks (users who may view logs) and
+     * setup health (users who manage settings), reusing the Site Health checks.
+     */
+    private function render_dashboard_cards() {
+        $show_checks = current_user_can( 'evda_view_logs' );
+        $show_health = current_user_can( 'evda_manage_settings' );
+        if ( ! $show_checks && ! $show_health ) {
+            return;
+        }
+        echo '<div class="evda-dash-cards">';
+        if ( $show_checks ) {
+            $rows = EVDA_Audit_Log::page( 'verifications', 8, 0 );
+            ?>
+            <div class="evda-dash-card">
+                <h2><?php esc_html_e( 'Recent checks', 'employee-verification-document-authentication' ); ?></h2>
+                <?php if ( ! $rows ) : ?>
+                    <p class="description"><?php esc_html_e( 'No public checks yet. They appear here when someone opens a verification link, scans a QR code or searches on your verification pages.', 'employee-verification-document-authentication' ); ?></p>
+                <?php else : ?>
+                    <table class="widefat striped evda-recent-checks">
+                        <tbody>
+                        <?php foreach ( $rows as $row ) : ?>
+                            <?php
+                            $what = '';
+                            $link = '';
+                            if ( 'employee' === $row->lookup_type ) {
+                                $person = $row->employee_ref ? EVDA_Employee::get_by_id( (int) $row->employee_ref ) : null;
+                                /* translators: %s: employee name */
+                                $what = $person ? sprintf( __( 'Employee lookup: %s', 'employee-verification-document-authentication' ), $person->full_name ) : __( 'Employee lookup', 'employee-verification-document-authentication' );
+                            } else {
+                                $doc = $row->document_id ? EVDA_Document::get_by_id( (int) $row->document_id ) : null;
+                                if ( $doc ) {
+                                    $person = EVDA_Employee::get_by_employee_id( $doc->employee_id );
+                                    $what   = EVDA_LetterTypes::get_label( $doc->document_type ) . ( $person ? ': ' . $person->full_name : '' );
+                                    $link   = add_query_arg( array( 'page' => 'evda-documents', 'view' => 'details', 'vid' => $doc->verification_id ), admin_url( 'admin.php' ) );
+                                } elseif ( '' !== (string) $row->verification_id && in_array( $row->result, array( 'not_found', 'factor_mismatch' ), true ) ) {
+                                    /* translators: %s: the ID a visitor entered */
+                                    $what = sprintf( __( 'Unknown ID %s', 'employee-verification-document-authentication' ), $row->verification_id );
+                                } elseif ( '' !== (string) $row->verification_id ) {
+                                    /* translators: %s: the ID a visitor entered */
+                                    $what = sprintf( __( 'Document lookup: %s', 'employee-verification-document-authentication' ), $row->verification_id );
+                                } else {
+                                    $what = __( 'Document lookup', 'employee-verification-document-authentication' );
+                                }
+                            }
+                            $good = in_array( $row->result, array( 'valid', 'found' ), true );
+                            ?>
+                            <tr>
+                                <td class="evda-recent-checks__when"><?php
+                                    /* translators: %s: time span, for example "5 mins" */
+                                    echo esc_html( sprintf( __( '%s ago', 'employee-verification-document-authentication' ), human_time_diff( (int) mysql2date( 'U', $row->created_at, false ), (int) current_time( 'timestamp' ) ) ) ); // phpcs:ignore WordPress.DateTime.CurrentTimeTimestamp.Requested -- log times are stored in site time
+                                ?></td>
+                                <td><?php if ( '' !== $link ) : ?><a href="<?php echo esc_url( $link ); ?>"><?php echo esc_html( $what ); ?></a><?php else : ?><?php echo esc_html( $what ); ?><?php endif; ?></td>
+                                <td><span class="ev-status <?php echo esc_attr( $good ? 'ev-status-active' : 'ev-status-invalid' ); ?>"><?php echo esc_html( EVDA_Audit_Log::result_label( $row->result ) ); ?></span></td>
+                            </tr>
+                        <?php endforeach; ?>
+                        </tbody>
+                    </table>
+                    <p><a href="<?php echo esc_url( admin_url( 'admin.php?page=evda-activity-log&tab=verifications' ) ); ?>"><?php esc_html_e( 'All public verifications', 'employee-verification-document-authentication' ); ?></a></p>
+                <?php endif; ?>
+            </div>
+            <?php
+        }
+        if ( $show_health ) {
+            $checks   = EVDA_Health::checks();
+            $problems = array_filter( $checks, function ( $c ) {
+                return 'good' !== $c['status'];
+            } );
+            ?>
+            <div class="evda-dash-card">
+                <h2><?php esc_html_e( 'Setup health', 'employee-verification-document-authentication' ); ?></h2>
+                <?php if ( ! $problems ) : ?>
+                    <p class="evda-health-ok">✔ <?php esc_html_e( 'Everything checked looks good.', 'employee-verification-document-authentication' ); ?></p>
+                <?php else : ?>
+                    <ul class="evda-health-list">
+                        <?php foreach ( $problems as $check ) : ?>
+                            <li class="evda-health-item evda-health-item--<?php echo esc_attr( $check['status'] ); ?>">
+                                <strong><?php echo esc_html( $check['label'] ); ?></strong>
+                                <br><span class="description"><?php echo esc_html( $check['description'] ); ?></span>
+                                <?php if ( '' !== $check['fix_url'] ) : ?>
+                                    <br><a href="<?php echo esc_url( $check['fix_url'] ); ?>"><?php echo esc_html( $check['fix_label'] ); ?></a>
+                                <?php endif; ?>
+                            </li>
+                        <?php endforeach; ?>
+                    </ul>
+                <?php endif; ?>
+                <p class="description">
+                    <?php
+                    /* translators: %d: number of checks */
+                    echo esc_html( sprintf( _n( '%d check passed.', '%d checks passed.', count( $checks ) - count( $problems ), 'employee-verification-document-authentication' ), count( $checks ) - count( $problems ) ) );
+                    ?>
+                    <?php if ( current_user_can( 'view_site_health_checks' ) ) : ?>
+                        <a href="<?php echo esc_url( admin_url( 'site-health.php' ) ); ?>"><?php esc_html_e( 'Tools > Site Health also checks whether results are cached', 'employee-verification-document-authentication' ); ?></a>
+                    <?php endif; ?>
+                </p>
+            </div>
+            <?php
+        }
+        echo '</div>';
     }
 
     // =========================================================================
@@ -912,6 +1017,55 @@ class EVDA_Admin {
     }
 
     /** One document with its status history and verification attempts. */
+    /**
+     * Action buttons at the top of Document details (2.1.0). They use the same AJAX
+     * handlers and capabilities as the row actions of the Documents list.
+     *
+     * @param object $doc    Document row.
+     * @param string $status Effective status.
+     */
+    private function render_detail_actions( $doc, $status ) {
+        $vid     = (string) $doc->verification_id;
+        $button  = function ( $action, $label, $extra = '' ) use ( $vid ) {
+            return '<button type="button" class="button evda-doc-action" data-doc-action="' . esc_attr( $action ) . '" data-vid="' . esc_attr( $vid ) . '"' . $extra . '>' . esc_html( $label ) . '</button>';
+        };
+        $actions = array();
+        if ( current_user_can( 'evda_issue_documents' ) && 'superseded' !== $status ) {
+            $actions['email'] = $button( 'email', __( 'Email again', 'employee-verification-document-authentication' ) );
+            if ( empty( $doc->is_manual ) ) {
+                $details_base       = admin_url( 'admin.php?page=evda-documents&view=details&vid=' );
+                $actions['reissue'] = $button( 'reissue', __( 'Reissue', 'employee-verification-document-authentication' ), ' data-after="details" data-details-url="' . esc_attr( $details_base ) . '"' );
+            }
+        }
+        if ( EVDA_Database::schema_ready() ) {
+            if ( current_user_can( 'evda_issue_documents' ) && ! EVDA_Snapshot::is_snapshot( $doc ) && ! empty( $doc->pdf_path ) ) {
+                $actions['freeze'] = $button( 'freeze', __( 'Freeze content', 'employee-verification-document-authentication' ) );
+            } elseif ( current_user_can( 'evda_revoke_documents' ) && EVDA_Snapshot::is_snapshot( $doc ) ) {
+                $actions['unfreeze'] = $button( 'unfreeze', __( 'Unfreeze content', 'employee-verification-document-authentication' ) );
+            }
+            if ( current_user_can( 'evda_revoke_documents' ) ) {
+                if ( in_array( $status, array( 'valid', 'expired' ), true ) ) {
+                    $actions['revoke'] = $button( 'revoke', __( 'Revoke…', 'employee-verification-document-authentication' ) );
+                } elseif ( in_array( $status, array( 'revoked', 'suspended' ), true ) ) {
+                    $actions['reactivate'] = $button( 'reactivate', __( 'Reactivate', 'employee-verification-document-authentication' ) );
+                }
+            }
+        }
+        /**
+         * Filters the action buttons at the top of Document details (2.1.0).
+         * Add-ons can add buttons, for example PDF, signatories or approval.
+         *
+         * @param array  $actions Key => button or link HTML (escaped).
+         * @param object $doc     Document row.
+         * @param string $status  Effective status.
+         */
+        $actions = (array) apply_filters( 'evda_document_detail_actions', $actions, $doc, $status );
+        if ( ! $actions ) {
+            return;
+        }
+        echo '<p class="evda-detail-actions">' . implode( ' ', array_map( 'strval', $actions ) ) . '</p>'; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- each item is escaped where it is built
+    }
+
     private function render_document_details( $vid ) {
         $doc = EVDA_Document::get_by_verification_id( $vid );
         echo '<div class="wrap ev-admin-wrap">';
@@ -956,6 +1110,7 @@ class EVDA_Admin {
         <?php if ( '' !== $expiry_msg ) : ?>
             <div class="notice <?php echo $expiry_ok ? 'notice-success' : 'notice-error'; ?> is-dismissible"><p><?php echo esc_html( $expiry_msg ); ?></p></div>
         <?php endif; ?>
+        <?php $this->render_detail_actions( $doc, $status ); ?>
         <table class="widefat striped" style="max-width:760px;">
             <?php foreach ( $rows as $label => $value ) : ?>
                 <tr><th style="width:200px;"><?php echo esc_html( $label ); ?></th><td><?php echo esc_html( $value ); ?></td></tr>
@@ -1446,6 +1601,7 @@ class EVDA_Admin {
                 : sprintf( __( 'New letter %1$s created (%2$s). The old one stays valid until the new one becomes valid.', 'employee-verification-document-authentication' ), $result['vid'], EVDA_Document::status_label( EVDA_Document::effective_status( $new ) ) ),
             'pdf_url'    => $new && $new->pdf_path ? EVDA_PDF::get_pdf_url( $new->pdf_path ) : '',
             'verify_url' => EVDA_Document::get_verification_url( $result['vid'] ),
+            'vid'        => (string) $result['vid'], // 2.1.0: Document details opens the new letter.
         ) );
     }
 

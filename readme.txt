@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.2
-Stable tag:        2.0.0
+Stable tag:        2.1.0
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -180,6 +180,12 @@ Go to **Employee Verify > Settings > Letters**, scroll to **Other Letter Types**
 = What is the fingerprint printed on a letter? =
 A short code such as 3F2A-9C1B, made from the wording that was fixed when the letter was issued. The verification page shows the same code, so whoever holds the letter can compare the two: if the letter was edited after it was printed, its wording no longer matches what the page describes. Switch it on under Settings > Letters ("Print the fingerprint and verification address on documents"). Letters issued before version 1.6.0 that were never frozen have no fingerprint.
 
+= Can I add a CAPTCHA to the verification forms? =
+Yes. The forms have two hooks: the action `evda_lookup_form_fields( $form )` prints extra fields before the search button, and the filter `evda_lookup_validate( $ok, $form, $request )` checks them (return true, or a message to show). `$form` is "employee" or "document". Only typed searches are checked: a QR code or link always opens the result. The plugin itself never contacts a CAPTCHA service.
+
+= Does the plugin show up in Site Health? =
+Yes. Tools > Site Health checks the verification page, HTTPS, short links, the daily maintenance task, proxies that hide visitor addresses, your logo and signature, and whether verification results are served from a page cache. The same checks are on the plugin dashboard under "Setup health".
+
 = What is a verification receipt? =
 With Settings > Verification > "Show what was checked" switched on, a verifier can print the result as a receipt with the time of the check and a check reference such as CHK-1A2B-3C4D. If anyone later asks whether that check really happened, look the reference up under Activity Log > Public verifications > Find a check.
 
@@ -218,7 +224,16 @@ This plugin does not connect to any external service. QR codes are generated on 
 
 == Changelog ==
 
-= 2.0.0 (December 13, 2026) =
+= 2.1.0 (December 15, 2026) =
+* New: Action buttons at the top of Document details: Email again, Reissue, Freeze or Unfreeze content, Revoke or Reactivate. Reissue opens the new letter's details.
+* New: Site Health checks: verification page published, HTTPS, short links, daily maintenance, proxies that hide visitor addresses, logo and signature, and (in the background) whether verification results are served from a page cache. Support details under Tools > Site Health > Info.
+* New: Dashboard cards: "Recent checks" (the last 8 public checks, for users who can see the logs) and "Setup health" (for settings managers). The shortcode reference is folded away.
+* New: Optional email to the employee when one of their documents is checked (Settings > Email, off by default): at most once per document per day, without the visitor's address.
+* New: A one-time request for a review after the first time a visitor checks one of your letters. Never shown together with the Pro notice.
+* For developers: CAPTCHA hooks on the public forms, action `evda_lookup_form_fields( $form )` and filter `evda_lookup_validate( $ok, $form, $request )` (typed searches only; links and QR codes are never challenged). Also filters `evda_document_detail_actions`, `evda_health_checks` and `evda_check_notice_email`.
+* No database change. Verification pages, letters, links and QR codes are unchanged.
+
+= 2.0.0 (December 8, 2026) =
 * New: The verification page can list "What was checked": found in your register, content unchanged since issue, not revoked or replaced, within the validity period. If a letter's stored content no longer matches its fingerprint, the page warns the visitor and the check is logged as "content could not be confirmed". Settings > Verification > "Show what was checked".
 * New: Official site warning on the verification page, with the address set under Settings > Verification (default: your site's own address).
 * New: Fingerprint (for example 3F2A-9C1B) and "Check this document only at …" in the letter footer and on the back of ID cards. Settings > Letters.
@@ -232,24 +247,13 @@ This plugin does not connect to any external service. QR codes are generated on 
 * For developers: filters `evda_verification_checks( $checks, $doc )` and `evda_official_host`; add-on letter designs receive `fingerprint`, `official_host` and `date_line`; `EVDA_Audit_Log::record_verification()` returns the log row ID.
 * No database change. Verification addresses, letter links and QR codes are unchanged.
 
-= 1.9.9 (December 7, 2026) =
-* Fixed: Letters and ID cards now fit the screen on phones. Before, a letter opened from its QR code was wider than the phone screen, so the QR code, the date and the right side of the text were cut off. Only the on-screen size changes; printing and the wording of letters are exactly as before.
-* Changed: Issued letters can no longer be deleted with one click. On the Employees screen the Delete button under an issued letter is now Revoke (with a reason), so a letter already handed out shows "Revoked" when checked instead of "Not found".
-* Changed: Delete is offered only for documents that are already revoked or replaced (Documents list and Import Letters), and you must type the document's verification ID to confirm. The server refuses to delete a valid, expired or pending document, even from an old browser tab.
-* Improvement: Ready for jQuery 4 (planned for WordPress 7.3): the plugin no longer uses $.trim() or $.isArray().
-* Tested with WordPress 7.2.
-* For developers: filter `evda_document_can_delete( $allowed, $doc )` (can only make deleting stricter) and `EVDA_Document::can_delete( $doc )`.
-* No database or settings change. Verification addresses, letter links and QR codes are unchanged.
-
-= 1.9.8 (December 5, 2026) =
-* Improvement: The Employee Verify menu has a fixed, logical order: Employee Verify, Employees, Documents, Email Log, Activity Log, Import Letters, Settings (with the Pro add-on: Requests and Bulk Issue after Activity Log, Import Employees after Import Letters, then PDF Files, Analytics, Companies and Integrations before Settings, and Backups and Pro Licence at the end).
-* For developers: filter `evda_admin_menu_order` (list of page slugs). Pages not in the list are shown after the listed ones.
-* No database or settings change. Page addresses are unchanged.
-
 = Older versions =
 * The full changelog of every version is in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 2.1.0 =
+Document details action buttons, Site Health checks, dashboard "Recent checks" and "Setup health", optional email to employees when their document is checked, and CAPTCHA hooks. No database change.
 
 = 2.0.0 =
 Trust on the verification page: "What was checked" list, official site warning, fingerprint on documents, printable receipt, result first from QR codes, helpful "Not found". Existing sites keep their page and letters until they switch the new options on. No database change.

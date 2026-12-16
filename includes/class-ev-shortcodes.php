@@ -358,6 +358,10 @@ class EVDA_Shortcodes {
             } elseif ( '' !== $factor && '' === $check ) {
                 /* translators: %s: name of the second detail, e.g. "Date of birth" */
                 $error = sprintf( __( 'Please also enter the %s.', 'employee-verification-document-authentication' ), self::lower_first( EVDA_Lookup::second_factor_label() ) );
+            } elseif ( true !== ( $challenge = EVDA_Lookup::validate_form( 'employee', $values + array( 'check' => $check ) ) ) ) {
+                // 2.1.0: a CAPTCHA (or other check) added through evda_lookup_validate was not passed.
+                $error = $challenge;
+                EVDA_Audit_Log::record_verification( 'employee', '', null, null, 'challenge_failed' );
             } elseif ( EVDA_Lookup::is_limited( 'employee' ) ) {
                 $error = EVDA_Lookup::limited_message();
                 EVDA_Audit_Log::record_verification( 'employee', '', null, null, 'limited' );
@@ -616,13 +620,23 @@ class EVDA_Shortcodes {
             $not_found = sprintf( __( 'Document not found. Please check the verification ID. If you entered a reference number, also enter the correct %s.', 'employee-verification-document-authentication' ), self::lower_first( EVDA_Lookup::second_factor_label() ) );
         }
 
-        $log_id  = 0;
-        $limited = false;
+        $log_id     = 0;
+        $limited    = false;
+        $challenged = false;
         if ( '' !== $vid ) {
-            if ( EVDA_Lookup::is_limited( 'document' ) ) {
+            if ( EVDA_Health::is_probe() ) {
+                // 2.1.0: the Site Health cache check's own request: answered, never logged or counted.
+                $error = $not_found;
+            } elseif ( EVDA_Lookup::is_limited( 'document' ) ) {
                 $limited = true;
                 $error   = EVDA_Lookup::limited_message();
                 EVDA_Audit_Log::record_verification( 'document', $vid, null, null, 'limited' );
+            } elseif ( $typed && true !== ( $challenge = EVDA_Lookup::validate_form( 'document', array( 'id' => $vid, 'check' => $check ) ) ) ) {
+                // 2.1.0: a CAPTCHA (or other check) added through evda_lookup_validate was not passed.
+                // Only typed searches are checked; links and QR codes never are.
+                $challenged = true;
+                $error      = $challenge;
+                EVDA_Audit_Log::record_verification( 'document', $vid, null, null, 'challenge_failed' );
             } else {
                 $result = 'not_found';
                 $doc    = EVDA_Document::get_by_verification_id( $vid );
@@ -660,6 +674,10 @@ class EVDA_Shortcodes {
                  * @param array       $context  Extra information.
                  */
                 do_action( 'evda_document_verified', $doc, $doc ? $status : $result, array( 'verification_id' => $vid ) );
+                if ( $doc ) {
+                    // 2.1.0: review request and optional email to the employee.
+                    EVDA_Notify::after_public_check( $doc, $status );
+                }
             }
         }
 
@@ -762,7 +780,7 @@ class EVDA_Shortcodes {
             if ( 'revoked' === $status && ! empty( $doc->revoke_reason ) && get_option( 'evda_show_revoke_reason_public', 0 ) ) {
                 $rows[] = array( __( 'Reason', 'employee-verification-document-authentication' ), $doc->revoke_reason );
             }
-        } elseif ( '' !== $error && '' !== $vid ) {
+        } elseif ( '' !== $error && '' !== $vid && ! $challenged ) {
             $banner = array(
                 'state' => 'not_found',
                 'title' => $titles['not_found'],

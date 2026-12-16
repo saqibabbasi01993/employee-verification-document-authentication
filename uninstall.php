@@ -79,6 +79,14 @@ function evda_uninstall_current_site() {
     );
     // 2.0.0: cached answer to "do all verification IDs have 16 characters?".
     delete_transient( 'evda_ids_all_standard' );
+    // 2.1.0: "employee already told about a check today" markers.
+    $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+            $wpdb->esc_like( '_transient_evda_chk_' ) . '%',
+            $wpdb->esc_like( '_transient_timeout_evda_chk_' ) . '%'
+        )
+    );
 
     // Options left by very old versions, which used the shorter "ev_" prefix.
     // These are listed by name because "ev_" is too short to match safely with a wildcard.
@@ -130,6 +138,7 @@ function evda_uninstall_current_site() {
 
 // The daily maintenance task is removed whatever the data setting is.
 wp_clear_scheduled_hook( 'evda_daily_maintenance' );
+wp_clear_scheduled_hook( 'evda_send_check_notice' ); // 2.1.0
 
 if ( is_multisite() ) {
     // Each site keeps or deletes its own data according to its own setting.

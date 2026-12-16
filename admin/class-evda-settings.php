@@ -131,6 +131,7 @@ class EVDA_Settings {
             'evda_letter_footer_message'      => array( 'letters', array( __CLASS__, 'sanitize_textarea' ) ),
             // Email. (evda_email_color_accent has no field and is left untouched.)
             'evda_email_enabled'              => array( 'email', array( __CLASS__, 'sanitize_flag' ) ),
+            'evda_notify_on_check'            => array( 'email', array( __CLASS__, 'sanitize_flag' ) ), // 2.1.0
             'evda_email_from_name'            => array( 'email', 'sanitize_text_field' ),
             'evda_email_from_address'         => array( 'email', array( __CLASS__, 'sanitize_from_address' ) ),
             'evda_email_subject_internship'   => array( 'email', 'sanitize_text_field' ),
@@ -1471,6 +1472,17 @@ class EVDA_Settings {
                         <label><input type="checkbox" name="evda_email_enabled" value="1" <?php checked($email_on,1); ?>>
                         <?php esc_html_e( 'Auto-email employees when a letter is issued', 'employee-verification-document-authentication' ); ?></label>
                         <p class="description"><?php esc_html_e( 'Sent with WordPress wp_mail(). If emails don\'t arrive, install an SMTP plugin.', 'employee-verification-document-authentication' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'Checks', 'employee-verification-document-authentication' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="hidden" name="evda_notify_on_check" value="0">
+                            <input type="checkbox" name="evda_notify_on_check" value="1" <?php checked( EVDA_Notify::notify_on_check() ); ?>>
+                            <?php esc_html_e( 'Tell employees when their document is checked', 'employee-verification-document-authentication' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'Off by default. Emails the employee when someone checks one of their documents on your verification page: at most one email per document per day, without the visitor\'s address. Checks by logged-in staff are not reported. Sent in the background by WordPress scheduled tasks; works even when letter emails above are off.', 'employee-verification-document-authentication' ); ?></p>
                     </td>
                 </tr>
                 <tr>

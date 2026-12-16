@@ -277,6 +277,7 @@ class EVDA_Audit_Log {
             'privacy_erased'   => __( 'Personal data removed (privacy request)', 'employee-verification-document-authentication' ),
             'bulk_issued'      => __( 'Letters issued in bulk', 'employee-verification-document-authentication' ),
             'approved'         => __( 'Approved', 'employee-verification-document-authentication' ),
+            'check_notified'   => __( 'Employee emailed about a check', 'employee-verification-document-authentication' ),
         );
         return isset( $labels[ $action ] ) ? $labels[ $action ] : ucwords( str_replace( '_', ' ', $action ) );
     }
@@ -288,6 +289,7 @@ class EVDA_Audit_Log {
             'not_found'       => __( 'Not found', 'employee-verification-document-authentication' ),
             'limited'         => __( 'Blocked by the lookup limit', 'employee-verification-document-authentication' ),
             'factor_mismatch' => __( 'Second detail did not match', 'employee-verification-document-authentication' ),
+            'challenge_failed' => __( 'Security check not passed (CAPTCHA)', 'employee-verification-document-authentication' ),
             'content_mismatch' => __( 'Content could not be confirmed (stored content does not match its fingerprint)', 'employee-verification-document-authentication' ),
         );
         if ( isset( $labels[ $result ] ) ) {

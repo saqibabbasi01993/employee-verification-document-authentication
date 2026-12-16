@@ -721,3 +721,19 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
     .evda-cf-list__type, .evda-cf-list__rules { display: none; }
     .evda-cf-list__actions { width: auto; }
 }
+
+
+/* 2.1.0: dashboard cards, Document details actions */
+.evda-dash-cards { display: grid; grid-template-columns: repeat(auto-fit, minmax(340px, 1fr)); gap: 16px; margin: 16px 0 8px; }
+.evda-dash-card { background: #fff; border: 1px solid #dcdcde; border-radius: 6px; padding: 4px 16px 8px; }
+.evda-dash-card h2 { margin: 12px 0 10px; font-size: 15px; }
+.evda-recent-checks { table-layout: auto; }
+.evda-recent-checks td { vertical-align: middle; overflow-wrap: anywhere; }
+.evda-recent-checks .ev-status { white-space: normal; display: inline-block; line-height: 1.4; }
+.evda-recent-checks__when { white-space: nowrap; color: #646970; width: 1%; }
+.evda-health-list { margin: 0 0 8px; }
+.evda-health-item { border-inline-start: 4px solid #dba617; padding: 4px 10px; margin: 0 0 8px; background: #fcf9e8; }
+.evda-health-item--critical { border-color: #d63638; background: #fcf0f1; }
+.evda-health-ok { color: #00792b; font-weight: 600; }
+.evda-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
+.evda-shortcode-ref summary { cursor: pointer; padding: 6px 0; }

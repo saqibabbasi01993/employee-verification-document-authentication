@@ -3,7 +3,7 @@
  * Plugin Name:       Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards
  * Plugin URI:        https://skfreelancers.com/
  * Description:       Issue experience letters, salary certificates and other HR letters with a QR code that banks, embassies and employers scan to confirm they're genuine on your own website. Cut verification calls, catch fake letters, and keep your data on your own site.
- * Version:           2.0.0
+ * Version:           2.1.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            SKFreelancers
@@ -16,7 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '2.0.0' );
+define( 'EVDA_VERSION',     '2.1.0' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );
@@ -36,6 +36,8 @@ require_once EVDA_PLUGIN_DIR . 'includes/class-evda-qr-encoder.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-qrcode.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-lookup.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-trust.php';
+require_once EVDA_PLUGIN_DIR . 'includes/class-evda-health.php';
+require_once EVDA_PLUGIN_DIR . 'includes/class-evda-notify.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-shortcodes.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-blocks.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-email.php';
@@ -91,6 +93,8 @@ function evda_init() {
     EVDA_Privacy::register_hooks();
     EVDA_ID_Card::register_hooks();
     EVDA_Trust::register_hooks();
+    EVDA_Health::register_hooks();
+    EVDA_Notify::register_hooks();
     if ( is_admin() ) {
         EVDA_Settings::register_hooks();
         EVDA_Onboarding::register_hooks();

@@ -370,6 +370,11 @@
         $.post(EVDA.ajax_url, data, function (res) {
             if ( res.success ) {
                 if ( res.data && res.data.message ) { alert( res.data.message ); }
+                // 2.1.0: Reissue on Document details opens the new letter's details.
+                if ( act === 'reissue' && $a.data('after') === 'details' && res.data && res.data.vid ) {
+                    location.href = String( $a.data('details-url') ) + encodeURIComponent( res.data.vid );
+                    return;
+                }
                 location.reload();
             } else {
                 alert( res.data || __( 'The action failed.', 'employee-verification-document-authentication' ) );

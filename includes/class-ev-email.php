@@ -116,6 +116,71 @@ class EVDA_Email {
         return $sent;
     }
 
+    /**
+     * Tells an employee that one of their documents was checked on the public
+     * verification page (2.1.0, Settings > Email). Never says who checked it.
+     *
+     * @param object $employee   Employee row (with email).
+     * @param object $doc        Document row.
+     * @param string $status     Status shown to the visitor.
+     * @param string $checked_at Site-local time of the check (Y-m-d H:i:s).
+     * @return bool Sent.
+     */
+    public static function send_check_notice( $employee, $doc, $status, $checked_at ) {
+        $to = sanitize_email( (string) ( $employee->email ?? '' ) );
+        if ( ! $to || ! is_email( $to ) ) {
+            return false;
+        }
+        $vid        = (string) $doc->verification_id;
+        $type       = (string) $doc->document_type;
+        $issuer_ctx = array( 'vid' => $vid, 'employee' => $employee, 'type' => $type, 'for' => 'email' );
+        $company    = (string) evda_issuer( $issuer_ctx )['name'];
+        $label      = EVDA_LetterTypes::get_label( $type );
+        $verify_url = EVDA_Document::get_verification_url( $vid );
+        $when       = '' !== $checked_at ? evda_format_date( substr( $checked_at, 0, 10 ) ) . ' ' . mysql2date( get_option( 'time_format' ), $checked_at ) : '';
+
+        /* translators: %s: document type, for example "Experience Letter" */
+        $subject = sprintf( __( 'Your %s was checked', 'employee-verification-document-authentication' ), $label );
+        $body    = sprintf(
+            /* translators: 1: employee name, 2: document type, 3: verification ID, 4: issue date, 5: organisation, 6: date and time, 7: status, for example "Valid" */
+            __( "Dear %1\$s,\n\nYour %2\$s (verification ID %3\$s, issued on %4\$s) was checked on the %5\$s verification page on %6\$s.\nThe result shown was: <strong>%7\$s</strong>.\n\nThis is usually a bank, an embassy or an employer confirming the document you gave them. The person who checked it is not identified.\n\nIf you did not give this document to anyone recently, please contact %5\$s.", 'employee-verification-document-authentication' ),
+            esc_html( (string) $employee->full_name ),
+            esc_html( $label ),
+            esc_html( $vid ),
+            esc_html( evda_format_date( $doc->issue_date ) ),
+            esc_html( $company ),
+            esc_html( $when ),
+            esc_html( EVDA_Document::status_label( $status ) )
+        );
+        $html = self::wrap_html( $body, $label, $company, $verify_url, $vid, $type );
+
+        /**
+         * Filters the "your document was checked" email before it is sent (2.1.0).
+         *
+         * @param array  $args     to, subject, body, headers, attachments.
+         * @param object $employee Employee row.
+         * @param object $doc      Document row.
+         * @param string $status   Status shown to the visitor.
+         */
+        $args = (array) apply_filters(
+            'evda_check_notice_email',
+            array(
+                'to'          => $to,
+                'subject'     => $subject,
+                'body'        => $html,
+                'headers'     => self::get_headers( $issuer_ctx ),
+                'attachments' => array(),
+            ),
+            $employee,
+            $doc,
+            $status
+        );
+        if ( empty( $args['to'] ) ) {
+            return false;
+        }
+        return (bool) wp_mail( $args['to'], $args['subject'], $args['body'], $args['headers'], $args['attachments'] );
+    }
+
     private static function default_body( $type ) {
         if ( EVDA_ID_Card::is_card( $type ) ) {
             /* translators: placeholders in braces stay as they are */

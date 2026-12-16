@@ -2,7 +2,16 @@
 
 Every version, newest first. readme.txt lists only the latest versions.
 
-= 2.0.0 (December 13, 2026) =
+= 2.1.0 (December 15, 2026) =
+* New: Action buttons at the top of Document details: Email again, Reissue, Freeze or Unfreeze content, Revoke or Reactivate. Reissue opens the new letter's details.
+* New: Site Health checks: verification page published, HTTPS, short links, daily maintenance, proxies that hide visitor addresses, logo and signature, and (in the background) whether verification results are served from a page cache. Support details under Tools > Site Health > Info.
+* New: Dashboard cards: "Recent checks" (the last 8 public checks, for users who can see the logs) and "Setup health" (for settings managers). The shortcode reference is folded away.
+* New: Optional email to the employee when one of their documents is checked (Settings > Email, off by default): at most once per document per day, without the visitor's address.
+* New: A one-time request for a review after the first time a visitor checks one of your letters. Never shown together with the Pro notice.
+* For developers: CAPTCHA hooks on the public forms, action `evda_lookup_form_fields( $form )` and filter `evda_lookup_validate( $ok, $form, $request )` (typed searches only; links and QR codes are never challenged). Also filters `evda_document_detail_actions`, `evda_health_checks` and `evda_check_notice_email`.
+* No database change. Verification pages, letters, links and QR codes are unchanged.
+
+= 2.0.0 (December 8, 2026) =
 * New: The verification page can list "What was checked": found in your register, content unchanged since issue, not revoked or replaced, within the validity period. If a letter's stored content no longer matches its fingerprint, the page warns the visitor and the check is logged as "content could not be confirmed". Settings > Verification > "Show what was checked".
 * New: Official site warning on the verification page, with the address set under Settings > Verification (default: your site's own address).
 * New: Fingerprint (for example 3F2A-9C1B) and "Check this document only at …" in the letter footer and on the back of ID cards. Settings > Letters.
