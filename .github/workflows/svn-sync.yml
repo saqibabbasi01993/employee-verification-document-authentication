@@ -1,0 +1,46 @@
+
+name: Sync WordPress.org SVN to GitHub
+
+on:
+  schedule:
+    - cron: "*/15 * * * *"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout GitHub repository
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Download latest WordPress.org SVN trunk
+        run: |
+          svn export --force \
+            https://plugins.svn.wordpress.org/employee-verification-document-authentication/trunk/ \
+            /tmp/plugin-trunk
+
+      - name: Sync plugin files
+        run: |
+          rsync -a --delete \
+            --exclude='.git/' \
+            --exclude='.github/' \
+            /tmp/plugin-trunk/ ./
+
+      - name: Commit changes to GitHub
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+
+          if git diff --quiet; then
+            echo "No changes found. GitHub is already up to date."
+          else
+            git add -A
+            git commit -m "Sync latest plugin files from WordPress.org SVN"
+            git push
+          fi
