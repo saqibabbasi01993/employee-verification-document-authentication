@@ -14,8 +14,17 @@ class EVDA_PDF {
     }
 
     public static function get_template( $type ) {
+        $type  = sanitize_key( $type );
         $saved = get_option( 'evda_letter_template_' . $type, '' );
-        return $saved ?: self::get_default_template( $type );
+        if ( $saved ) {
+            return $saved;
+        }
+        // Built-in types have hardcoded defaults; other types use LetterTypes default.
+        if ( in_array( $type, array( 'internship', 'experience' ), true ) ) {
+            return self::get_default_template( $type );
+        }
+        $type_def = EVDA_LetterTypes::get_by_slug( $type );
+        return EVDA_LetterTypes::get_default_template( $type_def ? $type_def['name'] : $type );
     }
 
     // ------------------------------------------------------------------
@@ -119,11 +128,20 @@ class EVDA_PDF {
             wp_die( 'Employee not found.', 404 );
         }
 
-        // Build doc_data array from DB row
+        // Build doc_data array from DB row.
+        // extra_data is JSON-encoded in the notes column for other letter types.
+        $extra_data = array();
+        if ( ! empty( $doc->notes ) ) {
+            $decoded = json_decode( $doc->notes, true );
+            if ( is_array( $decoded ) && isset( $decoded['_extra_data'] ) ) {
+                $extra_data = $decoded['_extra_data'];
+            }
+        }
         $doc_data = array(
             'document_type' => $doc->document_type,
             'issue_date'    => $doc->issue_date,
             'leaving_date'  => $doc->leaving_date ?? '',
+            'extra_data'    => $extra_data,
         );
 
         // Render fresh from current settings every time.
@@ -285,7 +303,24 @@ class EVDA_PDF {
         $intern_s   = !empty($employee->intern_start)       ? gmdate('F j, Y', strtotime($employee->intern_start))        : 'N/A';
         $intern_e   = !empty($employee->intern_end)         ? gmdate('F j, Y', strtotime($employee->intern_end))          : $issue_date;
 
-        $title = $type === 'internship' ? 'INTERNSHIP COMPLETION LETTER' : 'EXPERIENCE LETTER';
+        // Resolve letter title.
+        if ( $type === 'internship' ) {
+            $title = 'INTERNSHIP COMPLETION LETTER';
+        } elseif ( $type === 'experience' ) {
+            $title = 'EXPERIENCE LETTER';
+        } else {
+            // Dynamic letter type — get name from registry or format the slug.
+            $other_def = EVDA_LetterTypes::get_by_slug( $type );
+            if ( $other_def ) {
+                $title = strtoupper( esc_html( $other_def['name'] ) );
+            } else {
+                $title = strtoupper( str_replace( '_', ' ', $type ) );
+            }
+            // Allow custom_letter to override title via extra_data.
+            if ( ! empty( $doc_data['extra_data']['custom_title'] ) ) {
+                $title = strtoupper( esc_html( $doc_data['extra_data']['custom_title'] ) );
+            }
+        }
 
         // Tasks — 3 per row grid
         $tasks_html = '';
@@ -331,7 +366,22 @@ class EVDA_PDF {
             '{custom_fields}'   => $custom_html,
         );
 
-        $body_html = nl2br( str_replace(array_keys($map), array_values($map), self::get_template($type)) );
+        // Merge extra_data placeholders (from Other Letters dynamic fields).
+        // Values are sanitized at input time (ajax_generate_other_letter) and
+        // escaped here at output time — consistent with the rest of the map.
+        if ( ! empty( $doc_data['extra_data'] ) && is_array( $doc_data['extra_data'] ) ) {
+            foreach ( $doc_data['extra_data'] as $key => $val ) {
+                $map[ '{' . sanitize_key( $key ) . '}' ] = esc_html( $val );
+            }
+        }
+
+        // For custom_letter: allow the entire body to be overridden.
+        $template = self::get_template( $type );
+        if ( $type === 'custom_letter' && ! empty( $doc_data['extra_data']['custom_content'] ) ) {
+            $template = wp_kses_post( $doc_data['extra_data']['custom_content'] );
+        }
+
+        $body_html = nl2br( str_replace( array_keys( $map ), array_values( $map ), $template ) );
 
         // Logo block
         $logo_block = $logo_url

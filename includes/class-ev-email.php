@@ -14,11 +14,24 @@ class EVDA_Email {
         $to = sanitize_email( $employee->email ?? '' );
         if ( ! $to || ! is_email( $to ) ) return false;
 
-        $type        = $doc['document_type'];
+        $type        = sanitize_key( $doc['document_type'] );
         $company     = get_bloginfo( 'name' );
         $verify_url  = EVDA_Document::get_verification_url( $vid );
         $issue_date  = gmdate( 'F j, Y', strtotime( $doc['issue_date'] ) );
-        $label       = $type === 'internship' ? 'Internship Completion Letter' : 'Experience Letter';
+
+        // Resolve human-readable label for any letter type.
+        if ( $type === 'internship' ) {
+            $label = 'Internship Completion Letter';
+        } elseif ( $type === 'experience' ) {
+            $label = 'Experience Letter';
+        } else {
+            $other_def = EVDA_LetterTypes::get_by_slug( $type );
+            $label     = $other_def ? $other_def['name'] : ucwords( str_replace( '_', ' ', $type ) );
+            // Allow custom_letter to use its custom_title.
+            if ( $type === 'custom_letter' && ! empty( $doc['extra_data']['custom_title'] ) ) {
+                $label = sanitize_text_field( $doc['extra_data']['custom_title'] );
+            }
+        }
 
         // Get template from settings or use default
         $subject_tpl = get_option( 'evda_email_subject_' . $type, '' );
@@ -76,7 +89,11 @@ class EVDA_Email {
         if ( $type === 'internship' ) {
             return "Dear {employee_name},\n\nCongratulations on completing your internship at {company}!\n\nWe are pleased to issue your Internship Completion Letter. Please find the details below:\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter at any time using the button below.\n\nWe wish you all the best in your future career.\n\nBest regards,\n{company}";
         }
-        return "Dear {employee_name},\n\nPlease find your Experience Letter from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter using the button below. Share the verification link with any organization that requests proof of employment.\n\nWe wish you great success in your future endeavors.\n\nBest regards,\n{company}";
+        if ( $type === 'experience' ) {
+            return "Dear {employee_name},\n\nPlease find your Experience Letter from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter using the button below.\n\nWe wish you great success in your future endeavors.\n\nBest regards,\n{company}";
+        }
+        // Generic default for other letter types.
+        return "Dear {employee_name},\n\nPlease find your {letter_type} from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n\nYou can verify this document using the button below.\n\nBest regards,\n{company}";
     }
 
     /**

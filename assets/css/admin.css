@@ -472,3 +472,125 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 
 /* Import hint */
 .evda-import-hint   { margin: 0 0 8px; color: #6b7280; }
+
+/* =========================================================================
+   Other Letters — Dropdown & Modal  (v1.4.0)
+   ========================================================================= */
+
+/* Dropdown wrapper */
+.evda-dropdown { position: relative; display: inline-block; }
+
+.evda-dropdown-toggle {
+    background: #f0f6ff !important;
+    border-color: #2563eb !important;
+    color: #2563eb !important;
+    font-weight: 600;
+    white-space: nowrap;
+}
+.evda-dropdown-toggle:hover {
+    background: #2563eb !important;
+    color: #fff !important;
+}
+
+.evda-dropdown-menu {
+    display: none;
+    position: absolute;
+    top: 100%;
+    left: 0;
+    z-index: 9999;
+    min-width: 220px;
+    background: #fff;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    box-shadow: 0 6px 20px rgba(0,0,0,.12);
+    padding: 4px 0;
+    margin-top: 4px;
+}
+.evda-dropdown-menu.evda-open { display: block; }
+
+.evda-dropdown-item {
+    display: block;
+    padding: 8px 14px;
+    color: #374151;
+    font-size: 13px;
+    text-decoration: none;
+    border-bottom: 1px solid #f3f4f6;
+    transition: background .1s;
+}
+.evda-dropdown-item:last-child { border-bottom: none; }
+.evda-dropdown-item:hover {
+    background: #eff6ff;
+    color: #1d4ed8;
+    text-decoration: none;
+}
+
+/* Other Letters column */
+.evda-other-letters-cell { white-space: nowrap; }
+
+/* Letter Types table */
+.evda-letter-types-table th { vertical-align: middle; }
+.evda-filter-badge--inactive {
+    background: #fef2f2 !important;
+    border-color: #fecaca !important;
+    color: #dc2626 !important;
+}
+
+/* Other Letters generate modal field rows */
+.evda-ol-field-row { margin-bottom: 14px; }
+.evda-ol-field-row label {
+    display: block;
+    font-weight: 600;
+    font-size: 13px;
+    margin-bottom: 5px;
+    color: #374151;
+}
+.evda-ol-field-row input[type="text"],
+.evda-ol-field-row input[type="date"],
+.evda-ol-field-row input[type="number"],
+.evda-ol-field-row input[type="email"],
+.evda-ol-field-row textarea {
+    width: 100%;
+    padding: 7px 10px;
+    border: 1px solid #d1d5db;
+    border-radius: 6px;
+    font-size: 13px;
+    color: #374151;
+    background: #f9fafb;
+    transition: border-color .15s;
+    box-sizing: border-box;
+}
+.evda-ol-field-row input:focus,
+.evda-ol-field-row textarea:focus {
+    border-color: #2563eb;
+    outline: none;
+    background: #fff;
+}
+.evda-ol-field-row textarea { min-height: 80px; resize: vertical; }
+.evda-ol-required { color: #dc2626; margin-left: 2px; }
+
+/* Letter type extra field rows in editor */
+#evda-lt-ef-rows tr td { padding: 6px 8px; }
+#evda-lt-ef-rows input[type="text"] { width: 100%; }
+.evda-ef-remove-btn { color: #dc2626 !important; border-color: #fecaca !important; }
+
+/* Success/error message colors in modals */
+.evda-msg-ok  { color: #15803d; font-weight: 600; }
+.evda-msg-err { color: #dc2626; font-weight: 600; }
+
+/* Actions column — compact layout with Other Letters inline */
+.ev-actions.evda-td-actions { white-space: nowrap; }
+.ev-actions.evda-td-actions .button { margin-bottom: 3px; }
+.evda-actions-dropdown { display: inline-block; vertical-align: top; margin-top: 0; }
+.evda-actions-dropdown .evda-dropdown-toggle {
+    background: #f0f6ff !important;
+    border-color: #93c5fd !important;
+    color: #1d4ed8 !important;
+}
+.evda-actions-dropdown .evda-dropdown-toggle:hover {
+    background: #dbeafe !important;
+}
+/* Right-align dropdown so it doesn't clip off screen */
+.evda-dropdown-menu--right {
+    left: auto !important;
+    right: 0 !important;
+}

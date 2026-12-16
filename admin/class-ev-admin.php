@@ -18,6 +18,9 @@ class EVDA_Admin {
         add_action( 'wp_ajax_evda_run_migration',      array( $this, 'ajax_run_migration' ) );
         add_action( 'wp_ajax_evda_patch_old_letters',    array( $this, 'ajax_patch_old_letters' ) );
         add_action( 'wp_ajax_evda_export_employees',    array( $this, 'ajax_export_employees' ) );
+        add_action( 'wp_ajax_evda_generate_other_letter', array( $this, 'ajax_generate_other_letter' ) );
+        add_action( 'wp_ajax_evda_save_letter_type',      array( $this, 'ajax_save_letter_type' ) );
+        add_action( 'wp_ajax_evda_delete_letter_type',    array( $this, 'ajax_delete_letter_type' ) );
     }
 
     public function register_menus() {
@@ -272,12 +275,13 @@ class EVDA_Admin {
                         <th>Photo</th><th>Employee ID</th><th>Name</th><th>Position / Dept</th><th>Status</th>
                         <th class="evda-th-center">🎓 Internship Letter</th>
                         <th class="evda-th-center">💼 Experience Letter</th>
+                        <th class="evda-th-center">📄 Other Letters</th>
                         <th>Actions</th>
                     </tr>
                 </thead>
                 <tbody>
                 <?php if ( empty( $employees ) ) : ?>
-                    <tr><td colspan="8" class="evda-td-center">No employees found.</td></tr>
+                    <tr><td colspan="9" class="evda-td-center">No employees found.</td></tr>
                 <?php else : ?>
                     <?php foreach ( $employees as $emp ) :
                         $docs = EVDA_Document::get_both( $emp->employee_id );
@@ -349,6 +353,34 @@ class EVDA_Admin {
                             <?php endif; ?>
                         </td>
 
+                        <td class="evda-other-letters-cell evda-th-center">
+                            <?php $other_types = EVDA_LetterTypes::get_active(); ?>
+                            <?php if ( ! empty( $other_types ) ) : ?>
+                            <div class="evda-dropdown">
+                                <button type="button" class="button button-small evda-dropdown-toggle"
+                                        data-emp="<?php echo esc_attr( $emp->employee_id ); ?>"
+                                        data-empname="<?php echo esc_attr( $emp->full_name ); ?>">
+                                    📄 <?php esc_html_e( 'Other Letters', 'employee-verification-document-authentication' ); ?> ▾
+                                </button>
+                                <div class="evda-dropdown-menu evda-dropdown-menu--right">
+                                    <?php foreach ( $other_types as $ot ) : ?>
+                                        <a href="#"
+                                           class="evda-dropdown-item evda-other-letter-btn"
+                                           data-emp="<?php echo esc_attr( $emp->employee_id ); ?>"
+                                           data-empname="<?php echo esc_attr( $emp->full_name ); ?>"
+                                           data-type="<?php echo esc_attr( $ot['slug'] ); ?>"
+                                           data-typename="<?php echo esc_attr( $ot['name'] ); ?>"
+                                           data-fields="<?php echo esc_attr( wp_json_encode( $ot['extra_fields'] ?? array() ) ); ?>">
+                                            <?php echo esc_html( $ot['name'] ); ?>
+                                        </a>
+                                    <?php endforeach; ?>
+                                </div>
+                            </div>
+                            <?php else : ?>
+                            <span style="color:#aaa;font-size:12px;">—</span>
+                            <?php endif; ?>
+                        </td>
+
                         <td class="ev-actions evda-td-actions">
                             <a href="<?php echo esc_url( wp_nonce_url( admin_url('admin.php?page=evda-employees&action=edit&id='.$emp->id), 'evda_edit_employee_'.$emp->id ) ); ?>" class="button button-small">✏️ Edit</a>
                             <button class="button button-small button-link-delete ev-delete-emp evda-delete-btn evda-delete-mt" data-id="<?php echo absint( $emp->id ); ?>">🗑 Delete</button>
@@ -413,6 +445,27 @@ class EVDA_Admin {
                     <button class="button evda-modal-cancel" id="ev-modal-cancel">Cancel</button>
                 </div>
                 <div id="ev-modal-result" class="evda-modal-result"></div>
+            </div>
+        </div>
+
+        <!-- ============================================================ -->
+        <!-- Other Letters Modal                                           -->
+        <!-- ============================================================ -->
+        <div id="evda-other-letter-modal" class="ev-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.55);z-index:99999;">
+            <div style="background:#fff;border-radius:8px;max-width:520px;width:94%;margin:60px auto;padding:28px 30px;box-shadow:0 8px 32px rgba(0,0,0,.18);position:relative;">
+                <button type="button" id="evda-other-modal-close" style="position:absolute;top:12px;right:14px;background:none;border:none;font-size:22px;cursor:pointer;color:#888;">&times;</button>
+                <h3 id="evda-other-modal-title" style="margin:0 0 6px;font-size:17px;color:#1d2327;"></h3>
+                <p id="evda-other-modal-emp" style="margin:0 0 18px;color:#555;font-size:13px;"></p>
+                <div id="evda-other-modal-fields"></div>
+                <div style="display:flex;gap:10px;margin-top:20px;">
+                    <button type="button" id="evda-other-modal-confirm" class="button button-primary" style="flex:1;padding:10px;">
+                        <?php esc_html_e( 'Generate Letter', 'employee-verification-document-authentication' ); ?>
+                    </button>
+                    <button type="button" id="evda-other-modal-cancel" class="button" style="padding:10px 20px;">
+                        <?php esc_html_e( 'Cancel', 'employee-verification-document-authentication' ); ?>
+                    </button>
+                </div>
+                <div id="evda-other-modal-result" style="margin-top:14px;font-size:13px;"></div>
             </div>
         </div>
         <?php
@@ -765,6 +818,7 @@ class EVDA_Admin {
             <button type="button" class="ev-tab" data-tab="styling">🎨 Styling</button>
             <button type="button" class="ev-tab" data-tab="email">📧 Email</button>
             <button type="button" class="ev-tab" data-tab="customfields">🔧 Custom Fields</button>
+            <button type="button" class="ev-tab" data-tab="otherletters">📄 Other Letters</button>
         </div>
 
         <!-- GENERAL -->
@@ -1165,11 +1219,214 @@ class EVDA_Admin {
         </div>
 
         <p class="evda-submit-wrap">
+            <!-- ===================== OTHER LETTERS ===================== -->
+            <div class="ev-tab-panel" id="tab-otherletters">
+                <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:20px;">
+                    <h2 style="margin:0;"><?php esc_html_e( 'Other Letter Types', 'employee-verification-document-authentication' ); ?></h2>
+                    <div style="display:flex;gap:10px;align-items:center;">
+                        <button type="button" class="button" id="evda-reseed-templates-btn"
+                                title="<?php esc_attr_e( 'Reset all letter templates and email content to professional HR defaults. Does not affect your custom letter types or settings.', 'employee-verification-document-authentication' ); ?>">
+                            🔄 <?php esc_html_e( 'Reset Templates to Default', 'employee-verification-document-authentication' ); ?>
+                        </button>
+                        <button type="button" class="button button-primary" id="evda-add-letter-type-btn">
+                            ➕ <?php esc_html_e( 'Add New Letter Type', 'employee-verification-document-authentication' ); ?>
+                        </button>
+                    </div>
+                </div>
+                <p style="color:#555;margin-bottom:16px;">
+                    <?php esc_html_e( 'Manage dynamic letter types. Active types appear under "Other Letters" on the Employees page.', 'employee-verification-document-authentication' ); ?>
+                </p>
+
+                <?php
+                $other_types    = EVDA_LetterTypes::get_all();
+                $builtin_labels = array(
+                    'internship' => __( 'Internship Completion Letter (built-in)', 'employee-verification-document-authentication' ),
+                    'experience' => __( 'Experience Letter (built-in)', 'employee-verification-document-authentication' ),
+                );
+                ?>
+                <table class="wp-list-table widefat fixed striped evda-letter-types-table">
+                    <thead>
+                        <tr>
+                            <th style="width:28%;"><?php esc_html_e( 'Letter Name', 'employee-verification-document-authentication' ); ?></th>
+                            <th style="width:12%;"><?php esc_html_e( 'Slug', 'employee-verification-document-authentication' ); ?></th>
+                            <th style="width:10%;"><?php esc_html_e( 'Status', 'employee-verification-document-authentication' ); ?></th>
+                            <th style="width:14%;"><?php esc_html_e( 'Multiple?', 'employee-verification-document-authentication' ); ?></th>
+                            <th style="width:20%;"><?php esc_html_e( 'Extra Fields', 'employee-verification-document-authentication' ); ?></th>
+                            <th style="width:16%;"><?php esc_html_e( 'Actions', 'employee-verification-document-authentication' ); ?></th>
+                        </tr>
+                    </thead>
+                    <tbody id="evda-letter-types-list">
+                        <?php foreach ( $builtin_labels as $slug => $label ) : ?>
+                        <tr>
+                            <td><strong><?php echo esc_html( $label ); ?></strong></td>
+                            <td><code><?php echo esc_html( $slug ); ?></code></td>
+                            <td><span class="evda-filter-badge"><?php esc_html_e( 'Active', 'employee-verification-document-authentication' ); ?></span></td>
+                            <td><?php esc_html_e( 'No', 'employee-verification-document-authentication' ); ?></td>
+                            <td>—</td>
+                            <td><em style="color:#888;"><?php esc_html_e( 'Built-in', 'employee-verification-document-authentication' ); ?></em></td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php foreach ( $other_types as $lt ) : ?>
+                        <tr id="evda-lt-row-<?php echo esc_attr( $lt['slug'] ); ?>">
+                            <td><strong><?php echo esc_html( $lt['name'] ); ?></strong>
+                                <?php if ( ! empty( $lt['description'] ) ) : ?>
+                                <br><small style="color:#888;"><?php echo esc_html( $lt['description'] ); ?></small>
+                                <?php endif; ?>
+                            </td>
+                            <td><code><?php echo esc_html( $lt['slug'] ); ?></code></td>
+                            <td>
+                                <span class="evda-filter-badge <?php echo $lt['status'] === 'active' ? '' : 'evda-filter-badge--inactive'; ?>">
+                                    <?php echo $lt['status'] === 'active' ? esc_html__( 'Active', 'employee-verification-document-authentication' ) : esc_html__( 'Inactive', 'employee-verification-document-authentication' ); ?>
+                                </span>
+                            </td>
+                            <td><?php echo ! empty( $lt['allow_multiple'] ) ? esc_html__( 'Yes', 'employee-verification-document-authentication' ) : esc_html__( 'No', 'employee-verification-document-authentication' ); ?></td>
+                            <td>
+                                <?php if ( ! empty( $lt['extra_fields'] ) ) : ?>
+                                    <?php foreach ( $lt['extra_fields'] as $ef ) : ?>
+                                        <span style="display:inline-block;background:#f0f0f1;padding:2px 7px;border-radius:4px;font-size:11px;margin:2px;">
+                                            <?php echo esc_html( $ef['label'] ); ?>
+                                            <?php echo $ef['required'] ? '<sup style="color:red;">*</sup>' : ''; ?>
+                                        </span>
+                                    <?php endforeach; ?>
+                                <?php else : ?>
+                                    <em style="color:#aaa;"><?php esc_html_e( 'None', 'employee-verification-document-authentication' ); ?></em>
+                                <?php endif; ?>
+                            </td>
+                            <td>
+                                <button type="button" class="button button-small evda-edit-lt-btn"
+                                        data-lt="<?php echo esc_attr( wp_json_encode( $lt ) ); ?>">
+                                    ✏️ <?php esc_html_e( 'Edit', 'employee-verification-document-authentication' ); ?>
+                                </button>
+                                <button type="button" class="button button-small button-link-delete evda-delete-lt-btn"
+                                        data-slug="<?php echo esc_attr( $lt['slug'] ); ?>"
+                                        data-name="<?php echo esc_attr( $lt['name'] ); ?>"
+                                        style="margin-top:4px;">
+                                    🗑 <?php esc_html_e( 'Delete', 'employee-verification-document-authentication' ); ?>
+                                </button>
+                            </td>
+                        </tr>
+                        <?php endforeach; ?>
+                        <?php if ( empty( $other_types ) ) : ?>
+                        <tr id="evda-lt-empty-row">
+                            <td colspan="6" style="text-align:center;color:#888;padding:20px;">
+                                <?php esc_html_e( 'No custom letter types yet. Click "Add New Letter Type" to create one.', 'employee-verification-document-authentication' ); ?>
+                            </td>
+                        </tr>
+                        <?php endif; ?>
+                    </tbody>
+                </table>
+            </div>
+
             <input type="submit" name="evda_save_settings" class="button button-primary button-large" value="💾 Save All Settings">
         </p>
         </form>
         </div>
 
+
+        <!-- ============================================================ -->
+        <!-- Letter Type Editor Modal                                       -->
+        <!-- ============================================================ -->
+        <div id="evda-lt-modal" style="display:none;position:fixed;top:0;left:0;right:0;bottom:0;background:rgba(0,0,0,.6);z-index:99999;overflow-y:auto;">
+            <div style="background:#fff;border-radius:8px;max-width:740px;width:96%;margin:40px auto;padding:30px 32px;box-shadow:0 8px 32px rgba(0,0,0,.2);position:relative;">
+                <button type="button" id="evda-lt-modal-close" style="position:absolute;top:14px;right:16px;background:none;border:none;font-size:22px;cursor:pointer;color:#888;">&times;</button>
+                <h2 id="evda-lt-modal-heading" style="margin:0 0 20px;font-size:18px;"><?php esc_html_e( 'Add New Letter Type', 'employee-verification-document-authentication' ); ?></h2>
+                <input type="hidden" id="evda-lt-is-edit" value="0">
+
+                <table class="form-table" style="margin:0;">
+                    <tr>
+                        <th style="width:170px;"><?php esc_html_e( 'Letter Name', 'employee-verification-document-authentication' ); ?> <span style="color:red;">*</span></th>
+                        <td><input type="text" id="evda-lt-name" class="large-text" placeholder="<?php esc_attr_e( 'e.g. Salary Certificate', 'employee-verification-document-authentication' ); ?>"></td>
+                    </tr>
+                    <tr>
+                        <th><?php esc_html_e( 'Slug', 'employee-verification-document-authentication' ); ?> <span style="color:red;">*</span></th>
+                        <td>
+                            <input type="text" id="evda-lt-slug" class="regular-text" placeholder="<?php esc_attr_e( 'e.g. salary_certificate', 'employee-verification-document-authentication' ); ?>">
+                            <p class="description"><?php esc_html_e( 'Auto-generated from name. Lowercase, numbers, underscores only. Cannot be changed after creation.', 'employee-verification-document-authentication' ); ?></p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><?php esc_html_e( 'Description', 'employee-verification-document-authentication' ); ?></th>
+                        <td><textarea id="evda-lt-description" rows="2" class="large-text"></textarea></td>
+                    </tr>
+                    <tr>
+                        <th><?php esc_html_e( 'Status', 'employee-verification-document-authentication' ); ?></th>
+                        <td>
+                            <select id="evda-lt-status">
+                                <option value="active"><?php esc_html_e( 'Active (visible in Other Letters dropdown)', 'employee-verification-document-authentication' ); ?></option>
+                                <option value="inactive"><?php esc_html_e( 'Inactive (hidden)', 'employee-verification-document-authentication' ); ?></option>
+                            </select>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><?php esc_html_e( 'Allow Multiple', 'employee-verification-document-authentication' ); ?></th>
+                        <td>
+                            <label>
+                                <input type="checkbox" id="evda-lt-allow-multiple" value="1" checked>
+                                <?php esc_html_e( 'Allow issuing multiple letters of this type to the same employee', 'employee-verification-document-authentication' ); ?>
+                            </label>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align:top;padding-top:14px;"><?php esc_html_e( 'Letter Template', 'employee-verification-document-authentication' ); ?></th>
+                        <td>
+                            <textarea id="evda-lt-template" rows="12" class="large-text" style="font-family:monospace;font-size:13px;line-height:1.6;"></textarea>
+                            <p class="description">
+                                <strong><?php esc_html_e( 'Available placeholders:', 'employee-verification-document-authentication' ); ?></strong><br>
+                                <code>{employee_name}</code> <code>{employee_id}</code> <code>{father_name}</code> <code>{cnic}</code>
+                                <code>{position}</code> <code>{department}</code> <code>{company}</code>
+                                <code>{joining_date}</code> <code>{leaving_date}</code> <code>{issue_date}</code>
+                                <code>{verification_id}</code> <code>{tasks_section}</code> <code>{custom_fields}</code><br>
+                                <em><?php esc_html_e( 'Extra fields you define below also become placeholders, e.g. {salary}, {bank_name}', 'employee-verification-document-authentication' ); ?></em>
+                            </p>
+                        </td>
+                    </tr>
+                    <tr>
+                        <th><?php esc_html_e( 'Email Subject', 'employee-verification-document-authentication' ); ?></th>
+                        <td><input type="text" id="evda-lt-email-subject" class="large-text" placeholder="<?php esc_attr_e( 'Your {letter_type} from {company}', 'employee-verification-document-authentication' ); ?>"></td>
+                    </tr>
+                    <tr>
+                        <th style="vertical-align:top;padding-top:14px;"><?php esc_html_e( 'Email Body', 'employee-verification-document-authentication' ); ?></th>
+                        <td><textarea id="evda-lt-email-body" rows="6" class="large-text" placeholder="<?php esc_attr_e( 'Dear {employee_name}, ...', 'employee-verification-document-authentication' ); ?>"></textarea></td>
+                    </tr>
+                </table>
+
+                <!-- Extra Fields Section -->
+                <div style="margin-top:24px;padding:20px;background:#f8f9fa;border:1px solid #e0e8f5;border-radius:6px;">
+                    <h3 style="margin:0 0 8px;font-size:15px;color:#1d2327;"><?php esc_html_e( 'Extra Fields', 'employee-verification-document-authentication' ); ?></h3>
+                    <p style="color:#555;font-size:13px;margin:0 0 14px;">
+                        <?php esc_html_e( 'Fields shown to the admin when generating this letter. Each field key becomes a {placeholder} in the template above.', 'employee-verification-document-authentication' ); ?>
+                    </p>
+                    <table class="widefat" style="margin-bottom:10px;background:#fff;">
+                        <thead>
+                            <tr>
+                                <th style="width:22%;"><?php esc_html_e( 'Key (→ {placeholder})', 'employee-verification-document-authentication' ); ?></th>
+                                <th style="width:28%;"><?php esc_html_e( 'Label (shown to admin)', 'employee-verification-document-authentication' ); ?></th>
+                                <th style="width:20%;"><?php esc_html_e( 'Input Type', 'employee-verification-document-authentication' ); ?></th>
+                                <th style="width:15%;text-align:center;"><?php esc_html_e( 'Required', 'employee-verification-document-authentication' ); ?></th>
+                                <th style="width:15%;"></th>
+                            </tr>
+                        </thead>
+                        <tbody id="evda-lt-ef-rows">
+                            <!-- Rows injected by JS -->
+                        </tbody>
+                    </table>
+                    <button type="button" class="button" id="evda-lt-add-ef">
+                        ➕ <?php esc_html_e( 'Add Field', 'employee-verification-document-authentication' ); ?>
+                    </button>
+                </div>
+
+                <!-- Action Buttons -->
+                <div style="display:flex;align-items:center;gap:12px;margin-top:24px;padding-top:18px;border-top:1px solid #eee;">
+                    <button type="button" id="evda-lt-save-btn" class="button button-primary" style="padding:8px 28px;font-size:14px;">
+                        💾 <?php esc_html_e( 'Save Letter Type', 'employee-verification-document-authentication' ); ?>
+                    </button>
+                    <button type="button" id="evda-lt-modal-cancel" class="button" style="padding:8px 18px;">
+                        <?php esc_html_e( 'Cancel', 'employee-verification-document-authentication' ); ?>
+                    </button>
+                    <span id="evda-lt-save-result" style="font-size:13px;flex:1;"></span>
+                </div>
+            </div>
+        </div>
         <?php
     }
     public function page_email_logs() {
@@ -1210,6 +1467,56 @@ class EVDA_Admin {
     // =========================================================================
     // AJAX handlers
     // =========================================================================
+
+    /**
+     * Safely reads a POST array field: assigns to an intermediate variable,
+     * applies wp_unslash() to every element, then runs the sanitize callback.
+     * This satisfies the WordPress.Security.ValidatedSanitizedInput sniff which
+     * requires $_POST reads to be unslashed before sanitization and not passed
+     * directly into array_map() calls.
+     *
+     * @param string   $field    The $_POST key to read.
+     * @param callable $sanitize Sanitize callback, e.g. 'sanitize_text_field'.
+     * @return array Sanitized array, or empty array if field is absent/not array.
+     */
+    /**
+     * Reads a POST array field, unslashes every element, then sanitizes each
+     * with the provided callback. $_POST is accessed only inside this method
+     * so the scanner's taint trace terminates here.
+     * Nonce must be verified by the caller before invoking this helper.
+     *
+     * @param string   $field    $_POST key.
+     * @param callable $sanitize Sanitize function, e.g. 'sanitize_text_field'.
+     * @return array
+     */
+    private static function sanitize_post_array( $field, $sanitize ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- caller verifies nonce
+        if ( ! isset( $_POST[ $field ] ) || ! is_array( $_POST[ $field ] ) ) {
+            return array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        }
+        $raw = (array) $_POST[ $field ]; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        return array_map( $sanitize, array_map( 'wp_unslash', $raw ) );
+    }
+
+    /**
+     * Reads a POST array field and returns it unslashed but NOT yet sanitized.
+     * Caller is responsible for sanitizing each value individually.
+     * Nonce must be verified by the caller before invoking this helper.
+     *
+     * @param string $field $_POST key.
+     * @return array Unslashed array of raw values, or empty array.
+     */
+    private static function read_post_array( $field ) {
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- caller verifies nonce
+        if ( ! isset( $_POST[ $field ] ) || ! is_array( $_POST[ $field ] ) ) {
+            return array(); // phpcs:ignore WordPress.Security.NonceVerification.Missing
+        }
+        $raw = (array) $_POST[ $field ]; // phpcs:ignore WordPress.Security.NonceVerification.Missing,WordPress.Security.ValidatedSanitizedInput.InputNotSanitized,WordPress.Security.ValidatedSanitizedInput.MissingUnslash
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        return array_map( 'wp_unslash', $raw );
+    }
+
     private function verify_ajax() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'Unauthorized' );
@@ -1513,6 +1820,153 @@ class EVDA_Admin {
             'employees'  => $emp_count,
             'documents'  => $doc_count,
         ) );
+    }
+
+
+    // =========================================================================
+    // OTHER LETTERS — Generate
+    // =========================================================================
+    /**
+     * Generates an "Other Letter" (any dynamic letter type).
+     * Security: nonce + manage_options via verify_ajax().
+     */
+    public function ajax_generate_other_letter() {
+        $this->verify_ajax();
+
+        $employee_id = sanitize_text_field( wp_unslash( $_POST['employee_id'] ?? '' ) );
+        $type        = sanitize_key( wp_unslash( $_POST['letter_type']  ?? '' ) );
+
+        if ( ! $employee_id || ! $type ) {
+            wp_send_json_error( esc_html__( 'Employee ID and letter type are required.', 'employee-verification-document-authentication' ) );
+        }
+
+        // Validate letter type exists in registry.
+        $type_def = EVDA_LetterTypes::get_by_slug( $type );
+        if ( ! $type_def ) {
+            wp_send_json_error( esc_html__( 'Invalid letter type.', 'employee-verification-document-authentication' ) );
+        }
+
+        $employee = EVDA_Employee::get_by_employee_id( $employee_id );
+        if ( ! $employee ) {
+            wp_send_json_error( esc_html__( 'Employee not found.', 'employee-verification-document-authentication' ) );
+        }
+
+        // Collect and sanitize extra field values.
+        $extra_data = array();
+        // Nonce verified via verify_ajax() above.
+        // Use helper to read, unslash, and prepare the extra_data array.
+        // Each value is then sanitized individually per-field in the foreach loop below.
+        $raw_extra = self::read_post_array( 'extra_data' );
+
+        if ( ! empty( $type_def['extra_fields'] ) ) {
+            foreach ( $type_def['extra_fields'] as $field ) {
+                $key = sanitize_key( $field['key'] );
+                $val = isset( $raw_extra[ $key ] ) ? sanitize_textarea_field( wp_unslash( $raw_extra[ $key ] ) ) : '';
+                if ( $field['required'] && '' === $val ) {
+                    wp_send_json_error(
+                        /* translators: %s: field label */
+                        sprintf( 'Field "%s" is required.', sanitize_text_field( $field['label'] ) )
+                    );
+                }
+                $extra_data[ $key ] = $val;
+            }
+        }
+
+        // Create the document record. extra_data stored as JSON in notes column.
+        $notes  = wp_json_encode( array( '_extra_data' => $extra_data ) );
+        $result = EVDA_Document::create( $employee_id, $type, array( 'notes' => $notes ) );
+
+        if ( ! $result['success'] ) {
+            wp_send_json_error( esc_html( $result['error'] ) );
+        }
+
+        $vid        = $result['vid'];
+        $doc        = EVDA_Document::get_by_verification_id( $vid );
+        $pdf_url    = $doc && $doc->pdf_path ? EVDA_PDF::get_pdf_url( $doc->pdf_path ) : '';
+        $verify_url = EVDA_Document::get_verification_url( $vid );
+        $label      = esc_html( $type_def['name'] );
+
+        // Send email notification.
+        $email_sent = false;
+        $email_msg  = '';
+        if ( $employee && ! empty( $employee->email ) ) {
+            $doc_data = array(
+                'document_type' => $type,
+                'issue_date'    => current_time( 'Y-m-d' ),
+                'extra_data'    => $extra_data,
+            );
+            $email_sent = EVDA_Email::send_letter_notification( $employee, $doc_data, $vid );
+            $email_msg  = $email_sent
+                ? ' ' . sprintf(
+                    /* translators: %s: employee email address */
+                    esc_html__( 'Email sent to %s.', 'employee-verification-document-authentication' ),
+                    esc_html( $employee->email )
+                  )
+                : ' ' . esc_html__( '(Email failed — check SMTP settings.)', 'employee-verification-document-authentication' );
+        }
+
+        wp_send_json_success( array(
+            'verification_id' => $vid,
+            'verify_url'      => $verify_url,
+            'pdf_url'         => $pdf_url,
+            'email_sent'      => $email_sent,
+            'message'         => $label . ' ' . esc_html__( 'generated successfully.', 'employee-verification-document-authentication' ) . $email_msg,
+        ) );
+    }
+
+    // =========================================================================
+    // OTHER LETTERS — Save Letter Type (Settings)
+    // =========================================================================
+    public function ajax_save_letter_type() {
+        check_ajax_referer( 'evda_admin_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+        }
+
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above
+        $data = array(
+            'slug'           => sanitize_key( wp_unslash( $_POST['slug']          ?? '' ) ),
+            'name'           => sanitize_text_field( wp_unslash( $_POST['name']   ?? '' ) ),
+            'description'    => sanitize_textarea_field( wp_unslash( $_POST['description'] ?? '' ) ),
+            'status'         => sanitize_text_field( wp_unslash( $_POST['status'] ?? 'active' ) ),
+            'allow_multiple' => ! empty( $_POST['allow_multiple'] ),
+            'template'       => wp_kses_post( wp_unslash( $_POST['template']      ?? '' ) ),
+            'email_subject'  => sanitize_text_field( wp_unslash( $_POST['email_subject'] ?? '' ) ),
+            'email_body'     => wp_kses_post( wp_unslash( $_POST['email_body']    ?? '' ) ),
+            'is_edit'        => ! empty( $_POST['is_edit'] ),
+            'ef_key'      => self::sanitize_post_array( 'ef_key',      'sanitize_key' ),
+            'ef_label'    => self::sanitize_post_array( 'ef_label',    'sanitize_text_field' ),
+            'ef_type'     => self::sanitize_post_array( 'ef_type',     'sanitize_text_field' ),
+            'ef_required' => self::sanitize_post_array( 'ef_required', 'absint' ),
+        );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+        $result = EVDA_LetterTypes::save( $data );
+        if ( true === $result ) {
+            wp_send_json_success( array( 'message' => esc_html__( 'Letter type saved successfully.', 'employee-verification-document-authentication' ) ) );
+        } else {
+            wp_send_json_error( esc_html( $result ) );
+        }
+    }
+
+    // =========================================================================
+    // OTHER LETTERS — Delete Letter Type (Settings)
+    // =========================================================================
+    public function ajax_delete_letter_type() {
+        check_ajax_referer( 'evda_admin_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+        }
+        $slug = sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) );
+        if ( ! $slug ) {
+            wp_send_json_error( esc_html__( 'Slug is required.', 'employee-verification-document-authentication' ) );
+        }
+        $ok = EVDA_LetterTypes::delete( $slug );
+        if ( $ok ) {
+            wp_send_json_success( array( 'message' => esc_html__( 'Letter type deleted.', 'employee-verification-document-authentication' ) ) );
+        } else {
+            wp_send_json_error( esc_html__( 'Could not delete built-in letter types.', 'employee-verification-document-authentication' ) );
+        }
     }
 
     /**

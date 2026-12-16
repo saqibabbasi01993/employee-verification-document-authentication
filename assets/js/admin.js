@@ -510,4 +510,346 @@
     } );
 
 
+    // =========================================================================
+    // OTHER LETTERS — Dropdown toggle
+    // =========================================================================
+    $( document ).on( 'click', '.evda-dropdown-toggle', function ( e ) {
+        e.preventDefault();
+        e.stopPropagation();
+        var $menu = $( this ).siblings( '.evda-dropdown-menu' );
+        // Close all other open dropdowns first.
+        $( '.evda-dropdown-menu' ).not( $menu ).removeClass( 'evda-open' );
+        $menu.toggleClass( 'evda-open' );
+    } );
+
+    // Close dropdown when clicking outside.
+    $( document ).on( 'click', function ( e ) {
+        if ( ! $( e.target ).closest( '.evda-dropdown' ).length ) {
+            $( '.evda-dropdown-menu' ).removeClass( 'evda-open' );
+        }
+    } );
+
+    // =========================================================================
+    // OTHER LETTERS — Generate Modal
+    // =========================================================================
+    var $olModal     = $( '#evda-other-letter-modal' );
+    var olEmpId      = '';
+    var olLetterType = '';
+
+    function openOtherLetterModal( empId, empName, type, typeName, fields ) {
+        olEmpId      = empId;
+        olLetterType = type;
+
+        $( '#evda-other-modal-title' ).text( typeName );
+        $( '#evda-other-modal-emp' ).text(
+            /* translators: employee name */
+            '👤 ' + empName
+        );
+        $( '#evda-other-modal-result' ).text( '' ).removeClass( 'evda-msg-ok evda-msg-err' );
+        $( '#evda-other-modal-confirm' ).prop( 'disabled', false ).text( 'Generate Letter' );
+
+        // Build dynamic field inputs.
+        var $fields = $( '#evda-other-modal-fields' );
+        $fields.empty();
+
+        if ( fields && fields.length ) {
+            $.each( fields, function ( i, f ) {
+                var req      = f.required ? '<span class="evda-ol-required">*</span>' : '';
+                var inputHtml = '';
+                if ( f.type === 'textarea' ) {
+                    inputHtml = '<textarea name="extra_' + f.key + '" id="evda-ol-' + f.key + '" placeholder="' + f.label + '"></textarea>';
+                } else {
+                    inputHtml = '<input type="' + ( f.type || 'text' ) + '" name="extra_' + f.key + '" id="evda-ol-' + f.key + '" placeholder="' + f.label + '">';
+                }
+                $fields.append(
+                    '<div class="evda-ol-field-row">' +
+                    '<label for="evda-ol-' + f.key + '">' + f.label + req + '</label>' +
+                    inputHtml +
+                    '</div>'
+                );
+            } );
+        } else {
+            $fields.append( '<p style="color:#888;font-size:13px;margin-bottom:10px;">No additional information required for this letter type.</p>' );
+        }
+
+        $olModal.fadeIn( 150 );
+    }
+
+    $( document ).on( 'click', '.evda-other-letter-btn', function ( e ) {
+        e.preventDefault();
+        $( '.evda-dropdown-menu' ).removeClass( 'evda-open' );
+        var $btn   = $( this );
+        // Use .attr() not .data() — jQuery .data() auto-parses JSON which breaks JSON.parse().
+        var fields = [];
+        var rawFields = $btn.attr( 'data-fields' ) || '[]';
+        try { fields = JSON.parse( rawFields ); } catch(ex) { fields = []; }
+        openOtherLetterModal(
+            $btn.data( 'emp' ),
+            $btn.data( 'empname' ),
+            $btn.data( 'type' ),
+            $btn.data( 'typename' ),
+            fields
+        );
+    } );
+
+    $( document ).on( 'click', '#evda-other-modal-close, #evda-other-modal-cancel', function () {
+        $olModal.fadeOut( 150 );
+    } );
+
+    $( document ).on( 'click', '#evda-other-modal-confirm', function () {
+        var $btn = $( this );
+
+        // Collect extra field values.
+        var extraData = {};
+        $( '#evda-other-modal-fields [id^="evda-ol-"]' ).each( function () {
+            var key = this.id.replace( 'evda-ol-', '' );
+            extraData[ key ] = $( this ).val();
+        } );
+
+        $btn.prop( 'disabled', true ).text( 'Generating…' );
+        $( '#evda-other-modal-result' ).text( '' ).removeClass( 'evda-msg-ok evda-msg-err' );
+
+        // Build POST data with extra_data array.
+        var postData = {
+            action:      'evda_generate_other_letter',
+            nonce:       EVDA.nonce,
+            employee_id: olEmpId,
+            letter_type: olLetterType,
+        };
+        $.each( extraData, function ( k, v ) {
+            postData[ 'extra_data[' + k + ']' ] = v;
+        } );
+
+        $.post( EVDA.ajax_url, postData, function ( res ) {
+            $btn.prop( 'disabled', false ).text( 'Generate Letter' );
+            if ( res.success ) {
+                var $res = $( '#evda-other-modal-result' );
+                $res.addClass( 'evda-msg-ok' ).html(
+                    '✅ ' + res.data.message +
+                    ( res.data.pdf_url
+                        ? ' <a href="' + res.data.pdf_url + '" target="_blank" style="margin-left:8px;">📄 View Letter</a>'
+                        : '' )
+                );
+                // Auto-close after 4s.
+                setTimeout( function () { $olModal.fadeOut( 150 ); }, 4000 );
+            } else {
+                $( '#evda-other-modal-result' ).addClass( 'evda-msg-err' ).text( '❌ ' + res.data );
+            }
+        } ).fail( function () {
+            $btn.prop( 'disabled', false ).text( 'Generate Letter' );
+            $( '#evda-other-modal-result' ).addClass( 'evda-msg-err' ).text( '❌ Request failed. Please try again.' );
+        } );
+    } );
+
+    // =========================================================================
+    // LETTER TYPE EDITOR MODAL (Settings → Other Letters)
+    // =========================================================================
+    function openLtModal( ltData ) {
+        var isEdit = !! ( ltData && ltData.slug );
+        $( '#evda-lt-is-edit' ).val( isEdit ? '1' : '0' );
+        $( '#evda-lt-modal-heading' ).text( isEdit ? '✏️ Edit Letter Type' : '➕ Add New Letter Type' );
+        $( '#evda-lt-save-result' ).text( '' ).removeClass( 'evda-msg-ok evda-msg-err' );
+        $( '#evda-lt-save-btn' ).prop( 'disabled', false );
+
+        if ( isEdit && ltData ) {
+            $( '#evda-lt-name' ).val( ltData.name || '' );
+            $( '#evda-lt-slug' ).val( ltData.slug || '' ).prop( 'readonly', true );
+            $( '#evda-lt-description' ).val( ltData.description || '' );
+            $( '#evda-lt-status' ).val( ltData.status || 'active' );
+            $( '#evda-lt-allow-multiple' ).prop( 'checked', !! ltData.allow_multiple );
+            $( '#evda-lt-email-subject' ).val( ltData.email_subject || '' );
+            $( '#evda-lt-email-body' ).val( ltData.email_body || '' );
+
+            // Fetch template via AJAX.
+            $.post( EVDA.ajax_url, {
+                action:    'evda_get_lt_data',
+                nonce:     EVDA.nonce,
+                slug:      ltData.slug,
+            }, function ( res ) {
+                if ( res.success ) {
+                    $( '#evda-lt-template' ).val( res.data.template || '' );
+                    $( '#evda-lt-email-subject' ).val( res.data.email_subject || ltData.email_subject || '' );
+                    $( '#evda-lt-email-body' ).val( res.data.email_body || ltData.email_body || '' );
+                }
+            } );
+
+            // Populate extra fields.
+            renderEfRows( ltData.extra_fields || [] );
+        } else {
+            $( '#evda-lt-name, #evda-lt-description, #evda-lt-template, #evda-lt-email-subject, #evda-lt-email-body' ).val( '' );
+            $( '#evda-lt-slug' ).val( '' ).prop( 'readonly', false );
+            $( '#evda-lt-status' ).val( 'active' );
+            $( '#evda-lt-allow-multiple' ).prop( 'checked', true );
+            renderEfRows( [] );
+        }
+
+        $( '#evda-lt-modal' ).fadeIn( 150 );
+    }
+
+    function renderEfRows( fields ) {
+        var $tbody = $( '#evda-lt-ef-rows' );
+        $tbody.empty();
+        if ( fields && fields.length ) {
+            $.each( fields, function ( i, f ) {
+                $tbody.append( buildEfRow( f ) );
+            } );
+        }
+    }
+
+    function buildEfRow( f ) {
+        f = f || {};
+        return $( '<tr>' ).append(
+            $( '<td>' ).append( $( '<input type="text" class="regular-text" name="ef_key[]">' ).val( f.key || '' ).attr( 'placeholder', 'salary' ) ),
+            $( '<td>' ).append( $( '<input type="text" class="regular-text" name="ef_label[]">' ).val( f.label || '' ).attr( 'placeholder', 'Monthly Salary' ) ),
+            $( '<td>' ).append(
+                $( '<select name="ef_type[]">' ).append(
+                    [ 'text', 'textarea', 'number', 'date', 'email' ].map( function ( t ) {
+                        return $( '<option>' ).val( t ).text( t ).prop( 'selected', ( f.type || 'text' ) === t );
+                    } )
+                )
+            ),
+            $( '<td style="text-align:center;">' ).append(
+                $( '<input type="checkbox" name="ef_required[]" value="1">' ).prop( 'checked', !! f.required )
+            ),
+            $( '<td>' ).append(
+                $( '<button type="button" class="button button-small evda-ef-remove-btn">🗑</button>' ).on( 'click', function () {
+                    $( this ).closest( 'tr' ).remove();
+                } )
+            )
+        );
+    }
+
+    // Auto-generate slug from name.
+    $( document ).on( 'input', '#evda-lt-name', function () {
+        if ( $( '#evda-lt-is-edit' ).val() === '0' ) {
+            var slug = $( this ).val().toLowerCase()
+                .replace( /[^a-z0-9]+/g, '_' )
+                .replace( /^_+|_+$/g, '' );
+            $( '#evda-lt-slug' ).val( slug );
+        }
+    } );
+
+    $( document ).on( 'click', '#evda-lt-add-ef', function () {
+        $( '#evda-lt-ef-rows' ).append( buildEfRow( {} ) );
+    } );
+
+    $( document ).on( 'click', '#evda-add-letter-type-btn', function () {
+        openLtModal( null ); // null = Add New mode
+    } );
+
+    $( document ).on( 'click', '.evda-edit-lt-btn', function () {
+        // Use .attr() not .data() — jQuery .data() auto-parses JSON which breaks JSON.parse().
+        var ltData = {};
+        var rawLt = $( this ).attr( 'data-lt' ) || '{}';
+        try { ltData = JSON.parse( rawLt ); } catch(ex) { ltData = {}; }
+        openLtModal( ltData );
+    } );
+
+    $( document ).on( 'click', '#evda-lt-modal-close, #evda-lt-modal-cancel', function () {
+        $( '#evda-lt-modal' ).fadeOut( 150 );
+    } );
+
+    // Save letter type.
+    $( document ).on( 'click', '#evda-lt-save-btn', function () {
+        var $btn = $( this );
+        $btn.prop( 'disabled', true ).text( 'Saving…' );
+        $( '#evda-lt-save-result' ).text( '' ).removeClass( 'evda-msg-ok evda-msg-err' );
+
+        // Collect extra field arrays.
+        var efKeys     = [];
+        var efLabels   = [];
+        var efTypes    = [];
+        var efRequired = [];
+        $( '#evda-lt-ef-rows tr' ).each( function () {
+            var $tr = $( this );
+            efKeys.push( $tr.find( '[name="ef_key[]"]' ).val() );
+            efLabels.push( $tr.find( '[name="ef_label[]"]' ).val() );
+            efTypes.push( $tr.find( '[name="ef_type[]"]' ).val() );
+            efRequired.push( $tr.find( '[name="ef_required[]"]' ).is( ':checked' ) ? '1' : '0' );
+        } );
+
+        var postData = {
+            action:         'evda_save_letter_type',
+            nonce:          EVDA.nonce,
+            slug:           $( '#evda-lt-slug' ).val(),
+            name:           $( '#evda-lt-name' ).val(),
+            description:    $( '#evda-lt-description' ).val(),
+            status:         $( '#evda-lt-status' ).val(),
+            allow_multiple: $( '#evda-lt-allow-multiple' ).is( ':checked' ) ? '1' : '0',
+            template:       $( '#evda-lt-template' ).val(),
+            email_subject:  $( '#evda-lt-email-subject' ).val(),
+            email_body:     $( '#evda-lt-email-body' ).val(),
+            is_edit:        $( '#evda-lt-is-edit' ).val(),
+        };
+        $.each( efKeys,     function ( i, v ) { postData[ 'ef_key['     + i + ']' ] = v; } );
+        $.each( efLabels,   function ( i, v ) { postData[ 'ef_label['   + i + ']' ] = v; } );
+        $.each( efTypes,    function ( i, v ) { postData[ 'ef_type['    + i + ']' ] = v; } );
+        $.each( efRequired, function ( i, v ) { postData[ 'ef_required[' + i + ']' ] = v; } );
+
+        $.post( EVDA.ajax_url, postData, function ( res ) {
+            $btn.prop( 'disabled', false ).text( '💾 Save Letter Type' );
+            if ( res.success ) {
+                $( '#evda-lt-save-result' ).addClass( 'evda-msg-ok' ).text( '✅ ' + res.data.message );
+                // Reload to reflect new/updated type in the table.
+                setTimeout( function () { location.reload(); }, 1200 );
+            } else {
+                $( '#evda-lt-save-result' ).addClass( 'evda-msg-err' ).text( '❌ ' + res.data );
+            }
+        } ).fail( function () {
+            $btn.prop( 'disabled', false ).text( '💾 Save Letter Type' );
+            $( '#evda-lt-save-result' ).addClass( 'evda-msg-err' ).text( '❌ Request failed.' );
+        } );
+    } );
+
+    // Delete letter type.
+    $( document ).on( 'click', '.evda-delete-lt-btn', function () {
+        var slug = $( this ).data( 'slug' );
+        var name = $( this ).data( 'name' );
+        if ( ! window.confirm( 'Delete "' + name + '"? This cannot be undone.' ) ) return;
+
+        $.post( EVDA.ajax_url, {
+            action: 'evda_delete_letter_type',
+            nonce:  EVDA.nonce,
+            slug:   slug,
+        }, function ( res ) {
+            if ( res.success ) {
+                $( '#evda-lt-row-' + slug ).fadeOut( 300, function () { $( this ).remove(); } );
+            } else {
+                alert( res.data );
+            }
+        } );
+    } );
+
+
+    // =========================================================================
+    // RESET LETTER TEMPLATES TO PROFESSIONAL DEFAULTS
+    // =========================================================================
+    $( document ).on( 'click', '#evda-reseed-templates-btn', function () {
+        if ( ! window.confirm(
+            'This will reset ALL letter templates and email content to the professional HR defaults.\n\n' +
+            'Your custom letter types, extra fields, and settings will NOT be affected.\n\n' +
+            'Are you sure you want to continue?'
+        ) ) {
+            return;
+        }
+        var $btn = $( this );
+        $btn.prop( 'disabled', true ).text( '⏳ Resetting…' );
+
+        $.post( EVDA.ajax_url, {
+            action: 'evda_reseed_lt_templates',
+            nonce:  EVDA.nonce,
+        }, function ( res ) {
+            $btn.prop( 'disabled', false ).html( '🔄 Reset Templates to Default' );
+            if ( res.success ) {
+                alert( '✅ ' + res.data.message );
+            } else {
+                alert( '❌ ' + res.data );
+            }
+        } ).fail( function () {
+            $btn.prop( 'disabled', false ).html( '🔄 Reset Templates to Default' );
+            alert( '❌ Request failed. Please try again.' );
+        } );
+    } );
+
+
 })(jQuery);

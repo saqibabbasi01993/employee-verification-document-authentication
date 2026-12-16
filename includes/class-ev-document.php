@@ -75,18 +75,39 @@ class EVDA_Document {
         global $wpdb;
         $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
 
-        $type       = in_array( $type, array( 'internship', 'experience' ) ) ? $type : 'internship';
+        $type        = sanitize_key( $type );
         $employee_id = sanitize_text_field( $employee_id );
 
-        // --- Enforce one-per-type rule ---
-        $existing = self::get_existing( $employee_id, $type );
-        if ( $existing ) {
-            $label = $type === 'internship' ? 'Internship Completion Letter' : 'Experience Letter';
-            return array(
-                'success' => false,
-                'vid'     => null,
-                'error'   => "A {$label} has already been issued for this employee. Please delete the existing one first before generating a new one.",
-            );
+        // Built-in types stay as-is. Other letter slugs are accepted if they exist
+        // in the EVDA_LetterTypes registry or if they are a known custom slug.
+        $built_in = array( 'internship', 'experience' );
+
+        // --- Enforce one-per-type rule for built-in types and types with allow_multiple=false ---
+        $enforce_one = in_array( $type, $built_in, true );
+        if ( ! $enforce_one ) {
+            $type_def = EVDA_LetterTypes::get_by_slug( $type );
+            if ( $type_def && empty( $type_def['allow_multiple'] ) ) {
+                $enforce_one = true;
+            }
+        }
+
+        if ( $enforce_one ) {
+            $existing = self::get_existing( $employee_id, $type );
+            if ( $existing ) {
+                if ( $type === 'internship' ) {
+                    $label = 'Internship Completion Letter';
+                } elseif ( $type === 'experience' ) {
+                    $label = 'Experience Letter';
+                } else {
+                    $type_def = EVDA_LetterTypes::get_by_slug( $type );
+                    $label    = $type_def ? esc_html( $type_def['name'] ) : ucwords( str_replace( '_', ' ', $type ) );
+                }
+                return array(
+                    'success' => false,
+                    'vid'     => null,
+                    'error'   => "A {$label} has already been issued for this employee. Please delete the existing one first.",
+                );
+            }
         }
 
         $vid  = self::generate_verification_id();
@@ -99,6 +120,10 @@ class EVDA_Document {
         );
         if ( ! empty( $extra['leaving_date'] ) ) {
             $data['leaving_date'] = sanitize_text_field( $extra['leaving_date'] );
+        }
+        // Store extra_data (dynamic fields for other letters) as JSON in notes.
+        if ( ! empty( $extra['notes'] ) ) {
+            $data['notes'] = sanitize_textarea_field( $extra['notes'] );
         }
 
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
