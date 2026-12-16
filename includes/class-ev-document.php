@@ -657,7 +657,7 @@ class EVDA_Document {
                     'success' => false,
                     'vid'     => null,
                     /* translators: %s: letter type name */
-                    'error'   => sprintf( __( 'A %s has already been issued for this employee. Use "Reissue" on the existing letter to replace it, or revoke it first.', 'employee-verification-document-authentication' ), $label ),
+                    'error'   => sprintf( __( 'This employee already has a current %s. Use "Reissue" on it to replace it, or revoke it first.', 'employee-verification-document-authentication' ), $label ),
                 );
             }
         }

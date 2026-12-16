@@ -1001,12 +1001,16 @@ class EVDA_Settings {
                                     'bottom' => array( __( 'Bottom', 'employee-verification-document-authentication' ), '12' ),
                                     'left'   => array( __( 'Left', 'employee-verification-document-authentication' ), '18' ),
                                 );
+                                ?>
+                                <div class="evda-margin-grid">
+                                <?php
                                 foreach ( $evda_sides as $evda_side => $evda_side_def ) :
                                     ?>
-                                    <label class="evda-margin-field"><?php echo esc_html( $evda_side_def[0] ); ?>
+                                    <label class="evda-margin-field"><span class="evda-margin-field__label"><?php echo esc_html( $evda_side_def[0] ); ?></span>
                                         <input type="number" min="0" max="60" step="0.5" class="small-text" name="evda_letter_margins[<?php echo esc_attr( $evda_side ); ?>]" value="<?php echo esc_attr( (string) ( $evda_margins[ $evda_side ] ?? '' ) ); ?>" placeholder="<?php echo esc_attr( $evda_side_def[1] ); ?>">
                                     </label>
                                 <?php endforeach; ?>
+                                </div>
                                 <p class="description"><?php esc_html_e( 'A4 page margins for the letter on screen and when printed. Leave all four empty to keep the layout used before 1.8.0 (Page Padding on screen; 14, 18, 12 and 18 mm when printed). Empty sides use the grey value.', 'employee-verification-document-authentication' ); ?></p>
                             </td>
                         </tr>

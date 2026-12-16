@@ -993,9 +993,9 @@ class EVDA_Admin {
                             <td><code><?php echo esc_html($log['vid']); ?></code></td>
                             <td>
                                 <?php if($log['sent']): ?>
-                                    <span class="ev-status ev-status-active">✅ <?php esc_html_e( 'Sent', 'employee-verification-document-authentication' ); ?></span>
+                                    <span class="ev-status ev-status-active"><?php esc_html_e( 'Sent', 'employee-verification-document-authentication' ); ?></span>
                                 <?php else: ?>
-                                    <span class="ev-status ev-status-invalid">❌ <?php esc_html_e( 'Failed', 'employee-verification-document-authentication' ); ?></span>
+                                    <span class="ev-status ev-status-invalid"><?php esc_html_e( 'Failed', 'employee-verification-document-authentication' ); ?></span>
                                 <?php endif; ?>
                             </td>
                             <td><?php echo esc_html($log['sent_at']); ?></td>
@@ -1602,18 +1602,18 @@ class EVDA_Admin {
         $type        = sanitize_key( wp_unslash( $_POST['letter_type']  ?? '' ) );
 
         if ( ! $employee_id || ! $type ) {
-            wp_send_json_error( esc_html__( 'Employee ID and letter type are required.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Employee ID and letter type are required.', 'employee-verification-document-authentication' ) );
         }
 
         // Validate letter type exists in registry.
         $type_def = EVDA_LetterTypes::get_by_slug( $type );
         if ( ! $type_def ) {
-            wp_send_json_error( esc_html__( 'Invalid letter type.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Invalid letter type.', 'employee-verification-document-authentication' ) );
         }
 
         $employee = EVDA_Employee::get_by_employee_id( $employee_id );
         if ( ! $employee ) {
-            wp_send_json_error( esc_html__( 'Employee not found.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Employee not found.', 'employee-verification-document-authentication' ) );
         }
 
         // Collect and sanitize extra field values.
@@ -1642,21 +1642,21 @@ class EVDA_Admin {
         $result = EVDA_Document::create( $employee_id, $type, self::apply_valid_until( array( 'notes' => $notes ) ) );
 
         if ( ! $result['success'] ) {
-            wp_send_json_error( esc_html( $result['error'] ) );
+            wp_send_json_error( $result['error'] );
         }
 
         $vid        = $result['vid'];
         $doc        = EVDA_Document::get_by_verification_id( $vid );
         $pdf_url    = $doc && $doc->pdf_path ? EVDA_PDF::get_pdf_url( $doc->pdf_path ) : '';
         $verify_url = EVDA_Document::get_verification_url( $vid );
-        $label      = esc_html( $type_def['name'] );
+        $label      = $type_def['name'];
 
         // Send email notification.
         $email_sent = false;
         $email_msg  = '';
         $email_hold = EVDA_Document::email_hold_reason( $doc );
         if ( '' !== $email_hold ) {
-            $email_msg = ' ' . esc_html( $email_hold );
+            $email_msg = ' ' . $email_hold;
         } elseif ( $employee && ! empty( $employee->email ) ) {
             $doc_data = array(
                 'document_type' => $type,
@@ -1667,10 +1667,10 @@ class EVDA_Admin {
             $email_msg  = $email_sent
                 ? ' ' . sprintf(
                     /* translators: %s: employee email address */
-                    esc_html__( 'Email sent to %s.', 'employee-verification-document-authentication' ),
-                    esc_html( $employee->email )
+                    __( 'Email sent to %s.', 'employee-verification-document-authentication' ),
+                    $employee->email
                   )
-                : ' ' . esc_html__( '(Email failed. Check your SMTP settings.)', 'employee-verification-document-authentication' );
+                : ' ' . __( '(Email failed. Check your SMTP settings.)', 'employee-verification-document-authentication' );
         }
 
         wp_send_json_success( array(
@@ -1679,7 +1679,7 @@ class EVDA_Admin {
             'pdf_url'         => $pdf_url,
             'email_sent'      => $email_sent,
             /* translators: %s: letter type */
-            'message'         => sprintf( esc_html__( '%s generated successfully.', 'employee-verification-document-authentication' ), $label ) . $email_msg,
+            'message'         => sprintf( __( '%s generated successfully.', 'employee-verification-document-authentication' ), $label ) . $email_msg,
         ) );
     }
 
@@ -1689,7 +1689,7 @@ class EVDA_Admin {
     public function ajax_save_letter_type() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
         if ( ! current_user_can( 'evda_manage_settings' ) ) {
-            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Unauthorized.', 'employee-verification-document-authentication' ) );
         }
 
         // phpcs:disable WordPress.Security.NonceVerification.Missing -- verified above
@@ -1721,9 +1721,9 @@ class EVDA_Admin {
         $result = EVDA_LetterTypes::save( $data );
         if ( true === $result ) {
             EVDA_Audit_Log::record( $data['is_edit'] ? 'edited' : 'created', 'letter_type', $data['slug'] );
-            wp_send_json_success( array( 'message' => esc_html__( 'Letter type saved successfully.', 'employee-verification-document-authentication' ) ) );
+            wp_send_json_success( array( 'message' => __( 'Letter type saved successfully.', 'employee-verification-document-authentication' ) ) );
         } else {
-            wp_send_json_error( esc_html( $result ) );
+            wp_send_json_error( $result );
         }
     }
 
@@ -1733,18 +1733,18 @@ class EVDA_Admin {
     public function ajax_delete_letter_type() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
         if ( ! current_user_can( 'evda_manage_settings' ) ) {
-            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Unauthorized.', 'employee-verification-document-authentication' ) );
         }
         $slug = sanitize_key( wp_unslash( $_POST['slug'] ?? '' ) );
         if ( ! $slug ) {
-            wp_send_json_error( esc_html__( 'Slug is required.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( __( 'Slug is required.', 'employee-verification-document-authentication' ) );
         }
         $result = EVDA_LetterTypes::delete( $slug );
         if ( true === $result ) {
             EVDA_Audit_Log::record( 'deleted', 'letter_type', $slug );
-            wp_send_json_success( array( 'message' => esc_html__( 'Letter type deleted.', 'employee-verification-document-authentication' ) ) );
+            wp_send_json_success( array( 'message' => __( 'Letter type deleted.', 'employee-verification-document-authentication' ) ) );
         } else {
-            wp_send_json_error( esc_html( $result ) );
+            wp_send_json_error( $result );
         }
     }
 

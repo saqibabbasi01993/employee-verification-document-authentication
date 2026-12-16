@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.9.3
+Stable tag:        1.9.5
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -201,6 +201,16 @@ The plugin sends email through `wp_mail()`, like the rest of WordPress. If email
 This plugin does not connect to any external service. QR codes are generated on your own server (since 1.5.0). The Pro screen links to the developer's website, but nothing is loaded from it.
 
 == Changelog ==
+
+= 1.9.5 (December 3, 2026) =
+* Fixed: On the Email Log screen the Sent and Failed badges held an emoji that WordPress shows as a second coloured box inside the badge, so each status looked doubled. They are now plain badges like the ones on the Documents list, and never break onto two lines.
+* Fixed: Settings > Letters > Page margins (mm): the Top, Right, Bottom and Left boxes are now lined up in an even two-by-two grid (one column on narrow screens).
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
+
+= 1.9.4 (November 27, 2026) =
+* Fixed: Messages in the Other Letters dialog and the letter type editor showed HTML codes instead of characters, for example "an HR Manager&#039;s approval" or &quot;Reissue&quot;. Letter type names with an "&" are shown correctly too.
+* Fixed: The message for a second letter of the same type read "A Experience Letter has already been issued". It now reads "This employee already has a current Experience Letter."
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
 
 = 1.9.3 (November 27, 2026) =
 * Changed: Admin screens now use the full width of the browser window instead of stopping at 1200px. Forms and notes inside them keep their own comfortable reading widths.
@@ -469,6 +479,12 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.9.5 =
+Admin display fixes: Email Log status badges and the page margin boxes. No database or settings change.
+
+= 1.9.4 =
+Fixes two admin messages (stray HTML codes, wording). No database or settings change.
 
 = 1.9.3 =
 Admin screens use the full screen width; "Go Pro" and rating links on the Plugins screen. No database or settings change.

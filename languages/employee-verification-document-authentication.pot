@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.9.3\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.5\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2917,7 +2917,7 @@ msgstr ""
 #. translators: %s: letter type name
 #: includes/class-ev-document.php:660
 #, php-format
-msgid "A %s has already been issued for this employee. Use \"Reissue\" on the existing letter to replace it, or revoke it first."
+msgid "This employee already has a current %s. Use \"Reissue\" on it to replace it, or revoke it first."
 msgstr ""
 
 #: includes/class-ev-document.php:718
