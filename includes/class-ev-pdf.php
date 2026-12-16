@@ -119,13 +119,28 @@ class EVDA_PDF {
         // Load document from DB
         $doc = EVDA_Document::get_by_verification_id( $vid );
         if ( ! $doc ) {
-            wp_die( 'Document not found.', 404 );
+            wp_die(
+                esc_html__( 'Document not found.', 'employee-verification-document-authentication' ),
+                esc_html__( 'Document not found', 'employee-verification-document-authentication' ),
+                array( 'response' => 404 )
+            );
+        }
+
+        // A revoked document is never shown to the public as a normal letter.
+        // Administrators can still open it for their records, clearly marked as revoked.
+        $is_revoked = ! (int) $doc->is_valid;
+        if ( $is_revoked && ! current_user_can( 'manage_options' ) ) {
+            self::output_revoked_notice( $doc );
         }
 
         // Load employee
         $employee = EVDA_Employee::get_by_employee_id( $doc->employee_id );
         if ( ! $employee ) {
-            wp_die( 'Employee not found.', 404 );
+            wp_die(
+                esc_html__( 'This letter cannot be displayed because the employee record no longer exists.', 'employee-verification-document-authentication' ),
+                esc_html__( 'Letter unavailable', 'employee-verification-document-authentication' ),
+                array( 'response' => 404 )
+            );
         }
 
         // Build doc_data array from DB row.
@@ -148,7 +163,48 @@ class EVDA_PDF {
         // build_letter() returns a fully pre-escaped HTML document. Every dynamic value
         // is escaped via esc_html(), esc_attr(), esc_url() within that method.
         // output_letter() sets correct Content-Type headers and sends the document.
-        self::output_letter( self::build_letter( $employee, $doc_data, $vid ) );
+        $html = self::build_letter( $employee, $doc_data, $vid );
+
+        if ( $is_revoked ) {
+            $banner = '<div style="background:#b32d2e;color:#ffffff;text-align:center;padding:14px 16px;font:700 16px/1.4 Arial,Helvetica,sans-serif;letter-spacing:.5px;">'
+                . esc_html__( 'REVOKED: this document is no longer valid. Only administrators can see this copy.', 'employee-verification-document-authentication' )
+                . '</div>';
+            $marked = preg_replace( '/(<body[^>]*>)/i', '$1' . $banner, $html, 1 );
+            if ( is_string( $marked ) && $marked !== $html ) {
+                $html = $marked;
+            } else {
+                $html = $banner . $html;
+            }
+        }
+
+        self::output_letter( $html );
+    }
+
+    /**
+     * Shown to the public instead of the letter when a document has been revoked.
+     *
+     * @param object $doc Document row.
+     */
+    private static function output_revoked_notice( $doc ) {
+        if ( ! headers_sent() ) {
+            header( 'Cache-Control: no-store, no-cache, must-revalidate' );
+            header( 'X-Robots-Tag: noindex' );
+        }
+
+        $verify_url = EVDA_Document::get_verification_url( $doc->verification_id );
+
+        $message  = '<h1>' . esc_html__( 'This document has been revoked', 'employee-verification-document-authentication' ) . '</h1>';
+        $message .= '<p>' . esc_html__( 'The organisation that issued this document has withdrawn it. It is no longer valid and should not be accepted.', 'employee-verification-document-authentication' ) . '</p>';
+        $message .= '<p><strong>' . esc_html__( 'Verification ID:', 'employee-verification-document-authentication' ) . '</strong> ' . esc_html( $doc->verification_id ) . '</p>';
+        if ( $verify_url ) {
+            $message .= '<p><a href="' . esc_url( $verify_url ) . '">' . esc_html__( 'Check the status of this document', 'employee-verification-document-authentication' ) . '</a></p>';
+        }
+
+        wp_die(
+            wp_kses_post( $message ),
+            esc_html__( 'Document revoked', 'employee-verification-document-authentication' ),
+            array( 'response' => 410 )
+        );
     }
 
     // ------------------------------------------------------------------

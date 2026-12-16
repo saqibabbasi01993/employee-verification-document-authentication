@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document authentication, HR letters, experience letter, internship letter
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.4.2
+Stable tag:        1.4.3
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -156,7 +156,7 @@ Yes. Click **Export CSV** on the Employees page. The export uses whatever search
 Yes. Click **Import CSV** on the Employees page. The first row must contain column headers. The usual columns are `employee_id, full_name, position, department, joining_date, intern_start, intern_end, status`. Rows without an `employee_id` or `full_name` are skipped. Dates use the `YYYY-MM-DD` format, and status must be `Active`, `Intern` or `Former Employee`.
 
 = What happens to my data if I deactivate or delete the plugin? =
-Deactivating keeps everything. When you delete the plugin, the **Keep all data when plugin is deleted** option under **Settings > General** decides what happens. If it is checked, nothing is removed. If it is unchecked, the plugin's tables and options are deleted.
+Deactivating keeps everything. Deleting the plugin also keeps everything by default: your employees, issued documents and settings stay in the database, so printed verification IDs and QR codes work again as soon as you reinstall. Data is only removed if you tick **Delete all plugin data when the plugin is deleted** under **Settings > General**, save, and then delete the plugin.
 
 == Screenshots ==
 
@@ -192,6 +192,17 @@ QR codes are fetched when a letter is opened and when a verification result is s
 * **Privacy policy:** https://policies.google.com/privacy
 
 == Changelog ==
+
+= 1.4.3 =
+* Fixed: Adding, editing and deleting letter types under Settings > Other Letters now saves correctly. Previously the screen reported success without storing the change.
+* Fixed: Deleting the plugin no longer removes your data unless you have explicitly chosen that. The setting is now "Delete all plugin data when the plugin is deleted" and is off by default.
+* Fixed: A revoked letter can no longer be opened as a normal letter. Visitors see a "document revoked" notice, and the Download button is hidden on the verification page. Administrators can still open the letter, marked as revoked.
+* Fixed: Emails for Other Letters now fill in the extra fields (for example the new position in a Promotion Letter) instead of showing the placeholder text.
+* Fixed: "Document not found" now returns a proper 404 page.
+* Security: Database error details are no longer shown on screen. They are written to the debug log when WP_DEBUG is on.
+* Improvement: A letter type that already has issued letters cannot be deleted; set it to Inactive instead, so issued letters keep their wording.
+* Improvement: Uninstall (when you opt in) now removes every plugin option, including letter types and their templates, and supports multisite.
+* Cleanup: Removed an unused settings file and a duplicate handler.
 
 = 1.4.2 =
 * Docs: Rewrote readme.txt and README.md in plain language and corrected the External Services, privacy and uninstall details.
@@ -322,6 +333,9 @@ QR codes are fetched when a letter is opened and when a verification result is s
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.4.3 =
+Recommended for everyone. Fixes saving of custom letter types and protects your data: nothing is deleted on uninstall unless you tick the new "Delete all plugin data" option. No changes to your existing employees, letters or verification links.
 
 = 1.4.2 =
 Text and documentation update. No changes to how the plugin works.

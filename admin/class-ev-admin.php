@@ -16,7 +16,6 @@ class EVDA_Admin {
         add_action( 'admin_notices',                array( $this, 'db_admin_notice' ) );
         add_action( 'wp_ajax_evda_repair_tables',     array( $this, 'ajax_repair_tables' ) );
         add_action( 'wp_ajax_evda_run_migration',      array( $this, 'ajax_run_migration' ) );
-        add_action( 'wp_ajax_evda_patch_old_letters',    array( $this, 'ajax_patch_old_letters' ) );
         add_action( 'wp_ajax_evda_export_employees',    array( $this, 'ajax_export_employees' ) );
         add_action( 'wp_ajax_evda_generate_other_letter', array( $this, 'ajax_generate_other_letter' ) );
         add_action( 'wp_ajax_evda_save_letter_type',      array( $this, 'ajax_save_letter_type' ) );
@@ -710,7 +709,8 @@ class EVDA_Admin {
             update_option('evda_company_logo',               absint( $_POST['evda_company_logo'] ?? 0 ));
             update_option('evda_document_verification_page', absint( $_POST['evda_doc_verify_page'] ?? 0 ));
             update_option('evda_employee_verification_page', absint( $_POST['evda_emp_verify_page'] ?? 0 ));
-            update_option('evda_keep_data_on_uninstall',     isset($_POST['evda_keep_data_on_uninstall']) ? 1 : 0);
+            // Data is only removed on uninstall when the admin explicitly opts in (1.4.3+).
+            update_option('evda_delete_data_on_uninstall',   isset($_POST['evda_delete_data_on_uninstall']) ? 1 : 0, false);
             // Email
             update_option('evda_email_enabled',              isset($_POST['evda_email_enabled']) ? 1 : 0);
             update_option('evda_email_subject_internship',   sanitize_text_field( wp_unslash( $_POST['evda_email_subject_internship'] ?? '' ) ));
@@ -769,7 +769,7 @@ class EVDA_Admin {
         $logo_id     = get_option('evda_company_logo', 0);
         $doc_page_id = get_option('evda_document_verification_page', 0);
         $emp_page_id = get_option('evda_employee_verification_page', 0);
-        $keep_data   = get_option('evda_keep_data_on_uninstall', 1); // default ON to protect data
+        $delete_data = (int) get_option('evda_delete_data_on_uninstall', 0); // default OFF: data is kept
         $email_on    = get_option('evda_email_enabled', 1);
         $si          = get_option('evda_email_subject_internship', 'Your Internship Completion Letter from {company}');
         $se          = get_option('evda_email_subject_experience',  'Your Experience Letter from {company}');
@@ -891,13 +891,18 @@ class EVDA_Admin {
                     <th class="evda-settings-th-top">🛡️ Data Safety</th>
                     <td>
                         <label class="ev-search-opt evda-keep-data-opt">
-                            <input type="checkbox" name="evda_keep_data_on_uninstall" value="1"
-                                <?php checked($keep_data, 1); ?>>
+                            <input type="checkbox" name="evda_delete_data_on_uninstall" id="evda-delete-data-on-uninstall" value="1"
+                                <?php checked( $delete_data, 1 ); ?>>
                             <span class="ev-search-label">
-                                <strong>Keep all data when plugin is deleted</strong>
-                                <small>If checked, employees, documents and settings are preserved even if this plugin is fully uninstalled. Uncheck only if you want a clean removal.</small>
+                                <strong><?php esc_html_e( 'Delete all plugin data when the plugin is deleted', 'employee-verification-document-authentication' ); ?></strong>
+                                <small><?php esc_html_e( 'Leave this unticked to keep your employees, documents and settings if the plugin is ever deleted. This is the safe default: issued letters stay verifiable after you reinstall. Tick it only if you want a complete, permanent removal.', 'employee-verification-document-authentication' ); ?></small>
                             </span>
                         </label>
+                        <?php if ( $delete_data ) : ?>
+                            <p class="description" style="color:#b32d2e;font-weight:600;">
+                                <?php esc_html_e( 'Warning: deleting the plugin will permanently erase every employee, every issued document and all settings. Printed verification IDs and QR codes will stop working.', 'employee-verification-document-authentication' ); ?>
+                            </p>
+                        <?php endif; ?>
                     </td>
                 </tr>
             </table>
@@ -1736,53 +1741,6 @@ class EVDA_Admin {
         <?php
     }
 
-    public function ajax_patch_old_letters() {
-        check_ajax_referer('evda_admin_nonce','nonce');
-        if (!current_user_can('manage_options')) wp_send_json_error('Unauthorized');
-
-        $upload_dir = wp_upload_dir();
-        $ev_dir     = $upload_dir['basedir'] . '/ev-documents';
-        $files      = glob($ev_dir . '/doc-*.html') ?: array();
-        $patched    = 0;
-
-        foreach ($files as $file) {
-            $html = file_get_contents($file);
-            if (!$html) continue;
-
-            // Remove old hardcoded "Authorized Signatory" block
-            // Pattern: the old signature div that contains "Authorized Signatory"
-            $patterns = array(
-                // Old format: <div style="margin-top:48px...">...<div class="sig-name">Authorized Signatory</div>...</div>
-                '/<div[^>]*class="signature"[^>]*>.*?<\/div>\s*<\/div>/si',
-                // Any block containing "Authorized Signatory" text
-                '/<div[^>]*margin-top:4[0-9]px[^>]*>.*?Authorized Signatory.*?<\/div>\s*<\/div>/si',
-            );
-
-            $new_html = $html;
-            foreach ($patterns as $pattern) {
-                $replaced = preg_replace($pattern, '', $new_html);
-                if ($replaced !== null && $replaced !== $new_html) {
-                    $new_html = $replaced;
-                }
-            }
-
-            // Also strip any inline "Authorized Signatory" text that survived
-            $new_html = preg_replace('/\s*<[^>]*>\s*Authorized Signatory\s*<\/[^>]*>\s*/i', '', $new_html);
-            // Strip "XXXX" placeholder if present
-            $new_html = preg_replace('/XXXX/', '', $new_html);
-
-            if ($new_html !== $html) {
-                file_put_contents($file, $new_html);
-                $patched++;
-            }
-        }
-
-        wp_send_json_success(array(
-            'message' => "Processed " . count($files) . " letter(s). Patched $patched file(s). " .
-                         "Delete and re-generate letters to apply new styling settings."
-        ));
-    }
-
     public function ajax_send_test_email() {
         check_ajax_referer( 'evda_admin_nonce', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) wp_send_json_error( 'Unauthorized' );
@@ -1960,11 +1918,11 @@ class EVDA_Admin {
         if ( ! $slug ) {
             wp_send_json_error( esc_html__( 'Slug is required.', 'employee-verification-document-authentication' ) );
         }
-        $ok = EVDA_LetterTypes::delete( $slug );
-        if ( $ok ) {
+        $result = EVDA_LetterTypes::delete( $slug );
+        if ( true === $result ) {
             wp_send_json_success( array( 'message' => esc_html__( 'Letter type deleted.', 'employee-verification-document-authentication' ) ) );
         } else {
-            wp_send_json_error( esc_html__( 'Could not delete built-in letter types.', 'employee-verification-document-authentication' ) );
+            wp_send_json_error( esc_html( $result ) );
         }
     }
 
@@ -2046,7 +2004,16 @@ class EVDA_Admin {
             wp_send_json_success( array( 'message' => 'Tables created. Reloading…' ) );
         } else {
             global $wpdb;
-            wp_send_json_error( 'Still missing: ' . implode(', ', $missing) . '. DB Error: ' . $wpdb->last_error );
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && $wpdb->last_error ) {
+                error_log( 'EVDA repair tables: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            }
+            wp_send_json_error(
+                sprintf(
+                    /* translators: %s: comma-separated list of database table names */
+                    esc_html__( 'These tables could not be created: %s. Please ask your hosting provider to check that the database user is allowed to create tables.', 'employee-verification-document-authentication' ),
+                    esc_html( implode( ', ', $missing ) )
+                )
+            );
         }
     }
 }

@@ -167,3 +167,4 @@
 
 /* QR code image */
 .evda-qr-img { display: block; }
+.evda-revoked-note   { margin: 12px 0 0; color: #b32d2e; font-weight: 600; }

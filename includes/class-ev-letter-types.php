@@ -26,11 +26,228 @@ class EVDA_LetterTypes {
         return null;
     }
 
+    /**
+     * Slugs used by the two built-in letters. They are not stored in the
+     * registry and can never be created, edited or deleted through it.
+     */
+    const RESERVED_SLUGS = array( 'internship', 'experience' );
+
+    /** Field types the letter type editor offers. */
+    const FIELD_TYPES = array( 'text', 'textarea', 'number', 'date', 'email' );
+
+    /**
+     * Placeholders that identify the employee, the company and the document.
+     * An extra field may not reuse one of these, otherwise the value typed
+     * when issuing a letter would replace the real one. (Other standard
+     * placeholders, such as {joining_date}, may be overridden on purpose.)
+     */
+    const RESERVED_FIELD_KEYS = array(
+        'employee_name', 'employee_id', 'company', 'issue_date', 'verification_id',
+        'verify_url', 'letter_type', 'tasks_section', 'custom_fields',
+    );
+
+    /**
+     * Create or update a letter type.
+     *
+     * @param array $data Sanitized values from the letter type editor.
+     * @return true|string True on success, or an error message.
+     */
     public static function save( $data ) {
+        $slug    = isset( $data['slug'] ) ? sanitize_key( $data['slug'] ) : '';
+        $slug    = str_replace( '-', '_', $slug );
+        $name    = isset( $data['name'] ) ? trim( sanitize_text_field( $data['name'] ) ) : '';
+        $is_edit = ! empty( $data['is_edit'] );
+
+        if ( '' === $name ) {
+            return __( 'Please enter a name for the letter type.', 'employee-verification-document-authentication' );
+        }
+        if ( '' === $slug ) {
+            return __( 'Please enter a slug for the letter type.', 'employee-verification-document-authentication' );
+        }
+        if ( ! preg_match( '/^[a-z][a-z0-9_]{1,49}$/', $slug ) ) {
+            return __( 'The slug must start with a letter and use only lowercase letters, numbers and underscores (2 to 50 characters).', 'employee-verification-document-authentication' );
+        }
+        if ( in_array( $slug, self::RESERVED_SLUGS, true ) ) {
+            return __( 'This slug is used by a built-in letter. Please choose a different one.', 'employee-verification-document-authentication' );
+        }
+
+        $types = self::get_all();
+        $index = null;
+        foreach ( $types as $i => $type ) {
+            if ( isset( $type['slug'] ) && $type['slug'] === $slug ) {
+                $index = $i;
+                break;
+            }
+        }
+
+        if ( $is_edit && null === $index ) {
+            return __( 'This letter type no longer exists. Please reload the page and try again.', 'employee-verification-document-authentication' );
+        }
+        if ( ! $is_edit && null !== $index ) {
+            return __( 'A letter type with this slug already exists. Please choose a different slug.', 'employee-verification-document-authentication' );
+        }
+
+        // Extra fields.
+        $keys     = isset( $data['ef_key'] )      && is_array( $data['ef_key'] )      ? array_values( $data['ef_key'] )      : array();
+        $labels   = isset( $data['ef_label'] )    && is_array( $data['ef_label'] )    ? array_values( $data['ef_label'] )    : array();
+        $ftypes   = isset( $data['ef_type'] )     && is_array( $data['ef_type'] )     ? array_values( $data['ef_type'] )     : array();
+        $required = isset( $data['ef_required'] ) && is_array( $data['ef_required'] ) ? array_values( $data['ef_required'] ) : array();
+
+        // Keys this type already uses stay allowed, so an existing type can always be re-saved.
+        $existing_keys = array();
+        if ( null !== $index && ! empty( $types[ $index ]['extra_fields'] ) && is_array( $types[ $index ]['extra_fields'] ) ) {
+            foreach ( $types[ $index ]['extra_fields'] as $existing_field ) {
+                if ( isset( $existing_field['key'] ) ) {
+                    $existing_keys[] = $existing_field['key'];
+                }
+            }
+        }
+
+        $extra_fields = array();
+        $seen         = array();
+        foreach ( $keys as $i => $raw_key ) {
+            $key   = str_replace( '-', '_', sanitize_key( $raw_key ) );
+            $label = isset( $labels[ $i ] ) ? trim( sanitize_text_field( $labels[ $i ] ) ) : '';
+
+            // A completely empty row is ignored.
+            if ( '' === $key && '' === $label ) {
+                continue;
+            }
+            if ( '' === $key ) {
+                /* translators: %s: field label */
+                return sprintf( __( 'The extra field "%s" needs a key.', 'employee-verification-document-authentication' ), $label );
+            }
+            if ( in_array( $key, self::RESERVED_FIELD_KEYS, true ) && ! in_array( $key, $existing_keys, true ) ) {
+                /* translators: %s: field key */
+                return sprintf( __( 'The field key "%s" is already used by a standard placeholder. Please choose a different key.', 'employee-verification-document-authentication' ), $key );
+            }
+            if ( isset( $seen[ $key ] ) ) {
+                /* translators: %s: field key */
+                return sprintf( __( 'The field key "%s" is used more than once.', 'employee-verification-document-authentication' ), $key );
+            }
+            $seen[ $key ] = true;
+
+            $ftype = isset( $ftypes[ $i ] ) ? sanitize_key( $ftypes[ $i ] ) : 'text';
+            if ( ! in_array( $ftype, self::FIELD_TYPES, true ) ) {
+                $ftype = 'text';
+            }
+
+            $extra_fields[] = array(
+                'key'      => $key,
+                'label'    => '' !== $label ? $label : ucwords( str_replace( '_', ' ', $key ) ),
+                'type'     => $ftype,
+                'required' => ! empty( $required[ $i ] ),
+            );
+        }
+
+        $status = ( isset( $data['status'] ) && 'inactive' === $data['status'] ) ? 'inactive' : 'active';
+
+        $definition = array(
+            'slug'           => $slug,
+            'name'           => $name,
+            'status'         => $status,
+            'allow_multiple' => ! empty( $data['allow_multiple'] ),
+            'extra_fields'   => $extra_fields,
+            'description'    => isset( $data['description'] ) ? sanitize_textarea_field( $data['description'] ) : '',
+        );
+
+        if ( null === $index ) {
+            $types[] = $definition;
+        } else {
+            $types[ $index ] = $definition;
+        }
+        update_option( self::OPTION_KEY, array_values( $types ) );
+
+        // Template and email text. When editing, an empty value means
+        // "leave what is saved alone", so saved wording is never wiped by accident.
+        $template      = isset( $data['template'] )      ? trim( (string) $data['template'] )      : '';
+        $email_subject = isset( $data['email_subject'] ) ? trim( (string) $data['email_subject'] ) : '';
+        $email_body    = isset( $data['email_body'] )    ? trim( (string) $data['email_body'] )    : '';
+
+        if ( '' !== $template ) {
+            update_option( 'evda_letter_template_' . $slug, $template );
+        } elseif ( ! $is_edit ) {
+            update_option( 'evda_letter_template_' . $slug, self::get_default_template( $name ) );
+        }
+
+        if ( '' !== $email_subject ) {
+            update_option( 'evda_email_subject_' . $slug, $email_subject );
+        } elseif ( ! $is_edit ) {
+            update_option( 'evda_email_subject_' . $slug, 'Your ' . $name . ' from {company}' );
+        }
+
+        if ( '' !== $email_body ) {
+            update_option( 'evda_email_body_' . $slug, $email_body );
+        } elseif ( ! $is_edit ) {
+            update_option( 'evda_email_body_' . $slug, 'Dear {employee_name}, your ' . $name . ' has been issued. You can view and verify it using the button below. Regards, {company}' );
+        }
+
         return true;
     }
 
+    /**
+     * Number of issued documents that use a letter type.
+     *
+     * @param string $slug Letter type slug.
+     * @return int
+     */
+    public static function count_documents( $slug ) {
+        global $wpdb;
+        $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var(
+            $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE document_type = %s", sanitize_key( $slug ) ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        );
+    }
+
+    /**
+     * Delete a letter type.
+     *
+     * A type that already has issued documents is never deleted, because those
+     * documents still need its name and template. Set it to Inactive instead.
+     *
+     * @param string $slug Letter type slug.
+     * @return true|string True on success, or an error message.
+     */
     public static function delete( $slug ) {
+        $slug = sanitize_key( $slug );
+
+        if ( '' === $slug || in_array( $slug, self::RESERVED_SLUGS, true ) ) {
+            return __( 'Built-in letter types cannot be deleted.', 'employee-verification-document-authentication' );
+        }
+
+        $types = self::get_all();
+        $found = false;
+        foreach ( $types as $i => $type ) {
+            if ( isset( $type['slug'] ) && $type['slug'] === $slug ) {
+                $found = true;
+                unset( $types[ $i ] );
+                break;
+            }
+        }
+        if ( ! $found ) {
+            return __( 'This letter type no longer exists. Please reload the page.', 'employee-verification-document-authentication' );
+        }
+
+        $in_use = self::count_documents( $slug );
+        if ( $in_use > 0 ) {
+            return sprintf(
+                /* translators: %d: number of issued documents */
+                _n(
+                    '%d issued document uses this letter type, so it cannot be deleted. Edit it and set its status to Inactive to stop new letters being issued.',
+                    '%d issued documents use this letter type, so it cannot be deleted. Edit it and set its status to Inactive to stop new letters being issued.',
+                    $in_use,
+                    'employee-verification-document-authentication'
+                ),
+                $in_use
+            );
+        }
+
+        update_option( self::OPTION_KEY, array_values( $types ) );
+        delete_option( 'evda_letter_template_' . $slug );
+        delete_option( 'evda_email_subject_' . $slug );
+        delete_option( 'evda_email_body_' . $slug );
+
         return true;
     }
 

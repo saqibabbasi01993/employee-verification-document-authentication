@@ -129,7 +129,14 @@ class EVDA_Document {
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         $result = $wpdb->insert( EVDA_Database::documents_table(), $data ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         if ( ! $result ) {
-            return array( 'success' => false, 'vid' => null, 'error' => 'Database insert failed: ' . $wpdb->last_error );
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && $wpdb->last_error ) {
+                error_log( 'EVDA document create: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            }
+            return array(
+                'success' => false,
+                'vid'     => null,
+                'error'   => __( 'The document could not be saved. Please try again.', 'employee-verification-document-authentication' ),
+            );
         }
 
         $doc_id = $wpdb->insert_id;

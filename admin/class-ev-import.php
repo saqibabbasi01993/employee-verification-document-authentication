@@ -205,7 +205,10 @@ class EVDA_Import {
         ) );
 
         if ( ! $result ) {
-            wp_send_json_error( 'DB insert failed: ' . $wpdb->last_error );
+            if ( defined( 'WP_DEBUG' ) && WP_DEBUG && $wpdb->last_error ) {
+                error_log( 'EVDA manual import: ' . $wpdb->last_error ); // phpcs:ignore WordPress.PHP.DevelopmentFunctions.error_log_error_log
+            }
+            wp_send_json_error( esc_html__( 'The record could not be saved. Please check the values and try again.', 'employee-verification-document-authentication' ) );
             return;
         }
 

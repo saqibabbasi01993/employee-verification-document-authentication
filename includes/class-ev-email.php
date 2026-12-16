@@ -50,6 +50,22 @@ class EVDA_Email {
             '{letter_type}'     => esc_html( $label ),
         );
 
+        // Extra fields filled in when the letter was issued (for example
+        // {new_position} or {transfer_date}). Standard placeholders above win.
+        if ( ! empty( $doc['extra_data'] ) && is_array( $doc['extra_data'] ) ) {
+            foreach ( $doc['extra_data'] as $extra_key => $extra_val ) {
+                $placeholder = '{' . sanitize_key( $extra_key ) . '}';
+                if ( '{}' === $placeholder || isset( $replacements[ $placeholder ] ) || ! is_scalar( $extra_val ) ) {
+                    continue;
+                }
+                // The letter body of a custom letter is not repeated in the email.
+                if ( 'custom_content' === $extra_key ) {
+                    continue;
+                }
+                $replacements[ $placeholder ] = esc_html( (string) $extra_val );
+            }
+        }
+
         // Subject
         if ( ! $subject_tpl ) {
             $subject_tpl = "Your {letter_type} from {company}";

@@ -279,7 +279,11 @@ class EVDA_Shortcodes {
                         </td></tr>
                     </table>
 
-                    <?php if ($doc->pdf_path) : ?>
+                    <?php if ( ! $doc->is_valid ) : ?>
+                        <p class="evda-revoked-note"><?php esc_html_e( 'This document has been revoked by the issuing organisation. It is no longer valid and should not be accepted.', 'employee-verification-document-authentication' ); ?></p>
+                    <?php endif; ?>
+
+                    <?php if ( $doc->pdf_path && $doc->is_valid ) : ?>
                         <a href="<?php echo esc_url(EVDA_PDF::get_pdf_url($doc->pdf_path)); ?>"
                            class="ev-btn ev-btn-download" target="_blank">⬇ Download Document</a>
                     <?php endif; ?>

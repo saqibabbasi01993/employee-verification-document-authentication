@@ -851,5 +851,20 @@
         } );
     } );
 
+    // =========================================================================
+    // DATA SAFETY: confirm before opting in to data deletion on uninstall
+    // =========================================================================
+    $( document ).on( 'change', '#evda-delete-data-on-uninstall', function () {
+        if ( ! this.checked ) return;
+        var ok = window.confirm(
+            'Are you sure?\n\n' +
+            'With this option ticked, deleting the plugin will permanently erase all employees, ' +
+            'all issued documents and all settings. Printed verification IDs and QR codes will stop working.\n\n' +
+            'Click Cancel to keep your data safe.'
+        );
+        if ( ! ok ) {
+            this.checked = false;
+        }
+    } );
 
 })(jQuery);
