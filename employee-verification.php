@@ -3,9 +3,8 @@
  * Plugin Name:       Employee Verification & Document Authentication
  * Plugin URI:        https://skfreelancers.com/
  * Description:       Issue experience, internship and other HR letters with QR codes, and let anyone check on your website if a letter or employee is genuine. Add employees, generate letters, and place two shortcodes on your pages.
- * Version:           1.4.3
+ * Version:           1.5.1
  * Requires at least: 5.8
- * Tested up to:      7.1
  * Requires PHP:      7.4
  * Author:            SKFreelancers
  * Author URI:        https://skfreelancers.com
@@ -17,7 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '1.4.3' );
+define( 'EVDA_VERSION',     '1.5.1' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );
@@ -26,7 +25,9 @@ require_once EVDA_PLUGIN_DIR . 'includes/class-ev-database.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-employee.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-document.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-pdf.php';
+require_once EVDA_PLUGIN_DIR . 'includes/class-evda-qr-encoder.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-qrcode.php';
+require_once EVDA_PLUGIN_DIR . 'includes/class-evda-lookup.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-shortcodes.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-email.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-letter-types.php';
@@ -141,6 +142,9 @@ function evda_preview_letter() {
 add_action( 'wp_ajax_evda_dl_import_template', 'evda_download_import_template' );
 function evda_download_import_template() {
     check_ajax_referer( 'evda_admin_nonce', 'nonce' );
+    if ( ! current_user_can( 'manage_options' ) ) {
+        wp_die( 'Unauthorized', '', array( 'response' => 403 ) );
+    }
     header( 'Content-Type: text/csv' );
     header( 'Content-Disposition: attachment; filename="ev-import-template.csv"' );
     echo "employee_id,document_type,verification_id,issue_date,leaving_date,notes\n"; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
@@ -193,49 +197,15 @@ function evda_serve_qr_image() {
         wp_die( 'Invalid request target.', '', array( 'response' => 403 ) );
     }
 
-    $apis = array(
-        'https://api.qrserver.com/v1/create-qr-code/?size=200x200&data=' . urlencode( $data ),
-        'https://chart.googleapis.com/chart?chs=200x200&cht=qr&chl=' . urlencode( $data ),
-    );
-    foreach ( $apis as $api_url ) {
-        $resp = wp_remote_get( $api_url, array( 'timeout' => 5 ) );
-        if ( ! is_wp_error( $resp ) && wp_remote_retrieve_response_code( $resp ) === 200 ) {
-            header( 'Content-Type: image/png' );
-            header( 'Cache-Control: public, max-age=86400' );
-            echo wp_remote_retrieve_body( $resp ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
-            exit;
-        }
+    // Generated on this server. No external service is contacted.
+    $svg = EVDA_QRCode::svg( $data );
+    if ( '' === $svg ) {
+        wp_die( 'QR code could not be generated.', '', array( 'response' => 404 ) );
     }
 
-    if ( extension_loaded( 'gd' ) ) {
-        $size  = 200;
-        $img   = imagecreatetruecolor( $size, $size );
-        $white = imagecolorallocate( $img, 255, 255, 255 );
-        $black = imagecolorallocate( $img, 0, 0, 0 );
-        $blue  = imagecolorallocate( $img, 0, 51, 102 );
-        imagefill( $img, 0, 0, $white );
-        imagerectangle( $img, 0, 0, $size - 1, $size - 1, $black );
-        foreach ( array( array( 10, 10 ), array( 150, 10 ), array( 10, 150 ) ) as $pos ) {
-            imagefilledrectangle( $img, $pos[0], $pos[1], $pos[0] + 40, $pos[1] + 40, $black );
-            imagefilledrectangle( $img, $pos[0] + 4, $pos[1] + 4, $pos[0] + 36, $pos[1] + 36, $white );
-            imagefilledrectangle( $img, $pos[0] + 10, $pos[1] + 10, $pos[0] + 30, $pos[1] + 30, $black );
-        }
-        $hash = md5( $data );
-        for ( $i = 0; $i < 32; $i++ ) {
-            $v = hexdec( $hash[ $i ] );
-            $x = 70 + ( $i % 8 ) * 10;
-            $y = 70 + (int) ( $i / 8 ) * 10;
-            if ( $v > 8 ) imagefilledrectangle( $img, $x, $y, $x + 8, $y + 8, $black );
-        }
-        imagestring( $img, 1, 55, 185, 'Verify: ' . substr( $data, -20 ), $blue );
-        header( 'Content-Type: image/png' );
-        header( 'Cache-Control: public, max-age=86400' );
-        imagepng( $img );
-        imagedestroy( $img );
-        exit;
-    }
-
-    header( 'Content-Type: image/png' );
-    echo base64_decode( 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==' ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped
+    header( 'Content-Type: image/svg+xml; charset=utf-8' );
+    header( 'Cache-Control: public, max-age=604800' );
+    header( 'X-Content-Type-Options: nosniff' );
+    echo $svg; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- SVG built by EVDA_QR_Encoder from numbers only
     exit;
 }

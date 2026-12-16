@@ -19,6 +19,7 @@ class EVDA_Admin {
         add_action( 'wp_ajax_evda_export_employees',    array( $this, 'ajax_export_employees' ) );
         add_action( 'wp_ajax_evda_generate_other_letter', array( $this, 'ajax_generate_other_letter' ) );
         add_action( 'wp_ajax_evda_save_letter_type',      array( $this, 'ajax_save_letter_type' ) );
+        add_action( 'wp_ajax_evda_dl_employee_template',  array( $this, 'ajax_download_employee_template' ) );
         add_action( 'wp_ajax_evda_delete_letter_type',    array( $this, 'ajax_delete_letter_type' ) );
     }
 
@@ -34,6 +35,8 @@ class EVDA_Admin {
         );
         add_submenu_page( 'evda-dashboard', 'Employees',  'Employees',  'manage_options', 'evda-employees',  array( $this, 'page_employees' ) );
         add_submenu_page( 'evda-dashboard', 'Documents',  'Documents',  'manage_options', 'evda-documents',  array( $this, 'page_documents' ) );
+        add_submenu_page( 'evda-dashboard', __( 'Import Existing Letters', 'employee-verification-document-authentication' ), __( 'Import Letters', 'employee-verification-document-authentication' ), 'manage_options', 'evda-import-letters', array( 'EVDA_Import', 'render_page' ) );
+        add_submenu_page( 'evda-dashboard', __( 'Email Log', 'employee-verification-document-authentication' ), __( 'Email Log', 'employee-verification-document-authentication' ), 'manage_options', 'evda-email-log', array( $this, 'page_email_logs' ) );
         add_submenu_page( 'evda-dashboard', 'Settings',   'Settings',   'manage_options', 'evda-settings',   array( $this, 'page_settings' ) );
     }
 
@@ -223,20 +226,33 @@ class EVDA_Admin {
                 <div class="evda-toolbar-tools">
 
                     <!-- Export CSV -->
-                    <button id="evda-export-csv-btn" class="button evda-export-btn"
-                            data-search="<?php echo esc_attr( $search ); ?>"
-                            data-department="<?php echo esc_attr( $department ); ?>"
-                            data-status="<?php echo esc_attr( $status ); ?>"
-                            data-nonce="<?php echo esc_attr( wp_create_nonce( 'evda_export_employees' ) ); ?>">
+<?php
+                    $evda_export_url = add_query_arg(
+                        array(
+                            'action'     => 'evda_export_employees',
+                            'nonce'      => wp_create_nonce( 'evda_export_employees' ),
+                            's'          => $search,
+                            'department' => $department,
+                            'status'     => $status,
+                        ),
+                        admin_url( 'admin-ajax.php' )
+                    );
+                    ?>
+                    <a id="evda-export-csv-link" class="button evda-export-btn" href="<?php echo esc_url( $evda_export_url ); ?>">
                         📥 <?php esc_html_e( 'Export CSV', 'employee-verification-document-authentication' ); ?>
-                    </button>
+                    </a>
 
                     <!-- Bulk Import CSV -->
                     <div class="evda-import-inline">
                         <input type="file" id="ev-csv-file" accept=".csv" class="evda-import-file-input">
+                        <select id="ev-csv-mode" title="<?php esc_attr_e( 'What to do when an Employee ID in the file already exists', 'employee-verification-document-authentication' ); ?>">
+                            <option value="skip"><?php esc_html_e( 'Skip existing employees', 'employee-verification-document-authentication' ); ?></option>
+                            <option value="update"><?php esc_html_e( 'Update existing employees', 'employee-verification-document-authentication' ); ?></option>
+                        </select>
                         <button class="button evda-import-btn" id="ev-import-csv-btn">
                             📤 <?php esc_html_e( 'Import CSV', 'employee-verification-document-authentication' ); ?>
                         </button>
+                        <a href="<?php echo esc_url( add_query_arg( array( 'action' => 'evda_dl_employee_template', 'nonce' => wp_create_nonce( 'evda_admin_nonce' ) ), admin_url( 'admin-ajax.php' ) ) ); ?>" class="evda-import-template-link"><?php esc_html_e( 'Sample file', 'employee-verification-document-authentication' ); ?></a>
                         <span id="ev-import-result" class="evda-import-result-msg"></span>
                     </div>
                 </div>
@@ -669,7 +685,7 @@ class EVDA_Admin {
                     <tr>
                         <td><code><?php echo esc_html( $doc->verification_id ); ?></code></td>
                         <td><?php echo esc_html( $doc->full_name ?? $doc->employee_id ); ?></td>
-                        <td><?php echo esc_html( ucfirst( $doc->document_type ) ); ?> Letter</td>
+                        <td><?php echo esc_html( EVDA_LetterTypes::get_label( $doc->document_type ) ); ?></td>
                         <td><?php echo esc_html( gmdate( 'Y-m-d', strtotime( $doc->issue_date ) ) ); ?></td>
                         <td>
                             <?php if ( $doc->is_valid ) : ?>
@@ -711,8 +727,22 @@ class EVDA_Admin {
             update_option('evda_employee_verification_page', absint( $_POST['evda_emp_verify_page'] ?? 0 ));
             // Data is only removed on uninstall when the admin explicitly opts in (1.4.3+).
             update_option('evda_delete_data_on_uninstall',   isset($_POST['evda_delete_data_on_uninstall']) ? 1 : 0, false);
+            // Public lookup protection (1.5.0)
+            update_option( 'evda_employee_lookup_enabled', isset( $_POST['evda_employee_lookup_enabled'] ) ? 1 : 0 );
+            update_option( 'evda_name_search_mode', ( isset( $_POST['evda_name_search_mode'] ) && 'exact' === sanitize_key( wp_unslash( $_POST['evda_name_search_mode'] ) ) ) ? 'exact' : 'partial' );
+            $evda_result_fields = array();
+            foreach ( array_keys( EVDA_Lookup::all_result_fields() ) as $evda_rf ) {
+                if ( ! empty( $_POST[ 'evda_result_field_' . $evda_rf ] ) ) {
+                    $evda_result_fields[] = $evda_rf;
+                }
+            }
+            update_option( 'evda_employee_result_fields', $evda_result_fields );
+            update_option( 'evda_lookup_rate_limit', min( 1000, absint( $_POST['evda_lookup_rate_limit'] ?? 10 ) ) );
             // Email
             update_option('evda_email_enabled',              isset($_POST['evda_email_enabled']) ? 1 : 0);
+            update_option( 'evda_email_from_name', sanitize_text_field( wp_unslash( $_POST['evda_email_from_name'] ?? '' ) ) );
+            $evda_from_address = sanitize_email( wp_unslash( $_POST['evda_email_from_address'] ?? '' ) );
+            update_option( 'evda_email_from_address', is_email( $evda_from_address ) ? $evda_from_address : '' );
             update_option('evda_email_subject_internship',   sanitize_text_field( wp_unslash( $_POST['evda_email_subject_internship'] ?? '' ) ));
             update_option('evda_email_subject_experience',   sanitize_text_field( wp_unslash( $_POST['evda_email_subject_experience'] ?? '' ) ));
             update_option('evda_email_body_internship',      wp_kses_post( wp_unslash( $_POST['evda_email_body_internship'] ?? '' ) ));
@@ -766,11 +796,24 @@ class EVDA_Admin {
         }
 
         $s           = EVDA_PDF::get_all_styles();
-        $logo_id     = get_option('evda_company_logo', 0);
+        $logo_id     = absint( get_option( 'evda_company_logo', 0 ) );
+        // Same lookup the letters use (EVDA_PDF::build_letter), so the Settings
+        // preview shows exactly the logo that appears on letters. The full-size
+        // file is the fallback for images without a "medium" size (e.g. SVG).
+        $logo_url    = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
+        if ( $logo_id && ! $logo_url ) {
+            $logo_url = wp_get_attachment_url( $logo_id );
+        }
         $doc_page_id = get_option('evda_document_verification_page', 0);
         $emp_page_id = get_option('evda_employee_verification_page', 0);
         $delete_data = (int) get_option('evda_delete_data_on_uninstall', 0); // default OFF: data is kept
         $email_on    = get_option('evda_email_enabled', 1);
+        $from_name   = get_option( 'evda_email_from_name', '' );
+        $from_addr   = get_option( 'evda_email_from_address', '' );
+        $lookup_on   = EVDA_Lookup::employee_lookup_enabled();
+        $name_mode   = EVDA_Lookup::name_search_mode();
+        $res_fields  = EVDA_Lookup::result_fields();
+        $rate_limit  = (int) get_option( 'evda_lookup_rate_limit', 10 );
         $si          = get_option('evda_email_subject_internship', 'Your Internship Completion Letter from {company}');
         $se          = get_option('evda_email_subject_experience',  'Your Experience Letter from {company}');
         $bi          = get_option('evda_email_body_internship', '');
@@ -829,7 +872,12 @@ class EVDA_Admin {
                     <td>
                         <input type="hidden" name="evda_company_logo" id="ev-settings-logo-id" value="<?php echo absint( $logo_id ); ?>">
                         <button type="button" class="button" id="ev-upload-logo">📷 Upload / Change Logo</button>
-                        <?php if ($logo_id) echo '<br>' . wp_get_attachment_image($logo_id,'thumbnail'); ?>
+                        <?php if ( $logo_url ) : ?>
+                            <?php // Same id and style as the preview admin.js inserts, so picking a new logo replaces this one. ?>
+                            <img id="ev-logo-preview" src="<?php echo esc_url( $logo_url ); ?>" alt="<?php esc_attr_e( 'Current company logo', 'employee-verification-document-authentication' ); ?>" style="max-height:60px;max-width:220px;display:block;margin-top:8px;">
+                        <?php elseif ( $logo_id ) : ?>
+                            <p class="description" style="color:#b32d2e;"><?php esc_html_e( 'The saved logo can no longer be found in the Media Library. Please choose it again.', 'employee-verification-document-authentication' ); ?></p>
+                        <?php endif; ?>
                         <p class="description">Appears in all generated letters.</p>
                     </td>
                 </tr>
@@ -869,7 +917,7 @@ class EVDA_Admin {
                                     <?php checked(in_array('full_name', $search_fields)); ?>>
                                 <span class="ev-search-label">
                                     <strong>Full Name</strong>
-                                    <small>Search by the employee's full name (partial match supported)</small>
+                                    <small>Search by the employee's name (see "Name search" below for exact or partial matching)</small>
                                 </span>
                             </label>
                             <label class="ev-search-opt">
@@ -885,6 +933,43 @@ class EVDA_Admin {
                             Enabled fields show as separate inputs on the verification page.
                             Only one needs to match to find the employee.
                         </p>
+                    </td>
+                </tr>
+                <tr>
+                    <th class="evda-settings-th-top"><?php esc_html_e( 'Public Lookup Protection', 'employee-verification-document-authentication' ); ?></th>
+                    <td>
+                        <label class="ev-search-opt">
+                            <input type="checkbox" name="evda_employee_lookup_enabled" value="1" <?php checked( $lookup_on ); ?>>
+                            <span class="ev-search-label">
+                                <strong><?php esc_html_e( 'Allow visitors to look up employees', 'employee-verification-document-authentication' ); ?></strong>
+                                <small><?php esc_html_e( 'Untick to switch off the [evda_employee_verification] form. Document verification by ID and QR code keeps working.', 'employee-verification-document-authentication' ); ?></small>
+                            </span>
+                        </label>
+
+                        <p style="margin:14px 0 6px;"><strong><?php esc_html_e( 'Name search', 'employee-verification-document-authentication' ); ?></strong></p>
+                        <label style="display:block;margin-bottom:4px;">
+                            <input type="radio" name="evda_name_search_mode" value="exact" <?php checked( $name_mode, 'exact' ); ?>>
+                            <?php esc_html_e( 'Exact: the visitor must type the full name (recommended)', 'employee-verification-document-authentication' ); ?>
+                        </label>
+                        <label style="display:block;">
+                            <input type="radio" name="evda_name_search_mode" value="partial" <?php checked( $name_mode, 'partial' ); ?>>
+                            <?php esc_html_e( 'Partial: any 3 or more letters of the name', 'employee-verification-document-authentication' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'Applies when "Full Name" is ticked above. Partial search lets anyone discover staff by typing a few letters, so Exact is the safer choice.', 'employee-verification-document-authentication' ); ?></p>
+
+                        <p style="margin:14px 0 6px;"><strong><?php esc_html_e( 'Details shown when an employee is found', 'employee-verification-document-authentication' ); ?></strong></p>
+                        <?php foreach ( EVDA_Lookup::all_result_fields() as $evda_rf_key => $evda_rf_label ) : ?>
+                            <label style="display:inline-block;margin:0 14px 4px 0;">
+                                <input type="checkbox" name="evda_result_field_<?php echo esc_attr( $evda_rf_key ); ?>" value="1" <?php checked( in_array( $evda_rf_key, $res_fields, true ) ); ?>>
+                                <?php echo esc_html( $evda_rf_label ); ?>
+                            </label>
+                        <?php endforeach; ?>
+                        <p class="description"><?php esc_html_e( 'The employee name is always shown. Untick anything you do not want the public to see.', 'employee-verification-document-authentication' ); ?></p>
+
+                        <p style="margin:14px 0 6px;"><strong><?php esc_html_e( 'Lookups per visitor', 'employee-verification-document-authentication' ); ?></strong></p>
+                        <input type="number" name="evda_lookup_rate_limit" value="<?php echo esc_attr( $rate_limit ); ?>" min="0" max="1000" step="1" class="small-text">
+                        <?php esc_html_e( 'every 10 minutes', 'employee-verification-document-authentication' ); ?>
+                        <p class="description"><?php esc_html_e( 'Stops people working through names or IDs one after another. Employee lookups all count; for documents only failed attempts count, so a valid link or QR code can be opened any number of times. Enter 0 to switch the limit off (for example if your whole site sits behind a proxy that hides visitor addresses).', 'employee-verification-document-authentication' ); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -1131,6 +1216,20 @@ class EVDA_Admin {
                         <label><input type="checkbox" name="evda_email_enabled" value="1" <?php checked($email_on,1); ?>>
                         Auto-email employees when a letter is issued</label>
                         <p class="description">Sent with WordPress <code>wp_mail()</code>. If emails don't arrive, install an SMTP plugin.</p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'From Name', 'employee-verification-document-authentication' ); ?></th>
+                    <td>
+                        <input type="text" name="evda_email_from_name" class="regular-text" value="<?php echo esc_attr( $from_name ); ?>" placeholder="<?php echo esc_attr( wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES ) ); ?>">
+                        <p class="description"><?php esc_html_e( 'Leave empty to use the site name.', 'employee-verification-document-authentication' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><?php esc_html_e( 'From Address', 'employee-verification-document-authentication' ); ?></th>
+                    <td>
+                        <input type="email" name="evda_email_from_address" class="regular-text" value="<?php echo esc_attr( $from_addr ); ?>" placeholder="<?php echo esc_attr( get_option( 'admin_email' ) ); ?>">
+                        <p class="description"><?php esc_html_e( 'Leave empty to use the site admin email. For reliable delivery use an address on your own website domain, for example hr@yourcompany.com.', 'employee-verification-document-authentication' ); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -1434,11 +1533,23 @@ class EVDA_Admin {
         <?php
     }
     public function page_email_logs() {
-        $logs = EVDA_Email::get_logs();
+        $per_page = 50;
+        // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination
+        $paged    = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+        $total    = EVDA_Email::count_logs();
+        $logs     = EVDA_Email::get_logs( $per_page, ( $paged - 1 ) * $per_page );
         ?>
         <div class="wrap ev-admin-wrap">
-            <h1>📧 Email Logs</h1>
-            <p class="evda-log-desc">Last 100 email attempts. Logs are stored in the database.</p>
+            <h1>📧 <?php esc_html_e( 'Email Log', 'employee-verification-document-authentication' ); ?></h1>
+            <p class="evda-log-desc">
+                <?php
+                printf(
+                    /* translators: %d: number of log entries kept */
+                    esc_html__( 'Every email the plugin tried to send when a letter was issued. The most recent %d entries are kept.', 'employee-verification-document-authentication' ),
+                    (int) EVDA_Email::LOG_LIMIT
+                );
+                ?>
+            </p>
             <?php if ( empty($logs) ) : ?>
                 <p>No emails have been sent yet.</p>
             <?php else : ?>
@@ -1449,7 +1560,7 @@ class EVDA_Admin {
                         <tr>
                             <td><code><?php echo esc_html($log['employee_id']); ?></code></td>
                             <td><?php echo esc_html($log['email']); ?></td>
-                            <td><?php echo esc_html( ucfirst( $log['type'] ) ); ?></td>
+                            <td><?php echo esc_html( EVDA_LetterTypes::get_label( $log['type'] ) ); ?></td>
                             <td><code><?php echo esc_html($log['vid']); ?></code></td>
                             <td>
                                 <?php if($log['sent']): ?>
@@ -1463,6 +1574,21 @@ class EVDA_Admin {
                     <?php endforeach; ?>
                     </tbody>
                 </table>
+                <?php
+                $evda_pages = (int) ceil( $total / $per_page );
+                if ( $evda_pages > 1 ) {
+                    echo '<div class="tablenav"><div class="tablenav-pages">';
+                    echo wp_kses_post( paginate_links( array(
+                        'base'      => add_query_arg( 'paged', '%#%' ),
+                        'format'    => '',
+                        'current'   => $paged,
+                        'total'     => $evda_pages,
+                        'prev_text' => '&laquo;',
+                        'next_text' => '&raquo;',
+                    ) ) );
+                    echo '</div></div>';
+                }
+                ?>
             <?php endif; ?>
         </div>
         <?php
@@ -1716,7 +1842,10 @@ class EVDA_Admin {
         if ( ! isset( $_FILES['csv_file'] ) || ! isset( $_FILES['csv_file']['tmp_name'] ) ) wp_send_json_error( 'No file uploaded.' );
         $file = sanitize_text_field( wp_unslash( $_FILES['csv_file']['tmp_name'] ) );
         if ( ! is_uploaded_file( $file ) ) wp_send_json_error( 'Invalid file.' );
-        $result = EVDA_Employee::import_csv( $file );
+        $mode    = ( isset( $_POST['mode'] ) && 'update' === sanitize_key( wp_unslash( $_POST['mode'] ) ) ) ? 'update' : 'skip';
+        $dry_run = ! empty( $_POST['dry_run'] );
+        $result  = EVDA_Employee::import_csv( $file, $mode, $dry_run );
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
         wp_send_json_success( $result );
     }
 
@@ -1751,10 +1880,7 @@ class EVDA_Admin {
         $company    = get_bloginfo('name');
         $verify_url = home_url('/');
         $vid        = 'TEST-' . strtoupper( substr( md5( time() ), 0, 8 ) );
-        $headers    = array(
-            'Content-Type: text/html; charset=UTF-8',
-            'From: ' . $company . ' <' . get_option('admin_email') . '>',
-        );
+        $headers    = EVDA_Email::get_headers();
 
         $body_text = "Dear Recipient,\n\nThis is a <strong>test email</strong> from the Employee Verification plugin on <strong>" . esc_html($company) . "</strong>.\n\nIf you received this email, your mail configuration is working correctly and your email colors are displaying as expected.\n\nBest regards,\n" . esc_html($company);
 
@@ -1785,10 +1911,14 @@ class EVDA_Admin {
     // =========================================================================
     /**
      * Generates an "Other Letter" (any dynamic letter type).
-     * Security: nonce + manage_options via verify_ajax().
+     * Security: nonce + manage_options, checked inline so code scanners can
+     * see the nonce check in the same function that reads $_POST.
      */
     public function ajax_generate_other_letter() {
-        $this->verify_ajax();
+        check_ajax_referer( 'evda_admin_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( 'Unauthorized' );
+        }
 
         $employee_id = sanitize_text_field( wp_unslash( $_POST['employee_id'] ?? '' ) );
         $type        = sanitize_key( wp_unslash( $_POST['letter_type']  ?? '' ) );
@@ -1810,7 +1940,7 @@ class EVDA_Admin {
 
         // Collect and sanitize extra field values.
         $extra_data = array();
-        // Nonce verified via verify_ajax() above.
+        // Nonce verified above.
         // Use helper to read, unslash, and prepare the extra_data array.
         // Each value is then sanitized individually per-field in the foreach loop below.
         $raw_extra = self::read_post_array( 'extra_data' );
@@ -1933,64 +2063,101 @@ class EVDA_Admin {
     public function ajax_export_employees() {
         check_ajax_referer( 'evda_export_employees', 'nonce' );
         if ( ! current_user_can( 'manage_options' ) ) {
-            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+            wp_die( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ), '', array( 'response' => 403 ) );
         }
 
-        // Sanitize filter args from POST.
-        // phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified above
-        $search     = isset( $_POST['search'] )     ? sanitize_text_field( wp_unslash( $_POST['search'] ) )     : '';
-        $department = isset( $_POST['department'] ) ? sanitize_text_field( wp_unslash( $_POST['department'] ) ) : '';
-        $status     = isset( $_POST['status'] )     ? sanitize_text_field( wp_unslash( $_POST['status'] ) )     : '';
-        // phpcs:enable WordPress.Security.NonceVerification.Missing
+        // Filters come from the download link (GET). Older cached admin pages may still POST.
+        // phpcs:disable WordPress.Security.NonceVerification.Recommended -- nonce verified above
+        $search     = isset( $_REQUEST['s'] )          ? sanitize_text_field( wp_unslash( $_REQUEST['s'] ) )          : '';
+        if ( '' === $search && isset( $_REQUEST['search'] ) ) {
+            $search = sanitize_text_field( wp_unslash( $_REQUEST['search'] ) );
+        }
+        $department = isset( $_REQUEST['department'] ) ? sanitize_text_field( wp_unslash( $_REQUEST['department'] ) ) : '';
+        $status     = isset( $_REQUEST['status'] )     ? sanitize_text_field( wp_unslash( $_REQUEST['status'] ) )     : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Recommended
 
-        // Whitelist status.
         $allowed_statuses = array( 'Active', 'Intern', 'Former Employee' );
         if ( ! in_array( $status, $allowed_statuses, true ) ) {
             $status = '';
         }
 
-        $employees = EVDA_Employee::get_all_for_export( array(
-            'search'     => $search,
-            'department' => $department,
-            'status'     => $status,
-        ) );
+        nocache_headers();
+        header( 'Content-Type: text/csv; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="employees-' . gmdate( 'Y-m-d' ) . '.csv"' );
+        header( 'X-Content-Type-Options: nosniff' );
 
-        // Build CSV rows.
-        $rows   = array();
-        $rows[] = array(
-            __( 'Employee ID',  'employee-verification-document-authentication' ),
-            __( 'Full Name',    'employee-verification-document-authentication' ),
-            __( 'Father Name',  'employee-verification-document-authentication' ),
-            __( 'CNIC',         'employee-verification-document-authentication' ),
-            __( 'Email',        'employee-verification-document-authentication' ),
-            __( 'Position',     'employee-verification-document-authentication' ),
-            __( 'Department',   'employee-verification-document-authentication' ),
-            __( 'Status',       'employee-verification-document-authentication' ),
-            __( 'Joining Date', 'employee-verification-document-authentication' ),
-            __( 'Leaving Date', 'employee-verification-document-authentication' ),
-            __( 'Intern Start', 'employee-verification-document-authentication' ),
-            __( 'Intern End',   'employee-verification-document-authentication' ),
-        );
+        // The header row uses the same column keys the importer reads, so an
+        // exported file can be edited and imported again without changes.
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+        $out = fopen( 'php://output', 'w' );
+        fwrite( $out, "\xEF\xBB\xBF" ); // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fwrite -- UTF-8 mark so Excel shows non-English names correctly
+        fputcsv( $out, EVDA_Employee::csv_columns(), ',', '"', '\\' );
 
-        foreach ( $employees as $emp ) {
-            $rows[] = array(
-                $emp->employee_id  ?? '',
-                $emp->full_name    ?? '',
-                $emp->father_name  ?? '',
-                $emp->cnic         ?? '',
-                $emp->email        ?? '',
-                $emp->position     ?? '',
-                $emp->department   ?? '',
-                $emp->status       ?? '',
-                $emp->joining_date ?? '',
-                $emp->leaving_date ?? '',
-                $emp->intern_start ?? '',
-                $emp->intern_end   ?? '',
-            );
+        $offset = 0;
+        $batch  = 500;
+        do {
+            $employees = EVDA_Employee::get_all( array(
+                'search'     => $search,
+                'department' => $department,
+                'status'     => $status,
+                'limit'      => $batch,
+                'offset'     => $offset,
+            ) );
+            if ( ! is_array( $employees ) ) {
+                break;
+            }
+            foreach ( $employees as $emp ) {
+                fputcsv( $out, EVDA_Employee::csv_row( $emp ), ',', '"', '\\' );
+            }
+            $offset += $batch;
+        } while ( count( $employees ) === $batch );
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+        fclose( $out );
+        exit;
+    }
+
+    /**
+     * Sample CSV for the employee importer, with the exact column names it reads.
+     */
+    public function ajax_download_employee_template() {
+        check_ajax_referer( 'evda_admin_nonce', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_die( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ), '', array( 'response' => 403 ) );
         }
 
-        // Return as JSON; the JS builds the download.
-        wp_send_json_success( array( 'rows' => $rows ) );
+        nocache_headers();
+        header( 'Content-Type: text/csv; charset=utf-8' );
+        header( 'Content-Disposition: attachment; filename="employees-sample.csv"' );
+
+        $columns = EVDA_Employee::csv_columns();
+        $sample  = array(
+            'employee_id'     => 'EMP-001',
+            'full_name'       => 'John Smith',
+            'father_name'     => 'Robert Smith',
+            'cnic'            => '12345-6789012-3',
+            'email'           => 'john@example.com',
+            'position'        => 'Web Developer',
+            'department'      => 'IT',
+            'status'          => 'Active',
+            'joining_date'    => '2023-01-15',
+            'leaving_date'    => '',
+            'intern_start'    => '',
+            'intern_end'      => '',
+            'tasks_completed' => '',
+        );
+        $row = array();
+        foreach ( $columns as $col ) {
+            $row[] = isset( $sample[ $col ] ) ? $sample[ $col ] : '';
+        }
+
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
+        $out = fopen( 'php://output', 'w' );
+        fputcsv( $out, $columns, ',', '"', '\\' );
+        fputcsv( $out, $row, ',', '"', '\\' );
+        // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
+        fclose( $out );
+        exit;
     }
 
     public function ajax_repair_tables() {

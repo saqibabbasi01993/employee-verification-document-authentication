@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document authentication, HR letters, experience letter, internship letter
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.4.3
+Stable tag:        1.5.1
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -111,7 +111,7 @@ For Other Letters, each extra field also becomes a placeholder. A field with the
 
 = Privacy =
 
-The plugin stores the employee data that site administrators enter. It does not include tracking or analytics. The only outside requests are for QR code images, described under External Services below. Those requests contain the verification URL and nothing else.
+The plugin stores the employee data that site administrators enter. It does not include tracking or analytics and does not contact any outside service: QR codes are generated on your own server. The public lookup forms keep a short-lived, hashed counter per visitor address (about 10 minutes) to limit repeated lookups; the address itself is not stored.
 
 == Installation ==
 
@@ -150,10 +150,10 @@ Go to **Employee Verify > Settings > Other Letters** and click **Reset Templates
 Yes. The Employees page has a search box plus department and status filters, and you can combine them. Active filters are shown above the list along with the number of matching employees.
 
 = Can I export employee data? =
-Yes. Click **Export CSV** on the Employees page. The export uses whatever search and filters you have applied.
+Yes. Click **Export CSV** on the Employees page. The export uses whatever search and filters you have applied, includes your custom fields, and has no row limit.
 
 = Can I import employees in bulk? =
-Yes. Click **Import CSV** on the Employees page. The first row must contain column headers. The usual columns are `employee_id, full_name, position, department, joining_date, intern_start, intern_end, status`. Rows without an `employee_id` or `full_name` are skipped. Dates use the `YYYY-MM-DD` format, and status must be `Active`, `Intern` or `Former Employee`.
+Yes. Choose a file and click **Import CSV** on the Employees page. Click **Sample file** next to it to download a file with the right column names. An exported file can be edited and imported again as it is. `employee_id` is required, and `full_name` is required for new employees. Dates use `YYYY-MM-DD`; status is `Active`, `Intern` or `Former Employee`. By default, employees whose ID already exists are skipped. Choose **Update existing employees** to change them instead: you are shown how many will change before anything is saved, and empty cells never erase existing details. Any problems are listed with their line numbers.
 
 = What happens to my data if I deactivate or delete the plugin? =
 Deactivating keeps everything. Deleting the plugin also keeps everything by default: your employees, issued documents and settings stay in the database, so printed verification IDs and QR codes work again as soon as you reinstall. Data is only removed if you tick **Delete all plugin data when the plugin is deleted** under **Settings > General**, save, and then delete the plugin.
@@ -171,27 +171,29 @@ Deactivating keeps everything. Deleting the plugin also keeps everything by defa
 
 == External Services ==
 
-The plugin requests QR code images from outside services. These requests are made by your server, not by the visitor's browser.
-
-QR codes are fetched when a letter is opened and when a verification result is shown on the document verification page. The plugin tries the services below in order and stops at the first one that responds. If neither responds and the PHP GD extension is available, it draws a local placeholder image instead. That placeholder shows part of the verification URL but is not a scannable QR code.
-
-= 1. goQR.me (api.qrserver.com) =
-* **Purpose:** Creates a QR code PNG for a verification URL.
-* **When it is used:** Every time a QR code is needed. This is the first service the plugin tries.
-* **Data sent:** The public verification URL only, for example `https://yoursite.com/document-verification/?id=XXXX`. No personal data is sent.
-* **Provider:** goQR.me, https://goqr.me
-* **Terms of use:** https://goqr.me/terms-of-use/
-* **Privacy policy:** https://goqr.me/privacy-policy/
-
-= 2. Google Charts =
-* **Purpose:** Backup QR code generator.
-* **When it is used:** Only when the goQR.me request fails.
-* **Data sent:** The public verification URL only. No personal data is sent.
-* **Provider:** Google LLC, https://developers.google.com/chart
-* **Terms of use:** https://developers.google.com/terms
-* **Privacy policy:** https://policies.google.com/privacy
+This plugin does not connect to any external service. Since version 1.5.0, QR codes are generated on your own server. (Versions before 1.5.0 requested QR images from goQR.me and Google Charts.)
 
 == Changelog ==
+
+= 1.5.1 =
+* Fixed: Settings > General now shows the company logo you have chosen. The preview uses the same image lookup as the letters, so a logo that appears on letters (including SVG logos and images without a thumbnail size) also appears in Settings. If the saved logo has been deleted from the Media Library, Settings now says so.
+* Fixed: Plugin Check error: "Tested up to" is now declared only in readme.txt, not in the main plugin file header.
+* Fixed: Plugin Check warnings: the Other Letters generate handler verifies its nonce inline, the email log table name is passed through esc_sql(), and the email log clean-up query carries the complete set of phpcs annotations.
+
+= 1.5.0 =
+* New: QR codes are now generated on your own server. No outside service is contacted, so codes work on intranets and offline hosts, pages load faster, and verification links are never sent to a third party. Existing letters and printed QR codes keep working.
+* New: Public Lookup Protection settings (Settings > General): limit lookups per visitor, choose exact or partial name search, choose which employee details visitors see, or switch the employee lookup off. Existing sites keep their current behaviour until you change these.
+* New: "Import Letters" screen for registering letters issued before or outside the plugin, now for every letter type, one at a time or by CSV.
+* New: "Email Log" screen listing every notification email the plugin tried to send.
+* New: From Name and From Address settings for notification emails.
+* Improvement: The verification forms no longer rely on a security token that expires, so they work on cached pages. The document form now puts the ID in the page address, so results can be bookmarked.
+* Improvement: Employee CSV export and import use the same column names, so an exported file can be imported again. Export includes custom fields and has no row limit. Import accepts files saved by Excel, lists problems line by line, and can update existing employees after showing how many will change.
+* Improvement: New installs get the complete default letter wording straight away, and use exact name search by default.
+* Improvement: The email log is stored in its own table instead of an option loaded on every page.
+* Fixed: Verification links created while no verification page was selected (/?evda_verify_doc=...) now show the result instead of the home page.
+* Fixed: The document type is shown by its proper name (for example "Salary Certificate") on the verification page and in admin lists.
+* Fixed: Name search with partial matching now needs at least 3 characters.
+* Security: Messages from the server are escaped before being shown in the admin screens; letter templates are filtered again when a letter is displayed; cells that a spreadsheet could run as formulas are neutralised in CSV exports; verification results are excluded from search engines.
 
 = 1.4.3 =
 * Fixed: Adding, editing and deleting letter types under Settings > Other Letters now saves correctly. Previously the screen reported success without storing the change.
@@ -333,6 +335,12 @@ QR codes are fetched when a letter is opened and when a verification result is s
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.5.1 =
+Fixes the company logo preview in Settings and clears the Plugin Check error and warnings. No changes to your employees, letters, settings or verification links.
+
+= 1.5.0 =
+QR codes are now generated on your own site, and the public lookup forms gain abuse protection. Your employees, letters, settings and printed verification links are not changed. After updating, review Settings > General > Public Lookup Protection.
 
 = 1.4.3 =
 Recommended for everyone. Fixes saving of custom letter types and protects your data: nothing is deleted on uninstall unless you tick the new "Delete all plugin data" option. No changes to your existing employees, letters or verification links.

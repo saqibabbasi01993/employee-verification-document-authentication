@@ -265,14 +265,11 @@ class EVDA_PDF {
             header( 'Pragma: no-cache' );
             header( 'X-Robots-Tag: noindex' );
         }
-        // The $html string is a fully escaped HTML document produced by build_letter().
-        // Every dynamic value inside it has been passed through esc_html(), esc_attr(),
-        // or esc_url() where it is built, so direct output is safe here.
-        // Output the complete standalone HTML letter document.
-        // $html is built entirely by build_letter() where every dynamic value
-        // is escaped via esc_html(), esc_attr(), or esc_url() at point of construction.
-        // We use wp_kses() with an allowed-tags list covering all HTML
-        // elements used in the letter document.
+        // $html is the complete letter page from build_letter(). Safety comes from
+        // how it is built: every value is escaped where it is inserted, and the
+        // letter template is filtered with wp_kses_post() before merging.
+        // The list below describes the page's own structure (print button, styles,
+        // QR image) so that the final echo passes through wp_kses().
         $allowed_html = array_merge(
             wp_kses_allowed_html( 'post' ),
             array(
@@ -350,7 +347,8 @@ class EVDA_PDF {
         $verify_url = EVDA_Document::get_verification_url($vid);
         $issue_date = gmdate('F j, Y', strtotime($doc_data['issue_date']));
         $type       = $doc_data['document_type'];
-        $qr_src     = admin_url('admin-ajax.php') . '?action=evda_qr_image&data=' . urlencode($verify_url) . '&token=' . urlencode( wp_hash($verify_url) );
+        // QR image served by this site (generated locally since 1.5.0).
+        $qr_src     = EVDA_QRCode::endpoint_url( $verify_url );
 
         // Resolve dates
         $joined     = !empty($employee->joining_date)      ? gmdate('F j, Y', strtotime($employee->joining_date))        : 'N/A';
@@ -436,6 +434,11 @@ class EVDA_PDF {
         if ( $type === 'custom_letter' && ! empty( $doc_data['extra_data']['custom_content'] ) ) {
             $template = wp_kses_post( $doc_data['extra_data']['custom_content'] );
         }
+
+        // The template is filtered here as well as when it is saved, so wording that
+        // reached the database any other way can never add scripts to a letter.
+        // Every value merged into it below is already escaped.
+        $template = wp_kses_post( $template );
 
         $body_html = nl2br( str_replace( array_keys( $map ), array_values( $map ), $template ) );
 

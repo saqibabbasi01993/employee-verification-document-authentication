@@ -2,6 +2,25 @@
 (function ($) {
     'use strict';
 
+    // Escape a value before placing it inside HTML built as a string.
+    function evdaEsc( value ) {
+        return String( value === null || value === undefined ? '' : value )
+            .replace( /&/g, '&amp;' )
+            .replace( /</g, '&lt;' )
+            .replace( />/g, '&gt;' )
+            .replace( /"/g, '&quot;' )
+            .replace( /'/g, '&#039;' );
+    }
+
+    // Show a list of plain-text lines inside an element (no HTML is interpreted).
+    function evdaShowLines( $el, lines ) {
+        $el.empty();
+        $.each( lines, function ( i, line ) {
+            if ( i > 0 ) { $el.append( document.createElement( 'br' ) ); }
+            $el.append( document.createTextNode( line ) );
+        } );
+    }
+
     // =========================================================================
     // Tab navigation (Settings + Employee form pages)
     // =========================================================================
@@ -132,12 +151,12 @@
 
         if (type === 'internship') {
             $('#ev-modal-title').html('Generate Internship Completion Letter');
-            $('#ev-modal-desc').html('This will generate an <strong>Internship Completion Letter</strong> for <strong>' + empid + '</strong>.<br>Please confirm or adjust the internship dates below.');
+            $('#ev-modal-desc').html('This will generate an <strong>Internship Completion Letter</strong> for <strong>' + evdaEsc( empid ) + '</strong>.<br>Please confirm or adjust the internship dates below.');
             $('#ev-modal-intern-wrap').show();
             $('#ev-modal-leaving-wrap').hide();
         } else {
             $('#ev-modal-title').html('Generate Experience Letter');
-            $('#ev-modal-desc').html('This will generate an <strong>Experience Letter</strong> for <strong>' + empid + '</strong>.<br>Please enter the employee\'s last working day.');
+            $('#ev-modal-desc').html('This will generate an <strong>Experience Letter</strong> for <strong>' + evdaEsc( empid ) + '</strong>.<br>Please enter the employee\'s last working day.');
             $('#ev-modal-intern-wrap').hide();
             $('#ev-modal-leaving-wrap').show();
         }
@@ -180,18 +199,18 @@
                     '<div style="background:#f0fff4;border:1px solid #28a745;border-radius:6px;padding:16px;margin-top:4px;">' +
                     '<div style="color:#155724;font-weight:700;font-size:15px;margin-bottom:10px;">Letter Generated Successfully!</div>' +
                     '<div style="margin-bottom:8px;"><strong>Verification ID:</strong><br>' +
-                    '<code style="font-size:14px;background:#e9ecef;padding:3px 8px;border-radius:3px;">' + d.verification_id + '</code></div>' +
+                    '<code style="font-size:14px;background:#e9ecef;padding:3px 8px;border-radius:3px;">' + evdaEsc( d.verification_id ) + '</code></div>' +
                     '<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px;">' +
-                    '<a href="' + d.pdf_url + '" target="_blank" class="button button-primary">Open Letter</a>' +
-                    '<a href="' + d.verify_url + '" target="_blank" class="button">Verify Link</a>' +
+                    '<a href="' + evdaEsc( d.pdf_url ) + '" target="_blank" class="button button-primary">Open Letter</a>' +
+                    '<a href="' + evdaEsc( d.verify_url ) + '" target="_blank" class="button">Verify Link</a>' +
                     '</div></div>'
                 );
             } else {
-                $('#ev-modal-result').html('<div style="color:red;padding:10px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:6px;">Error: ' + res.data + '</div>');
+                $('#ev-modal-result').html('<div style="color:red;padding:10px;background:#fff5f5;border:1px solid #f5c6cb;border-radius:6px;">Error: ' + evdaEsc( res.data ) + '</div>');
             }
         }).fail(function (xhr) {
             $btn.prop('disabled', false).text('Generate Letter');
-            $('#ev-modal-result').html('<div style="color:red;">Server error (HTTP ' + xhr.status + ')</div>');
+            $('#ev-modal-result').html('<div style="color:red;">Server error (HTTP ' + evdaEsc( xhr.status ) + ')</div>');
         });
     });
 
@@ -235,21 +254,60 @@
     $(document).on('click', '#ev-import-csv-btn', function () {
         var file = $('#ev-csv-file')[0].files[0];
         if (!file) { alert('Please select a CSV file.'); return; }
-        var fd = new FormData();
-        fd.append('action', 'evda_import_csv');
-        fd.append('nonce', EVDA.nonce);
-        fd.append('csv_file', file);
-        $('#ev-import-result').text('Importing...');
-        $.ajax({ url: EVDA.ajax_url, type: 'POST', data: fd, processData: false, contentType: false,
-            success: function (res) {
-                if (res.success) {
-                    $('#ev-import-result').css('color', 'green').text('Imported: ' + res.data.success + ' | Errors: ' + res.data.errors);
-                    setTimeout(function () { location.reload(); }, 1500);
-                } else {
-                    $('#ev-import-result').css('color', 'red').text('Error: ' + res.data);
+        var mode = $('#ev-csv-mode').val() || 'skip';
+        var $r   = $('#ev-import-result');
+
+        function send( dryRun, done ) {
+            var fd = new FormData();
+            fd.append('action', 'evda_import_csv');
+            fd.append('nonce', EVDA.nonce);
+            fd.append('csv_file', file);
+            fd.append('mode', mode);
+            if ( dryRun ) { fd.append('dry_run', '1'); }
+            $.ajax({ url: EVDA.ajax_url, type: 'POST', data: fd, processData: false, contentType: false,
+                success: function (res) {
+                    if (res && res.success) {
+                        done( res.data );
+                    } else {
+                        $r.css('color', 'red').text('Error: ' + ( res && res.data ? res.data : 'Import failed.' ));
+                    }
+                },
+                error: function () {
+                    $r.css('color', 'red').text('Import failed. Please try again.');
                 }
+            });
+        }
+
+        function showResult( d ) {
+            var lines = [ 'Added: ' + ( d.success || 0 ) + ' | Updated: ' + ( d.updated || 0 ) + ' | Skipped (already exist): ' + ( d.skipped || 0 ) + ' | Errors: ' + ( d.errors || 0 ) ];
+            if ( d.details && d.details.length ) { lines = lines.concat( d.details ); }
+            $r.css('color', d.errors ? '#a00' : 'green');
+            evdaShowLines( $r, lines );
+            // Reload automatically only when there is nothing the admin needs to read.
+            if ( ! d.errors && ! ( d.details && d.details.length ) ) {
+                setTimeout(function () { location.reload(); }, 1500);
             }
-        });
+        }
+
+        $r.css('color', '#666').text('Checking file...');
+
+        if ( mode === 'update' ) {
+            // Check first, so the admin sees how many existing employees would change.
+            send( true, function ( d ) {
+                var ok = window.confirm(
+                    'This file will:\n\n' +
+                    '  - update ' + ( d.updated || 0 ) + ' existing employee(s)\n' +
+                    '  - add ' + ( d.success || 0 ) + ' new employee(s)\n' +
+                    '  - leave ' + ( d.errors || 0 ) + ' row(s) out because of errors\n\n' +
+                    'Empty cells never erase existing details. Continue?'
+                );
+                if ( ! ok ) { $r.css('color', '#666').text('Import cancelled. Nothing was changed.'); return; }
+                $r.css('color', '#666').text('Importing...');
+                send( false, showResult );
+            } );
+        } else {
+            send( false, showResult );
+        }
     });
 
     // =========================================================================
@@ -306,8 +364,8 @@
             if (res.success) {
                 var d = res.data;
                 $r.css('color', 'green').html(
-                    d.message + '<br>' +
-                    '<a href="' + d.verify_url + '" target="_blank">Open Verification Link</a>'
+                    evdaEsc( d.message ) + '<br>' +
+                    '<a href="' + evdaEsc( d.verify_url ) + '" target="_blank">Open Verification Link</a>'
                 );
                 setTimeout(function () { location.reload(); }, 2000);
             } else {
@@ -331,12 +389,16 @@
         $.ajax({ url: EVDA.ajax_url, type: 'POST', data: fd, processData: false, contentType: false,
             success: function (res) {
                 if (res.success) {
-                    var msg = 'Imported: ' + res.data.success + ' | Errors: ' + res.data.errors;
+                    var lines = [ 'Imported: ' + res.data.success + ' | Errors: ' + res.data.errors ];
                     if (res.data.details && res.data.details.length) {
-                        msg += '<br><small style="color:#a00;">' + res.data.details.join('<br>') + '</small>';
+                        lines = lines.concat( res.data.details );
                     }
-                    $r.css('color', 'green').html(msg);
-                    setTimeout(function () { location.reload(); }, 2000);
+                    $r.css('color', res.data.errors ? '#a00' : 'green');
+                    evdaShowLines( $r, lines );
+                    // Reload automatically only when there is nothing the admin needs to read.
+                    if ( ! res.data.errors ) {
+                        setTimeout(function () { location.reload(); }, 2000);
+                    }
                 } else {
                     $r.css('color', 'red').text('Error: ' + res.data);
                 }
@@ -407,7 +469,7 @@
             $('#ev-sig-image-id').val(att.id);
             $('#ev-remove-signature').show();
             var img = (att.sizes && att.sizes.thumbnail) ? att.sizes.thumbnail.url : att.url;
-            $('#ev-sig-preview').html('<img src="' + img + '" style="max-height:80px;max-width:200px;display:block;margin-top:4px;">');
+            $('#ev-sig-preview').html('<img src="' + evdaEsc( img ) + '" style="max-height:80px;max-width:200px;display:block;margin-top:4px;">');
         });
         frame.open();
     });
@@ -453,61 +515,6 @@
                 }
             });
     });
-
-    // =========================================================================
-    // Export Employees CSV
-    // =========================================================================
-    $( document ).on( 'click', '#evda-export-csv-btn', function () {
-        var $btn   = $( this );
-        var search = $btn.data( 'search' )     || '';
-        var dept   = $btn.data( 'department' ) || '';
-        var status = $btn.data( 'status' )     || '';
-        var nonce  = $btn.data( 'nonce' )      || '';
-
-        $btn.prop( 'disabled', true ).text( '⏳ Exporting…' );
-
-        $.post(
-            EVDA.ajax_url,
-            {
-                action:     'evda_export_employees',
-                nonce:      nonce,
-                search:     search,
-                department: dept,
-                status:     status,
-            },
-            function ( res ) {
-                $btn.prop( 'disabled', false ).html( '📥 Export CSV' );
-                if ( ! res.success || ! res.data.rows || ! res.data.rows.length ) {
-                    alert( 'No employees found to export.' );
-                    return;
-                }
-
-                // Build CSV string.
-                var csv = res.data.rows.map( function ( row ) {
-                    return row.map( function ( cell ) {
-                        var c = String( cell ).replace( /"/g, '""' );
-                        return /[,"\n]/.test( c ) ? '"' + c + '"' : c;
-                    } ).join( ',' );
-                } ).join( '\n' );
-
-                // Trigger browser download.
-                var blob     = new Blob( [ '\uFEFF' + csv ], { type: 'text/csv;charset=utf-8;' } );
-                var url      = URL.createObjectURL( blob );
-                var today    = new Date().toISOString().slice( 0, 10 );
-                var filename = 'employees-' + today + '.csv';
-                var a        = document.createElement( 'a' );
-                a.href       = url;
-                a.download   = filename;
-                document.body.appendChild( a );
-                a.click();
-                document.body.removeChild( a );
-                URL.revokeObjectURL( url );
-            }
-        ).fail( function () {
-            $btn.prop( 'disabled', false ).html( '📥 Export CSV' );
-            alert( 'Export failed. Please try again.' );
-        } );
-    } );
 
 
     // =========================================================================
@@ -625,9 +632,9 @@
             if ( res.success ) {
                 var $res = $( '#evda-other-modal-result' );
                 $res.addClass( 'evda-msg-ok' ).html(
-                    '✅ ' + res.data.message +
+                    '✅ ' + evdaEsc( res.data.message ) +
                     ( res.data.pdf_url
-                        ? ' <a href="' + res.data.pdf_url + '" target="_blank" style="margin-left:8px;">📄 View Letter</a>'
+                        ? ' <a href="' + evdaEsc( res.data.pdf_url ) + '" target="_blank" style="margin-left:8px;">📄 View Letter</a>'
                         : '' )
                 );
                 // Auto-close after 4s.

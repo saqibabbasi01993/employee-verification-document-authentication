@@ -27,6 +27,27 @@ class EVDA_LetterTypes {
     }
 
     /**
+     * Human-readable name of any document type, built-in or custom.
+     *
+     * @param string $slug Document type slug as stored on a document.
+     * @return string
+     */
+    public static function get_label( $slug ) {
+        $slug = sanitize_key( $slug );
+        if ( 'internship' === $slug ) {
+            return __( 'Internship Completion Letter', 'employee-verification-document-authentication' );
+        }
+        if ( 'experience' === $slug ) {
+            return __( 'Experience Letter', 'employee-verification-document-authentication' );
+        }
+        $type = self::get_by_slug( $slug );
+        if ( $type && ! empty( $type['name'] ) ) {
+            return $type['name'];
+        }
+        return '' === $slug ? __( 'Document', 'employee-verification-document-authentication' ) : ucwords( str_replace( array( '_', '-' ), ' ', $slug ) );
+    }
+
+    /**
      * Slugs used by the two built-in letters. They are not stored in the
      * registry and can never be created, edited or deleted through it.
      */
@@ -281,17 +302,51 @@ class EVDA_LetterTypes {
             array( 'slug' => 'custom_letter',      'name' => 'Custom Employee Letter',       'status' => 'active', 'allow_multiple' => true,  'extra_fields' => array( array( 'key' => 'custom_title', 'label' => 'Letter Title', 'type' => 'text', 'required' => true ), array( 'key' => 'custom_content', 'label' => 'Letter Content', 'type' => 'textarea', 'required' => true ) ), 'description' => 'A fully customizable letter.' ),
         );
         update_option( self::OPTION_KEY, $types );
+
+        // New installs get the complete default wording straight away (1.5.0).
+        // Anything already saved is never overwritten here.
+        $defaults = self::default_templates();
         foreach ( $types as $def ) {
-            $tpl = self::get_default_template( $def['name'] );
-            update_option( 'evda_letter_template_' . $def['slug'], $tpl );
-            update_option( 'evda_email_subject_'   . $def['slug'], 'Your ' . $def['name'] . ' from {company}' );
-            update_option( 'evda_email_body_'      . $def['slug'], 'Dear {employee_name}, your ' . $def['name'] . ' has been issued. You can view and verify it using the button below. Regards, {company}' );
+            $slug = $def['slug'];
+            $full = isset( $defaults[ $slug ] ) ? $defaults[ $slug ] : array();
+
+            if ( false === get_option( 'evda_letter_template_' . $slug, false ) ) {
+                update_option( 'evda_letter_template_' . $slug, ! empty( $full['template'] ) ? $full['template'] : self::get_default_template( $def['name'] ) );
+            }
+            if ( false === get_option( 'evda_email_subject_' . $slug, false ) ) {
+                update_option( 'evda_email_subject_' . $slug, ! empty( $full['email_subject'] ) ? $full['email_subject'] : 'Your ' . $def['name'] . ' from {company}' );
+            }
+            if ( false === get_option( 'evda_email_body_' . $slug, false ) ) {
+                update_option( 'evda_email_body_' . $slug, ! empty( $full['email_body'] ) ? $full['email_body'] : 'Dear {employee_name}, your ' . $def['name'] . ' has been issued. You can view and verify it using the button below. Regards, {company}' );
+            }
         }
     }
 
+    /**
+     * Replace the templates and email text of the included letter types with
+     * the defaults. Only runs when the administrator clicks "Reset Templates to Default".
+     */
     public static function force_reseed_templates() {
-        // Default HR templates. Stored via admin_init, not during activation.
-        $templates = array(
+        foreach ( self::default_templates() as $slug => $data ) {
+            if ( ! empty( $data['template'] ) ) {
+                update_option( 'evda_letter_template_' . $slug, $data['template'] );
+            }
+            if ( ! empty( $data['email_subject'] ) ) {
+                update_option( 'evda_email_subject_' . $slug, $data['email_subject'] );
+            }
+            if ( ! empty( $data['email_body'] ) ) {
+                update_option( 'evda_email_body_' . $slug, $data['email_body'] );
+            }
+        }
+    }
+
+    /**
+     * Default letter and email wording for the included letter types.
+     *
+     * @return array Keyed by slug; each entry has template, email_subject and email_body.
+     */
+    public static function default_templates() {
+        return array(
             'bank_letter' => array(
                 'template' => "To Whom It May Concern,
 
@@ -573,17 +628,5 @@ HR Department
 {company}",
             ),
         );
-
-        foreach ( $templates as $slug => $data ) {
-            if ( ! empty( $data['template'] ) ) {
-                update_option( 'evda_letter_template_' . $slug, $data['template'] );
-            }
-            if ( ! empty( $data['email_subject'] ) ) {
-                update_option( 'evda_email_subject_' . $slug, $data['email_subject'] );
-            }
-            if ( ! empty( $data['email_body'] ) ) {
-                update_option( 'evda_email_body_' . $slug, $data['email_body'] );
-            }
-        }
     }
 }

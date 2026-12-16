@@ -159,9 +159,21 @@ class EVDA_Employee {
      * @return array Employee objects.
      */
     public static function get_all_for_export( $args = array() ) {
-        $args['limit']  = 9999;
-        $args['offset'] = 0;
-        return self::get_all( $args );
+        // No row cap (1.5.0): read in batches so large lists do not exhaust memory in one query.
+        $all    = array();
+        $offset = 0;
+        $batch  = 500;
+        do {
+            $args['limit']  = $batch;
+            $args['offset'] = $offset;
+            $rows           = self::get_all( $args );
+            if ( ! is_array( $rows ) ) {
+                break;
+            }
+            $all     = array_merge( $all, $rows );
+            $offset += $batch;
+        } while ( count( $rows ) === $batch );
+        return $all;
     }
 
     public static function get_by_id( $id ) {
@@ -238,7 +250,11 @@ class EVDA_Employee {
 
         $dates = array('joining_date','leaving_date','intern_start','intern_end');
         foreach ( $dates as $f ) {
-            if ( array_key_exists($f, $data) ) $clean[$f] = sanitize_text_field($data[$f]) ?: null;
+            if ( array_key_exists($f, $data) ) {
+                $date_value = sanitize_text_field( (string) $data[$f] );
+                // Only a real YYYY-MM-DD date is stored; anything else is saved as "no date".
+                $clean[$f] = ( preg_match( '/^(\d{4})-(\d{2})-(\d{2})$/', $date_value, $m ) && checkdate( (int) $m[2], (int) $m[3], (int) $m[1] ) ) ? $date_value : null;
+            }
         }
         if ( array_key_exists('status', $data) ) {
             $clean['status'] = in_array($data['status'], array('Active','Intern','Former Employee')) ? $data['status'] : 'Active';
@@ -252,23 +268,378 @@ class EVDA_Employee {
         return is_array($d) ? $d : array();
     }
 
-    public static function import_csv( $file_path ) {
+    // =========================================================================
+    // CSV import and export (shared column map, 1.5.0)
+    // =========================================================================
+
+    /** Standard CSV columns, in file order. The same keys are used for import and export. */
+    const CSV_COLUMNS = array(
+        'employee_id', 'full_name', 'father_name', 'cnic', 'email', 'position', 'department',
+        'status', 'joining_date', 'leaving_date', 'intern_start', 'intern_end', 'tasks_completed',
+    );
+
+    const CSV_DATE_COLUMNS = array( 'joining_date', 'leaving_date', 'intern_start', 'intern_end' );
+
+    /**
+     * All CSV column keys: the standard columns plus one "cf_{key}" column per custom field.
+     *
+     * @return array
+     */
+    public static function csv_columns() {
+        $columns = self::CSV_COLUMNS;
+        foreach ( self::custom_field_defs() as $key => $label ) {
+            $columns[] = 'cf_' . $key;
+        }
+        return $columns;
+    }
+
+    /** Custom field definitions as key => label. */
+    private static function custom_field_defs() {
+        $defs = get_option( 'evda_custom_field_defs', array() );
+        $out  = array();
+        if ( is_array( $defs ) ) {
+            foreach ( $defs as $def ) {
+                if ( ! empty( $def['key'] ) ) {
+                    $out[ sanitize_key( $def['key'] ) ] = isset( $def['label'] ) ? (string) $def['label'] : (string) $def['key'];
+                }
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Turn a CSV header cell into a column key. "Employee ID", "employee_id"
+     * and " Employee Id " all become "employee_id". Removes a UTF-8 byte order mark.
+     */
+    private static function normalize_csv_header( $cell ) {
+        $cell = (string) $cell;
+        if ( 0 === strncmp( $cell, "\xEF\xBB\xBF", 3 ) ) {
+            $cell = substr( $cell, 3 );
+        }
+        $cell = strtolower( trim( $cell ) );
+        $cell = preg_replace( '/[\s\-]+/', '_', $cell );
+        $aliases = array(
+            'name'               => 'full_name',
+            'employee_name'      => 'full_name',
+            'father'             => 'father_name',
+            'fathers_name'       => 'father_name',
+            "father's_name"      => 'father_name',
+            'cnic_#'             => 'cnic',
+            'cnic_no'            => 'cnic',
+            'designation'        => 'position',
+            'date_of_joining'    => 'joining_date',
+            'date_of_leaving'    => 'leaving_date',
+            'internship_start'   => 'intern_start',
+            'internship_end'     => 'intern_end',
+            'tasks'              => 'tasks_completed',
+        );
+        return isset( $aliases[ $cell ] ) ? $aliases[ $cell ] : $cell;
+    }
+
+    /**
+     * Read a date cell. Accepts YYYY-MM-DD (preferred), YYYY/MM/DD,
+     * and day-first forms with a month name such as 15-Jan-2024 or 15 January 2024.
+     * Purely numeric day/month orders like 01/02/2024 are refused because they are ambiguous.
+     *
+     * @return string|false|null Date as Y-m-d, null for an empty cell, false if not understood.
+     */
+    public static function parse_csv_date( $value ) {
+        $value = trim( (string) $value );
+        if ( '' === $value || '0000-00-00' === $value ) {
+            return null;
+        }
+        foreach ( array( 'Y-m-d', 'Y/m/d', 'd-M-Y', 'd M Y', 'd-F-Y', 'd F Y', 'j-M-Y', 'j M Y', 'j F Y' ) as $format ) {
+            $date = DateTime::createFromFormat( '!' . $format, $value );
+            $errs = DateTime::getLastErrors();
+            if ( $date && ( false === $errs || ( 0 === $errs['warning_count'] && 0 === $errs['error_count'] ) ) ) {
+                return $date->format( 'Y-m-d' );
+            }
+        }
+        return false;
+    }
+
+    /**
+     * Spreadsheet programs run cells that start with = + - @ as formulas.
+     * On export such cells get a leading apostrophe; on import it is removed again.
+     */
+    public static function csv_guard( $value ) {
+        $value = (string) $value;
+        if ( '' !== $value && false !== strpos( "=+-@\t\r", $value[0] ) ) {
+            return "'" . $value;
+        }
+        return $value;
+    }
+
+    private static function csv_unguard( $value ) {
+        $value = (string) $value;
+        if ( strlen( $value ) > 1 && "'" === $value[0] && false !== strpos( "=+-@\t\r", $value[1] ) ) {
+            return substr( $value, 1 );
+        }
+        return $value;
+    }
+
+    /**
+     * Import employees from a CSV file.
+     *
+     * @param string $file_path Path to the uploaded file.
+     * @param string $mode      'skip' leaves employees whose ID already exists untouched (default);
+     *                          'update' updates them with the non-empty cells of the row.
+     * @param bool   $dry_run   When true nothing is written; the result shows what would happen.
+     * @return array success (added), updated, skipped, errors, details (messages), dry_run.
+     */
+    public static function import_csv( $file_path, $mode = 'skip', $dry_run = false ) {
+        $result = array( 'success' => 0, 'updated' => 0, 'skipped' => 0, 'errors' => 0, 'details' => array(), 'dry_run' => (bool) $dry_run );
+        $note   = function ( $message ) use ( &$result ) {
+            if ( count( $result['details'] ) < 50 ) {
+                $result['details'][] = $message;
+            }
+        };
+
         if ( ! file_exists( $file_path ) || ! is_file( $file_path ) ) {
-            return array( 'success' => 0, 'errors' => 1 );
+            $result['errors'] = 1;
+            $note( __( 'The file could not be read.', 'employee-verification-document-authentication' ) );
+            return $result;
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fopen
         $handle = fopen( $file_path, 'r' );
-        if ( ! $handle ) return array( 'success' => 0, 'errors' => 1 );
-        $header = null; $ok = 0; $err = 0;
-        while ( ( $row = fgetcsv( $handle ) ) !== false ) {
-            if ( ! $header ) { $header = array_map( 'trim', $row ); continue; }
-            $d = array_combine( $header, array_pad( $row, count( $header ), '' ) );
-            if ( ! empty( $d['employee_id'] ) && ! empty( $d['full_name'] ) ) {
-                self::insert( $d ) ? $ok++ : $err++;
-            } else { $err++; }
+        if ( ! $handle ) {
+            $result['errors'] = 1;
+            $note( __( 'The file could not be read.', 'employee-verification-document-authentication' ) );
+            return $result;
+        }
+
+        $mode     = ( 'update' === $mode ) ? 'update' : 'skip';
+        $cf_defs  = self::custom_field_defs();
+        $statuses = array( 'active' => 'Active', 'intern' => 'Intern', 'former employee' => 'Former Employee', 'former' => 'Former Employee' );
+        $header   = null;
+        $line     = 0;
+        $seen_ids = array();
+
+        while ( ( $row = fgetcsv( $handle, 0, ',', '"', '\\' ) ) !== false ) {
+            $line++;
+            if ( null === $header ) {
+                $header = array_map( array( __CLASS__, 'normalize_csv_header' ), $row );
+                if ( ! in_array( 'employee_id', $header, true ) ) {
+                    $result['errors'] = 1;
+                    $note( __( 'The first row must contain the column names, including "employee_id". Download the sample file to see the expected layout.', 'employee-verification-document-authentication' ) );
+                    break;
+                }
+                continue;
+            }
+            // Skip completely empty lines.
+            if ( 1 === count( $row ) && ( null === $row[0] || '' === trim( (string) $row[0] ) ) ) {
+                continue;
+            }
+
+            $cells = array_slice( array_pad( $row, count( $header ), '' ), 0, count( $header ) );
+            $d     = array();
+            foreach ( $header as $i => $key ) {
+                $d[ $key ] = self::csv_unguard( trim( (string) $cells[ $i ] ) );
+            }
+
+            $emp_id = sanitize_text_field( $d['employee_id'] ?? '' );
+            if ( '' === $emp_id ) {
+                $result['errors']++;
+                /* translators: %d: line number in the CSV file */
+                $note( sprintf( __( 'Line %d: employee_id is empty.', 'employee-verification-document-authentication' ), $line ) );
+                continue;
+            }
+            if ( isset( $seen_ids[ $emp_id ] ) ) {
+                $result['errors']++;
+                /* translators: 1: line number, 2: employee ID */
+                $note( sprintf( __( 'Line %1$d: employee_id "%2$s" appears more than once in the file.', 'employee-verification-document-authentication' ), $line, $emp_id ) );
+                continue;
+            }
+            $seen_ids[ $emp_id ] = true;
+
+            // Dates.
+            $bad_date = false;
+            foreach ( self::CSV_DATE_COLUMNS as $col ) {
+                if ( ! array_key_exists( $col, $d ) ) {
+                    continue;
+                }
+                $parsed = self::parse_csv_date( $d[ $col ] );
+                if ( false === $parsed ) {
+                    $result['errors']++;
+                    /* translators: 1: line number, 2: column name, 3: the value found */
+                    $note( sprintf( __( 'Line %1$d: %2$s "%3$s" is not a date this importer understands. Please use YYYY-MM-DD.', 'employee-verification-document-authentication' ), $line, $col, $d[ $col ] ) );
+                    $bad_date = true;
+                    break;
+                }
+                $d[ $col ] = $parsed; // Y-m-d or null.
+            }
+            if ( $bad_date ) {
+                continue;
+            }
+
+            // Status.
+            if ( array_key_exists( 'status', $d ) && '' !== $d['status'] ) {
+                $status_key = strtolower( $d['status'] );
+                if ( isset( $statuses[ $status_key ] ) ) {
+                    $d['status'] = $statuses[ $status_key ];
+                } else {
+                    /* translators: 1: line number, 2: the value found */
+                    $note( sprintf( __( 'Line %1$d: status "%2$s" was not recognised and has been set to Active.', 'employee-verification-document-authentication' ), $line, $d['status'] ) );
+                    $d['status'] = 'Active';
+                }
+            }
+
+            $existing = self::get_by_employee_id( $emp_id );
+
+            // Custom field columns (cf_{key}).
+            $cf_values = array();
+            foreach ( $cf_defs as $cf_key => $cf_label ) {
+                if ( array_key_exists( 'cf_' . $cf_key, $d ) ) {
+                    $cf_values[ $cf_key ] = $d[ 'cf_' . $cf_key ];
+                }
+            }
+
+            if ( $existing ) {
+                if ( 'update' !== $mode ) {
+                    $result['skipped']++;
+                    continue;
+                }
+                // Update only the columns present in the file, and never blank out a value with an empty cell.
+                $changes = array();
+                foreach ( self::CSV_COLUMNS as $col ) {
+                    if ( 'employee_id' === $col || ! array_key_exists( $col, $d ) ) {
+                        continue;
+                    }
+                    if ( null === $d[ $col ] || '' === $d[ $col ] ) {
+                        continue;
+                    }
+                    // Compare line endings neutrally so an untouched multi-line cell is not seen as a change.
+                    $old_value = str_replace( "\r\n", "\n", isset( $existing->$col ) ? (string) $existing->$col : '' );
+                    $new_value = str_replace( "\r\n", "\n", (string) $d[ $col ] );
+                    if ( $old_value === $new_value ) {
+                        continue; // Same as what is already stored.
+                    }
+                    $changes[ $col ] = $d[ $col ];
+                }
+                $stored_cf = array();
+                foreach ( self::get_custom_fields( $existing ) as $stored_entry ) {
+                    if ( ! empty( $stored_entry['key'] ) ) {
+                        $stored_cf[ $stored_entry['key'] ] = isset( $stored_entry['value'] ) ? (string) $stored_entry['value'] : '';
+                    }
+                }
+                $cf_changed = array();
+                foreach ( $cf_values as $cf_key => $cf_value ) {
+                    if ( '' !== $cf_value && ( ! isset( $stored_cf[ $cf_key ] ) || $stored_cf[ $cf_key ] !== (string) $cf_value ) ) {
+                        $cf_changed[ $cf_key ] = $cf_value;
+                    }
+                }
+                if ( $cf_changed ) {
+                    $changes['custom_fields'] = self::merge_custom_field_values( $existing, $cf_changed, $cf_defs );
+                }
+                if ( ! $changes ) {
+                    $result['skipped']++;
+                    continue;
+                }
+                if ( $dry_run ) {
+                    $result['updated']++;
+                    continue;
+                }
+                if ( false === self::update( $existing->id, $changes ) ) {
+                    $result['errors']++;
+                    /* translators: 1: line number, 2: employee ID */
+                    $note( sprintf( __( 'Line %1$d: employee "%2$s" could not be updated.', 'employee-verification-document-authentication' ), $line, $emp_id ) );
+                } else {
+                    $result['updated']++;
+                }
+                continue;
+            }
+
+            // New employee.
+            if ( '' === ( $d['full_name'] ?? '' ) ) {
+                $result['errors']++;
+                /* translators: 1: line number, 2: employee ID */
+                $note( sprintf( __( 'Line %1$d: full_name is empty for employee "%2$s".', 'employee-verification-document-authentication' ), $line, $emp_id ) );
+                continue;
+            }
+            $insert = array( 'employee_id' => $emp_id );
+            foreach ( self::CSV_COLUMNS as $col ) {
+                if ( 'employee_id' !== $col && array_key_exists( $col, $d ) ) {
+                    $insert[ $col ] = $d[ $col ];
+                }
+            }
+            if ( $cf_values ) {
+                $insert['custom_fields'] = self::merge_custom_field_values( null, $cf_values, $cf_defs );
+            }
+            if ( $dry_run ) {
+                $result['success']++;
+                continue;
+            }
+            if ( self::insert( $insert ) ) {
+                $result['success']++;
+            } else {
+                $result['errors']++;
+                /* translators: 1: line number, 2: employee ID */
+                $note( sprintf( __( 'Line %1$d: employee "%2$s" could not be saved.', 'employee-verification-document-authentication' ), $line, $emp_id ) );
+            }
         }
         // phpcs:ignore WordPress.WP.AlternativeFunctions.file_system_operations_fclose
         fclose( $handle );
-        return array( 'success' => $ok, 'errors' => $err );
+
+        if ( null === $header ) {
+            $result['errors'] = 1;
+            $note( __( 'The file is empty.', 'employee-verification-document-authentication' ) );
+        }
+        return $result;
+    }
+
+    /**
+     * Merge imported custom field values into an employee's stored custom fields.
+     *
+     * @param object|null $employee Existing employee row, or null for a new employee.
+     * @param array       $values   key => value from the CSV.
+     * @param array       $defs     key => label definitions.
+     * @return array List in the format sanitize() expects.
+     */
+    private static function merge_custom_field_values( $employee, $values, $defs ) {
+        $current = array();
+        if ( $employee ) {
+            foreach ( self::get_custom_fields( $employee ) as $entry ) {
+                if ( ! empty( $entry['key'] ) ) {
+                    $current[ $entry['key'] ] = $entry;
+                }
+            }
+        }
+        foreach ( $values as $key => $value ) {
+            $current[ $key ] = array(
+                'key'            => $key,
+                'label'          => isset( $defs[ $key ] ) ? $defs[ $key ] : ( $current[ $key ]['label'] ?? $key ),
+                'value'          => $value,
+                'show_in_letter' => isset( $current[ $key ]['show_in_letter'] ) ? (int) $current[ $key ]['show_in_letter'] : 0,
+            );
+        }
+        return array_values( $current );
+    }
+
+    /**
+     * One employee as a CSV row matching csv_columns().
+     *
+     * @param object $employee Employee row.
+     * @return array
+     */
+    public static function csv_row( $employee ) {
+        $cf = array();
+        foreach ( self::get_custom_fields( $employee ) as $entry ) {
+            if ( ! empty( $entry['key'] ) ) {
+                $cf[ $entry['key'] ] = isset( $entry['value'] ) ? (string) $entry['value'] : '';
+            }
+        }
+        $row = array();
+        foreach ( self::csv_columns() as $col ) {
+            if ( 0 === strpos( $col, 'cf_' ) ) {
+                $value = $cf[ substr( $col, 3 ) ] ?? '';
+            } else {
+                $value = isset( $employee->$col ) ? (string) $employee->$col : '';
+                if ( '0000-00-00' === $value ) {
+                    $value = '';
+                }
+            }
+            $row[] = self::csv_guard( $value );
+        }
+        return $row;
     }
 }

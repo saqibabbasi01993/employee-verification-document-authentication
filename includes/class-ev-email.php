@@ -19,18 +19,11 @@ class EVDA_Email {
         $verify_url  = EVDA_Document::get_verification_url( $vid );
         $issue_date  = gmdate( 'F j, Y', strtotime( $doc['issue_date'] ) );
 
-        // Resolve human-readable label for any letter type.
-        if ( $type === 'internship' ) {
-            $label = 'Internship Completion Letter';
-        } elseif ( $type === 'experience' ) {
-            $label = 'Experience Letter';
-        } else {
-            $other_def = EVDA_LetterTypes::get_by_slug( $type );
-            $label     = $other_def ? $other_def['name'] : ucwords( str_replace( '_', ' ', $type ) );
-            // Allow custom_letter to use its custom_title.
-            if ( $type === 'custom_letter' && ! empty( $doc['extra_data']['custom_title'] ) ) {
-                $label = sanitize_text_field( $doc['extra_data']['custom_title'] );
-            }
+        // Human-readable label for any letter type.
+        $label = EVDA_LetterTypes::get_label( $type );
+        // A custom letter uses the title typed when it was issued.
+        if ( 'custom_letter' === $type && ! empty( $doc['extra_data']['custom_title'] ) ) {
+            $label = sanitize_text_field( $doc['extra_data']['custom_title'] );
         }
 
         // Get template from settings or use default
@@ -81,10 +74,7 @@ class EVDA_Email {
         // Build HTML email
         $html_body = self::wrap_html( $body_text, $label, $company, $verify_url, $vid );
 
-        $headers = array(
-            'Content-Type: text/html; charset=UTF-8',
-            'From: ' . esc_html( $company ) . ' <' . sanitize_email( get_option('admin_email') ) . '>',
-        );
+        $headers = self::get_headers();
 
         $sent = wp_mail( $to, $subject, $html_body, $headers );
 
@@ -189,14 +179,99 @@ class EVDA_Email {
         return self::wrap_html( $body_text, 'Test Email', $company, $verify_url, $vid );
     }
 
-    private static function log( $data ) {
-        $logs = get_option( 'evda_email_logs', array() );
-        array_unshift( $logs, $data ); // newest first
-        $logs = array_slice( $logs, 0, 100 ); // keep last 100
-        update_option( 'evda_email_logs', $logs );
+    /**
+     * Headers for every email the plugin sends.
+     *
+     * The From name and address come from Settings > Email Settings. When they
+     * are left empty the previous behaviour applies: site name and admin email.
+     *
+     * @return array
+     */
+    public static function get_headers() {
+        $from_name  = trim( (string) get_option( 'evda_email_from_name', '' ) );
+        $from_email = sanitize_email( (string) get_option( 'evda_email_from_address', '' ) );
+
+        if ( '' === $from_name ) {
+            $from_name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );
+        }
+        if ( ! $from_email || ! is_email( $from_email ) ) {
+            $from_email = sanitize_email( get_option( 'admin_email' ) );
+        }
+
+        // A header value must stay on one line and must not contain angle brackets or quotes.
+        $from_name = trim( preg_replace( '/[\r\n<>"]+/', ' ', $from_name ) );
+
+        return array(
+            'Content-Type: text/html; charset=UTF-8',
+            'From: ' . $from_name . ' <' . $from_email . '>',
+        );
     }
 
-    public static function get_logs() {
-        return get_option( 'evda_email_logs', array() );
+    /** Number of log rows to keep. Older rows are removed as new ones arrive. */
+    const LOG_LIMIT = 500;
+
+    private static function log( $data ) {
+        global $wpdb;
+        $table = EVDA_Database::email_log_table();
+
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $ok = $wpdb->insert(
+            $table,
+            array(
+                'employee_id' => substr( (string) ( $data['employee_id'] ?? '' ), 0, 50 ),
+                'email'       => substr( (string) ( $data['email'] ?? '' ), 0, 200 ),
+                'type'        => substr( sanitize_key( $data['type'] ?? '' ), 0, 100 ),
+                'vid'         => substr( (string) ( $data['vid'] ?? '' ), 0, 64 ),
+                'sent'        => empty( $data['sent'] ) ? 0 : 1,
+                'sent_at'     => $data['sent_at'] ?? current_time( 'mysql' ),
+            ),
+            array( '%s', '%s', '%s', '%s', '%d', '%s' )
+        );
+        if ( ! $ok ) {
+            return;
+        }
+
+        // Keep the table small: drop everything older than the newest LOG_LIMIT rows.
+        $safe_table = esc_sql( EVDA_Database::validate_table( $table ) );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $cutoff = (int) $wpdb->get_var(
+            $wpdb->prepare( "SELECT id FROM `{$safe_table}` ORDER BY id DESC LIMIT 1 OFFSET %d", self::LOG_LIMIT ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        );
+        if ( $cutoff > 0 ) {
+            // A trailing phpcs:ignore replaces one on the line above, so every code is listed here.
+            $wpdb->query( $wpdb->prepare( "DELETE FROM `{$safe_table}` WHERE id <= %d", $cutoff ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared -- log pruning; nothing to cache
+        }
+    }
+
+    /**
+     * Email log rows, newest first.
+     *
+     * @param int $limit  Rows per page.
+     * @param int $offset Rows to skip.
+     * @return array List of associative arrays (employee_id, email, type, vid, sent, sent_at).
+     */
+    public static function get_logs( $limit = 100, $offset = 0 ) {
+        global $wpdb;
+        $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::email_log_table() ) );
+        if ( ! $table ) {
+            return array();
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $rows = $wpdb->get_results(
+            $wpdb->prepare( "SELECT employee_id, email, type, vid, sent, sent_at FROM `{$table}` ORDER BY id DESC LIMIT %d OFFSET %d", max( 1, (int) $limit ), max( 0, (int) $offset ) ), // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            ARRAY_A
+        );
+        return is_array( $rows ) ? $rows : array();
+    }
+
+    /** Total number of email log rows. */
+    public static function count_logs() {
+        global $wpdb;
+        $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::email_log_table() ) );
+        if ( ! $table ) {
+            return 0;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$table}`" );
     }
 }

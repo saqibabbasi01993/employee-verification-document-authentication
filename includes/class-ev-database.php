@@ -57,6 +57,23 @@ class EVDA_Database {
             KEY employee_id (employee_id)
         ) {$charset};" );
 
+        // Email log (1.5.0). Its own table, so the log no longer lives in an autoloaded option.
+        $log = $wpdb->prefix . 'evda_email_log';
+        dbDelta( "CREATE TABLE {$log} (
+            `id`           BIGINT(20) UNSIGNED NOT NULL AUTO_INCREMENT,
+            `employee_id`  VARCHAR(50)  NOT NULL DEFAULT '',
+            `email`        VARCHAR(200) NOT NULL DEFAULT '',
+            `type`         VARCHAR(100) NOT NULL DEFAULT '',
+            `vid`          VARCHAR(64)  NOT NULL DEFAULT '',
+            `sent`         TINYINT(1)   NOT NULL DEFAULT 0,
+            `sent_at`      DATETIME     NOT NULL DEFAULT CURRENT_TIMESTAMP,
+            PRIMARY KEY (id),
+            KEY sent_at (sent_at)
+        ) {$charset};" );
+
+        self::apply_new_install_defaults();
+        self::migrate_email_log();
+
         update_option( 'evda_db_version', EVDA_VERSION );
 
         $upload_dir = wp_upload_dir();
@@ -65,6 +82,80 @@ class EVDA_Database {
             wp_mkdir_p($ev_dir);
             file_put_contents( $ev_dir . '/.htaccess', "Options -Indexes\n" );
         }
+    }
+
+    /**
+     * Safer defaults that apply to brand-new installs only.
+     *
+     * A site that already used the plugin keeps its current behaviour (for
+     * example partial name search) until the administrator changes the setting.
+     * A new install is one with no stored version and no employees.
+     */
+    private static function apply_new_install_defaults() {
+        if ( false !== get_option( 'evda_db_version', false ) || false !== get_option( 'ev_db_version', false ) ) {
+            return; // Existing site: leave everything as it is.
+        }
+
+        global $wpdb;
+        $emp = esc_sql( $wpdb->prefix . 'ev_employees' );
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $has_employees = (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$emp}`" ) > 0;
+        if ( $has_employees ) {
+            return; // Data kept from an earlier install: treat as an existing site.
+        }
+
+        add_option( 'evda_name_search_mode', 'exact' );
+    }
+
+    /**
+     * One-time copy of the old email log (stored in the "evda_email_logs" option)
+     * into the email log table. The old option is left in place, untouched.
+     */
+    private static function migrate_email_log() {
+        if ( get_option( 'evda_email_log_migrated' ) ) {
+            return;
+        }
+
+        global $wpdb;
+        $table = $wpdb->prefix . 'evda_email_log';
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        if ( $wpdb->get_var( $wpdb->prepare( 'SHOW TABLES LIKE %s', $table ) ) !== $table ) {
+            return; // Table could not be created; try again on the next upgrade check.
+        }
+
+        $old = get_option( 'evda_email_logs', array() );
+        if ( is_array( $old ) && $old ) {
+            // The option stores newest first; insert oldest first so ids follow time order.
+            foreach ( array_reverse( $old ) as $row ) {
+                if ( ! is_array( $row ) ) {
+                    continue;
+                }
+                $sent_at = isset( $row['sent_at'] ) ? (string) $row['sent_at'] : '';
+                if ( ! preg_match( '/^\d{4}-\d{2}-\d{2} \d{2}:\d{2}:\d{2}$/', $sent_at ) ) {
+                    $sent_at = current_time( 'mysql' );
+                }
+                // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+                $wpdb->insert(
+                    $table,
+                    array(
+                        'employee_id' => substr( sanitize_text_field( $row['employee_id'] ?? '' ), 0, 50 ),
+                        'email'       => substr( sanitize_text_field( $row['email'] ?? '' ), 0, 200 ),
+                        'type'        => substr( sanitize_key( $row['type'] ?? '' ), 0, 100 ),
+                        'vid'         => substr( sanitize_text_field( $row['vid'] ?? '' ), 0, 64 ),
+                        'sent'        => empty( $row['sent'] ) ? 0 : 1,
+                        'sent_at'     => $sent_at,
+                    ),
+                    array( '%s', '%s', '%s', '%s', '%d', '%s' )
+                );
+            }
+        }
+
+        // Stop WordPress loading the old log on every page. Its contents are not changed.
+        if ( function_exists( 'wp_set_option_autoload' ) ) {
+            wp_set_option_autoload( 'evda_email_logs', false );
+        }
+
+        update_option( 'evda_email_log_migrated', 1, false );
     }
 
     public static function get_missing_tables() {
@@ -158,6 +249,7 @@ class EVDA_Database {
         $allowed = array(
             $wpdb->prefix . 'ev_employees',
             $wpdb->prefix . 'ev_documents',
+            $wpdb->prefix . 'evda_email_log',
         );
         if ( in_array( $table, $allowed, true ) ) {
             return esc_sql( $table );
@@ -167,4 +259,5 @@ class EVDA_Database {
 
     public static function employees_table() { global $wpdb; return $wpdb->prefix . 'ev_employees'; }
     public static function documents_table()  { global $wpdb; return $wpdb->prefix . 'ev_documents'; }
+    public static function email_log_table()  { global $wpdb; return $wpdb->prefix . 'evda_email_log'; }
 }

@@ -34,6 +34,8 @@ function evda_uninstall_current_site() {
     $evda_doc_table = esc_sql( $wpdb->prefix . 'ev_documents' );
     $wpdb->query( "DROP TABLE IF EXISTS `{$evda_emp_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $wpdb->query( "DROP TABLE IF EXISTS `{$evda_doc_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    $evda_log_table = esc_sql( $wpdb->prefix . 'evda_email_log' );
+    $wpdb->query( "DROP TABLE IF EXISTS `{$evda_log_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
 
     // ------------------------------------------------------------------
     // 2. Delete all plugin options
@@ -52,6 +54,15 @@ function evda_uninstall_current_site() {
             delete_option( $evda_option_name );
         }
     }
+
+    // Short-lived rate-limit counters for the public lookup forms.
+    $wpdb->query( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $wpdb->prepare(
+            "DELETE FROM {$wpdb->options} WHERE option_name LIKE %s OR option_name LIKE %s",
+            $wpdb->esc_like( '_transient_evda_rl_' ) . '%',
+            $wpdb->esc_like( '_transient_timeout_evda_rl_' ) . '%'
+        )
+    );
 
     // Options left by very old versions, which used the shorter "ev_" prefix.
     // These are listed by name because "ev_" is too short to match safely with a wildcard.
