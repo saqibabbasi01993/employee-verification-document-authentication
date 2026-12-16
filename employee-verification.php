@@ -3,7 +3,7 @@
  * Plugin Name:       Employee Verification & Document Authentication
  * Plugin URI:        https://skfreelancers.com/
  * Description:       Manage employees, issue verifiable internship and experience letters with QR codes, and let visitors verify staff and documents on your website using simple shortcodes.
- * Version:           1.4.0
+ * Version:           1.4.1
  * Requires at least: 5.8
  * Tested up to:      7.1
  * Requires PHP:      7.4
@@ -17,7 +17,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '1.4.0' );
+define( 'EVDA_VERSION',     '1.4.1' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );

@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document authentication, HR letters, experience letter, internship letter
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.4.0
+Stable tag:        1.4.1
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -201,6 +201,9 @@ If both external APIs are unavailable, the plugin automatically falls back to a 
 
 == Changelog ==
 
+= 1.4.1 =
+* Fix: Removed extra top margin on the Delete buttons in Settings → Other Letters so they align with the Edit buttons.
+
 = 1.4.0 =
 * New: Dynamic "Other Letters" system — create unlimited custom letter types from Settings → Other Letters without writing any code.
 * New: 9 professional HR letter types included out of the box: Bank Account Opening Letter, Salary Certificate, Joining Letter, Promotion Letter, Warning Letter, Transfer Letter, Relieving Letter, No Objection Certificate, and Custom Employee Letter.
@@ -321,6 +324,9 @@ If both external APIs are unavailable, the plugin automatically falls back to a 
 * Settings page redesigned with tabbed layout.
 
 == Upgrade Notice ==
+
+= 1.4.1 =
+Minor admin UI fix: Delete buttons in Settings → Other Letters now align with the Edit buttons.
 
 = 1.4.0 =
 New dynamic "Other Letters" system with 9 professional HR letter types. Visit Settings → Other Letters after upgrading to review templates and click "Reset Templates to Default" to apply professional HR content to all letter types.

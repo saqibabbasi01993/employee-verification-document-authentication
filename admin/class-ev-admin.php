@@ -1299,8 +1299,7 @@ class EVDA_Admin {
                                 </button>
                                 <button type="button" class="button button-small button-link-delete evda-delete-lt-btn"
                                         data-slug="<?php echo esc_attr( $lt['slug'] ); ?>"
-                                        data-name="<?php echo esc_attr( $lt['name'] ); ?>"
-                                        style="margin-top:4px;">
+                                        data-name="<?php echo esc_attr( $lt['name'] ); ?>">
                                     🗑 <?php esc_html_e( 'Delete', 'employee-verification-document-authentication' ); ?>
                                 </button>
                             </td>
