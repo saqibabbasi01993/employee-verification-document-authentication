@@ -693,6 +693,8 @@ class EVDA_ID_Card {
             . '.idc-sheet{display:flex;flex-wrap:wrap;justify-content:center;align-items:flex-start;gap:10mm;padding:28px 12px 48px;}'
             . '@media screen{.idc-sheet{zoom:1.75;}}'
             . '@media screen and (max-width:760px){.idc-sheet{zoom:1.2;}}'
+            // 1.9.9: smaller zoom on screens too narrow for the card at 1.2 (landscape designs, small phones).
+            . EVDA_PDF::screen_fit_css( '.idc-sheet', (float) $w * 96 / 25.4 + 24, 1.2, 760, 0 )
             . '.idc-card{position:relative;display:flex;flex-direction:column;width:' . $w . 'mm;height:' . $h . 'mm;overflow:hidden;background:#fff;border-radius:3.2mm;box-shadow:0 1mm 4mm rgba(0,0,0,.18);font-size:2.3mm;line-height:1.25;-webkit-print-color-adjust:exact;print-color-adjust:exact;}'
             . '.idc-card>*{flex-shrink:0;}'
             . $card_rules

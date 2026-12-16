@@ -1,0 +1,311 @@
+=== Employee Verification & Document Authentication: Changelog ===
+
+Every version, newest first. readme.txt lists only the latest versions.
+
+= 1.9.9 (December 7, 2026) =
+* Fixed: Letters and ID cards now fit the screen on phones. Before, a letter opened from its QR code was wider than the phone screen, so the QR code, the date and the right side of the text were cut off. Only the on-screen size changes; printing and the wording of letters are exactly as before.
+* Changed: Issued letters can no longer be deleted with one click. On the Employees screen the Delete button under an issued letter is now Revoke (with a reason), so a letter already handed out shows "Revoked" when checked instead of "Not found".
+* Changed: Delete is offered only for documents that are already revoked or replaced (Documents list and Import Letters), and you must type the document's verification ID to confirm. The server refuses to delete a valid, expired or pending document, even from an old browser tab.
+* Improvement: Ready for jQuery 4 (planned for WordPress 7.3): the plugin no longer uses $.trim() or $.isArray().
+* Tested with WordPress 7.2.
+* For developers: filter `evda_document_can_delete( $allowed, $doc )` (can only make deleting stricter) and `EVDA_Document::can_delete( $doc )`.
+* No database or settings change. Verification addresses, letter links and QR codes are unchanged.
+
+= 1.9.8 (December 5, 2026) =
+* Improvement: The Employee Verify menu has a fixed, logical order: Employee Verify, Employees, Documents, Email Log, Activity Log, Import Letters, Settings (with the Pro add-on: Requests and Bulk Issue after Activity Log, Import Employees after Import Letters, then PDF Files, Analytics, Companies and Integrations before Settings, and Backups and Pro Licence at the end).
+* For developers: filter `evda_admin_menu_order` (list of page slugs). Pages not in the list are shown after the listed ones.
+* No database or settings change. Page addresses are unchanged.
+
+= 1.9.7 (December 3, 2026) =
+* New: Settings > Custom Fields, a tab of its own for custom employee fields (moved from Settings > Advanced). Fields are listed with their key and type; "Add New Field" opens an editor with Field Label, Field Key (filled in from the label), Field Type and an optional Help Text shown under the field on the employee screen. Adding, editing or deleting a field saves it at once.
+* New: Change the order of the fields by dragging them (or with the arrow buttons); the employee screen follows that order.
+* Improvement: The key of a saved field can no longer be changed by accident, because employee values are stored under it. Two fields can no longer share one key.
+* Improvement: Deleting a field asks for confirmation and explains what happens to values already entered.
+* For developers: filters `evda_custom_field_types`, `evda_custom_field_type_input_name` and `evda_custom_field_values`, actions `evda_custom_field_editor`, `evda_custom_fields_before` and `evda_custom_fields_after`, so add-ons can add field types and settings to the same editor.
+* Unchanged: the option `evda_custom_field_defs` keeps its name and format (a field may now also carry help text), so existing fields, employee values, CSV columns, ID card details and letters stay exactly as they were. No database change.
+
+= 1.9.6 (December 3, 2026) =
+* New: Blocks "Document Verification" and "Employee Verification" for the block editor, with a live preview and two options: show the search form, and which details the result shows. A note in the block settings tells you when the page is not the one chosen as the verification page in Settings.
+* New: Elementor widgets "Document Verification" and "Employee Verification" (Elementor 3.5 or later), with the same options. Elementor's own Advanced tab (spacing, background, visibility) works on them.
+* New: Existing shortcode blocks can be transformed into the new blocks, and back.
+* The blocks use block API version 3, so they work in the WordPress 7.0+ editor, which shows the page content in an iframe.
+* The blocks and widgets print exactly what the shortcodes print, so verification links, QR codes, settings and add-on output (such as the Pro PDF file check) work the same. The shortcodes are unchanged.
+* Fixed: The plugin now works on SQLite, which WordPress Playground and the WordPress.org Live Preview use. The Documents list, dashboard counts, Import Letters list, an upgrade step and reference numbers used MySQL-only SQL there and failed ("no such collation sequence"). Sites on MySQL or MariaDB run exactly the same queries as before.
+* Readme: a 5-minute walkthrough video on the plugin page.
+* No database or settings change.
+
+= 1.9.5 (December 3, 2026) =
+* Fixed: On the Email Log screen the Sent and Failed badges held an emoji that WordPress shows as a second coloured box inside the badge, so each status looked doubled. They are now plain badges like the ones on the Documents list, and never break onto two lines.
+* Fixed: Settings > Letters > Page margins (mm): the Top, Right, Bottom and Left boxes are now lined up in an even two-by-two grid (one column on narrow screens).
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
+
+= 1.9.4 (November 27, 2026) =
+* Fixed: Messages in the Other Letters dialog and the letter type editor showed HTML codes instead of characters, for example "an HR Manager&#039;s approval" or &quot;Reissue&quot;. Letter type names with an "&" are shown correctly too.
+* Fixed: The message for a second letter of the same type read "A Experience Letter has already been issued". It now reads "This employee already has a current Experience Letter."
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
+
+= 1.9.3 (November 27, 2026) =
+* Changed: Admin screens now use the full width of the browser window instead of stopping at 1200px. Forms and notes inside them keep their own comfortable reading widths.
+* Readme: changelog entries now show the date of each build (added where the date is known).
+* New: On the Plugins screen, a "Go Pro" link next to Deactivate opens the Pro add-on page (hidden while the Pro add-on is active), and five stars after "View details" open the WordPress.org review form.
+* Changed: The Pro page link now goes to https://skfreelancers.com/evda-pro/.
+* Developer: filter `evda_review_url` (address the stars open).
+* Readme: tags updated to ones the WordPress.org directory lists (qr code, document verification, certificate verification, employee, hr).
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
+
+= 1.9.2 (November 24, 2026) =
+* Developer: filter `evda_letter_design` (lay a letter out in another design; receives every part of the letter) and action `evda_letter_settings` (fields at the top of Settings > Letters). The Pro add-on 2.6.0 uses them for four more letter designs.
+* No visible change without the Pro add-on: letters, letter links and verification pages are unchanged. No database change.
+
+= 1.9.1 (November 24, 2026) =
+* Developer: hooks for add-on ID card designs: filters `evda_id_card_design` (draw the card in another design and size) and `evda_id_card_toolbar` (extra controls on the card page), action `evda_id_card_settings` (fields in Settings > ID Cards), and `EVDA_ID_Card::context()` (everything a card prints). The Pro add-on 2.5.0 uses them for four more card designs.
+* No visible change without the Pro add-on: ID cards, letters and verification pages are unchanged. No database change.
+
+= 1.9.0 (November 24, 2026) =
+* New: Employee ID cards. A new "ID Card" column on the Employees screen (after Status) issues a corporate photo ID card for an employee or intern: organisation logo and name, photo, name, position, Employee ID, chosen details, "valid until" date and a QR code on the front; details, terms, return address and signature on the back.
+* New: The card's QR code works exactly like a letter's: it opens your verification page, which shows whether the card is valid, expired, revoked or replaced, and (switchable) the photo on the card.
+* New: Cards print from the browser at the exact card size (54 × 85.6 mm): both sides on an A4 or US Letter sheet with cutting lines, or one side per page for a card printer.
+* New: The employee is emailed when a card is issued, with a link to view and print it (own subject and text under Settings > ID Cards). New placeholder `{document_url}` for every email template.
+* New: Settings > ID Cards: card heading, colours, details on each side (including custom employee fields such as a blood group), text on the back, return address, signature, validity, reference numbers (for example ID-2026-0001) and a sample preview.
+* New: One current card per employee; "Reissue" replaces a lost card and the old card shows as replaced. Cards can be revoked, reactivated, given a new expiry date and emailed again from the Documents screen, like letters. The card's content is fixed when it is issued.
+* Fixed: The very first save of custom employee fields under Settings > Advanced stored an empty list.
+* Developer: document type `evda_id_card` (class `EVDA_ID_Card`), filters `evda_id_card_content`, `evda_id_card_html` and `evda_id_card_cell_actions`. `evda_issue_document( $employee_id, 'evda_id_card' )` issues a card.
+* No database change. Letters, letter links, QR codes, verification pages and emails are unchanged.
+
+= 1.8.6 (November 19, 2026) =
+* Changed: Bulk actions are now part of the Pro add-on. The free plugin issues, revokes, freezes and emails letters one at a time, from the letter buttons on the Employees screen and the row actions on the Documents screen. With the Pro add-on, the Employees screen has the "Issue letter" bulk action and the Documents screen has Revoke, Freeze content, Email again and Export to CSV for many letters at once.
+* New: "Email again" row action on the Documents screen, so a letter can be emailed to the employee again without bulk actions.
+* Developer: new filters `evda_employee_bulk_actions` and `evda_document_bulk_actions`, and actions `evda_employees_bulk_bar`, `evda_employees_list_after`, `evda_documents_tablenav` and `evda_documents_screen_load`, so add-ons can add bulk actions to both lists. The checkbox columns appear only when an add-on adds an action. `evda_bulk_issue_limit()` and its filter stay.
+* No database or settings change. Letters, links, QR codes, verification pages and emails are unchanged.
+
+= 1.8.5 (November 19, 2026) =
+* Tools: restore also accepts compressed backup files (.json.gz), such as the automatic backups made by the Pro add-on. Existing .json backups restore as before.
+* Tools: backups no longer include the Pro add-on's licence key or signing certificate. Everything else is unchanged and older backups still restore.
+* Developer: `EVDA_Backup::write( $handle )` writes the backup file to any stream (used by the Pro add-on's scheduled backups). New filters `evda_backup_skip_options` (settings left out of backups), `evda_backup_sections` (add-ons add their own data to the backup file), `evda_backup_restore_section` and `evda_backup_restore_message` (add-ons restore their data), and action `evda_tools_after`. Unknown parts of a backup file are ignored when no add-on handles them.
+* No visible change without an add-on, no database change.
+
+= 1.8.4 =
+* Developer: department limits. New functions `evda_user_departments()`, `evda_user_can_department()` and filter `evda_user_departments`. When an add-on limits a user to some departments, the employee and document lists, their department filters and the dashboard counts show only those departments for that user. The Pro add-on uses this for department permissions. Without an add-on nothing changes.
+* Developer: `EVDA_Employee::get_all()`, `count()`, `get_departments()` and `EVDA_Document::query_list()` accept `departments` (a list) and `scope` (false = ignore the current user's limit).
+
+= 1.8.3 =
+* Developer: new function `evda_issuer()` and filter `evda_issuer`: the name, logo, letter header and footer text and email sender of a letter can now come from an add-on per letter or employee. The Pro add-on uses this for several company profiles. Without an add-on, the site's settings are used exactly as before.
+* Developer: filters `evda_reference_pattern` and `evda_reference_counter_key` for reference numbers (for example a separate numbering per company). `EVDA_Email::get_headers()` accepts an optional context.
+* Nothing changes for existing letters, emails or verification pages.
+
+= 1.8.2 =
+* Developer: add-ons can register their own document statuses (filter `evda_document_statuses`) and choose the status a new letter starts with (filter `evda_new_document_status`). The Pro add-on uses this for letters that wait for a manager's approval. Built-in statuses cannot be changed, and only "Valid" letters ever verify as valid.
+* A letter in such an add-on status is not emailed, shows "not valid yet" on its letter link and verification page, and when it reissues another letter, the older letter stays valid until the new one is approved.
+* Nothing changes for letters with the plugin's own statuses: emails, letter pages and verification results are exactly as before.
+
+= 1.8.1 =
+* Developer: new filter `evda_letter_signature_html` to replace the signature block of a letter, and new action `evda_document_result_actions` inside the result buttons of the document verification page. They are used by the Pro add-on (several signatories, PDF download button). Nothing changes on sites that do not use them.
+* Note for theme overrides: if you copied `verification-document.php` into your theme, add the `evda_document_result_actions` line from the plugin's copy to show add-on buttons there.
+
+= 1.8.0 (November 18, 2026) =
+* New: Visual template editor (the WordPress editor) for letter templates, with a placeholder picker. Templates you save with the new editor use paragraph formatting; templates you have not re-saved print exactly as before.
+* New: Preview any letter type with sample data, including unsaved changes, from Settings > Letters and from the letter type editor.
+* New: Page margins in millimetres for letters (Settings > Letters > Layout). Left empty, letters keep their current layout.
+* New: Settings reorganised into tabs: General, Verification, Letters, Email, Advanced and Tools. Every setting keeps its value. Fields are saved through the WordPress Settings API and checked one by one; an invalid reference number pattern is rejected with a message and the previous pattern is kept.
+* New: First-run checklist on the dashboard: create the two verification pages with one click, upload a logo, add an employee, issue a letter. It can be dismissed.
+* New: "Pro" screen comparing the free plugin with the planned Pro add-on, and one dismissible notice after 10 issued letters. Both are hidden when Pro is installed.
+* Changed: The Tools screen (backup and restore) is now the Tools tab of Settings. Old links redirect.
+* Changed: Text pasted into multi-line settings is saved with plain line breaks.
+* Fixed: The developer function `evda_issue_document()` no longer creates a letter when the employee ID is empty or unknown; it returns an error instead.
+* Docs: readme rewritten around employment verification and HR letters; new screenshots; FAQ on data safety, updating and Pro; corrected the email log size (500 entries) and setting locations.
+* Developer: Add-on settings tabs (`evda_settings_tabs`) now register their options in the group `evda_settings_{slug}` and print fields on `evda_settings_tab_{slug}`. `evda_settings_saved` receives the tab slug. New filter `evda_pro_url` and constant `EVDA_PRO_URL`.
+* No database changes.
+
+= 1.7.0 (November 18, 2026) =
+* New: Translation ready. Every text in the admin screens, letters, emails, public pages and JavaScript can be translated; a .pot file is included in /languages. Letters use the site language (`lang`) and right-to-left direction where needed.
+* New: "Date format on letters" setting (Settings > Letter Templates). Existing sites keep the current English format until you choose another; new installs use the site's date format and language.
+* New: Opening line and closing line per letter type. They default to the current "To Whom It May Concern," and "Sincerely,", so letters look the same. When a template already starts with "Dear ..." or ends with "Yours sincerely", the settings show a one-click fix for the duplicated line.
+* New: Reference numbers per letter type (for example `{TYPE}-{YYYY}-{SEQ:4}` gives EXP-2026-0001), printed on new letters and available as `{reference_no}`. Letters issued earlier keep only their verification ID.
+* New: Optional second detail for public lookups: date of birth (new employee field), joining date or the last 4 digits of the national ID. It is needed to find an employee and to check a letter by its reference number. Verification IDs and QR codes never need it.
+* New: The "CNIC" label can be renamed (for example "National ID" or "Emirates ID").
+* New: Redesigned, responsive and accessible verification pages with a status banner, company logo, and issue and expiry dates. Templates can be overridden from the theme. New shortcode attributes `show_form` and `fields`. Headings and button texts can be changed. The stylesheet now loads only on pages that show a shortcode, and uses `evda-` class names (the old `ev-` classes stay on the elements, so existing custom CSS keeps working).
+* New: Optional short verification links `/verify/ID/` (off by default). All older links keep working.
+* New: Privacy tools: personal data exporter and eraser, suggested privacy policy text, and a retention setting for the public verification log.
+* New: Bulk issue: issue one letter type to up to 25 selected employees at once, with shared fields, a preview, optional emails and a result report.
+* Fixed: The "Remove" button for the signature image did nothing.
+* Developer: New filters `evda_document_result_fields`, `evda_template_path`, `evda_format_date`, `evda_pretty_url_base`, `evda_reference_type_code`.
+* Database: adds an optional `date_of_birth` column to employees and an `evda_counters` table. This runs automatically; nothing existing is changed.
+
+= 1.6.0 (November 17, 2026) =
+* New: Letters issued from now on keep the wording they had when they were issued. Changing an employee's details or a template no longer changes letters already issued. Each fixed letter carries an integrity check. Letters issued before 1.6.0 look exactly as before.
+* New: "Freeze content" (row and bulk action) fixes the current wording of a letter issued before 1.6.0.
+* New: Document statuses (Valid, Revoked, Expired, Replaced, Suspended). Revoking asks for a reason; the reason is shown publicly only if you switch that on in Settings > General.
+* New: Reactivate a revoked letter, and Reissue a letter: a new letter with a new verification ID replaces the old one, whose verification page then points to the new one. The "one per employee" rule ignores revoked and replaced letters, so a letter no longer has to be deleted before issuing again.
+* New: Validity period per letter type. Letters can show "Valid until" and become Expired automatically.
+* New: Unfreeze content for fixed letters (with a warning), and "Restore fixed wording" to bring back the exact earlier text. Every change is in the Activity Log.
+* New: "Valid until" field when issuing a letter (pre-filled from the letter type, can be changed or cleared), "Set expiry" for letters already issued, and an optional valid_until column for imports.
+* New: Documents screen with search (verification ID, reference or name), filters (type, status, department, issue dates), sorting, pagination, row actions and bulk actions (revoke, freeze, email again, export to CSV), plus a details page with each letter's history.
+* New: Dashboard shows issued this month, verifications this month and letters expiring in 30 days.
+* New: HR Manager and HR Officer roles and capabilities. Administrators keep full access.
+* New: Activity Log (admin actions) and public verification log, kept 90 days by default. Timelines on each document and employee.
+* New: Tools screen to download a backup of all plugin data and restore it. Restoring adds records and never overwrites existing ones.
+* New: Deleting an employee who has letters archives them instead (hidden from the list and the public lookup; letters stay verifiable). Archived employees can be restored or, after typing their Employee ID, deleted permanently.
+* New: Changing an Employee ID keeps that employee's letters linked.
+* New: Developer hooks and functions for add-ons: evda_loaded, evda_document_issued, evda_document_status_changed, evda_document_verified, evda_employee_saved, evda_employee_archived, evda_letter_html, evda_letter_placeholders, evda_verification_result_fields, evda_email_args, evda_admin_menu, evda_settings_tabs, evda_document_row_actions, evda_bulk_issue_limit, evda_log_retention_days, evda_capabilities; evda_get_document(), evda_issue_document(), evda_revoke_document().
+* Improvement: Database updates now run as numbered migrations in the admin area only, never during a visitor's page view. Before the update that touches documents, the plugin offers a backup download.
+* Improvement: The employee list loads all letters for a page in one query.
+* Fixed: If the chosen verification page is deleted, verification links fall back to the built-in address instead of breaking.
+
+= 1.5.1 =
+* Fixed: Settings > General now shows the company logo you have chosen. The preview uses the same image lookup as the letters, so a logo that appears on letters (including SVG logos and images without a thumbnail size) also appears in Settings. If the saved logo has been deleted from the Media Library, Settings now says so.
+* Fixed: Plugin Check error: "Tested up to" is now declared only in readme.txt, not in the main plugin file header.
+* Fixed: Plugin Check warnings: the Other Letters generate handler verifies its nonce inline, the email log table name is passed through esc_sql(), and the email log clean-up query carries the complete set of phpcs annotations.
+
+= 1.5.0 (November 14, 2026) =
+* New: QR codes are now generated on your own server. No outside service is contacted, so codes work on intranets and offline hosts, pages load faster, and verification links are never sent to a third party. Existing letters and printed QR codes keep working.
+* New: Public Lookup Protection settings (Settings > General): limit lookups per visitor, choose exact or partial name search, choose which employee details visitors see, or switch the employee lookup off. Existing sites keep their current behaviour until you change these.
+* New: "Import Letters" screen for registering letters issued before or outside the plugin, now for every letter type, one at a time or by CSV.
+* New: "Email Log" screen listing every notification email the plugin tried to send.
+* New: From Name and From Address settings for notification emails.
+* Improvement: The verification forms no longer rely on a security token that expires, so they work on cached pages. The document form now puts the ID in the page address, so results can be bookmarked.
+* Improvement: Employee CSV export and import use the same column names, so an exported file can be imported again. Export includes custom fields and has no row limit. Import accepts files saved by Excel, lists problems line by line, and can update existing employees after showing how many will change.
+* Improvement: New installs get the complete default letter wording straight away, and use exact name search by default.
+* Improvement: The email log is stored in its own table instead of an option loaded on every page.
+* Fixed: Verification links created while no verification page was selected (/?evda_verify_doc=...) now show the result instead of the home page.
+* Fixed: The document type is shown by its proper name (for example "Salary Certificate") on the verification page and in admin lists.
+* Fixed: Name search with partial matching now needs at least 3 characters.
+* Security: Messages from the server are escaped before being shown in the admin screens; letter templates are filtered again when a letter is displayed; cells that a spreadsheet could run as formulas are neutralised in CSV exports; verification results are excluded from search engines.
+
+= 1.4.3 (November 14, 2026) =
+* Fixed: Adding, editing and deleting letter types under Settings > Other Letters now saves correctly. Previously the screen reported success without storing the change.
+* Fixed: Deleting the plugin no longer removes your data unless you have explicitly chosen that. The setting is now "Delete all plugin data when the plugin is deleted" and is off by default.
+* Fixed: A revoked letter can no longer be opened as a normal letter. Visitors see a "document revoked" notice, and the Download button is hidden on the verification page. Administrators can still open the letter, marked as revoked.
+* Fixed: Emails for Other Letters now fill in the extra fields (for example the new position in a Promotion Letter) instead of showing the placeholder text.
+* Fixed: "Document not found" now returns a proper 404 page.
+* Security: Database error details are no longer shown on screen. They are written to the debug log when WP_DEBUG is on.
+* Improvement: A letter type that already has issued letters cannot be deleted; set it to Inactive instead, so issued letters keep their wording.
+* Improvement: Uninstall (when you opt in) now removes every plugin option, including letter types and their templates, and supports multisite.
+* Cleanup: Removed an unused settings file and a duplicate handler.
+
+= 1.4.2 =
+* Docs: Rewrote readme.txt and README.md in plain language and corrected the External Services, privacy and uninstall details.
+* Tweak: Clearer wording in admin labels, help text and messages.
+* Tweak: Default email text for Other Letters now refers to the verification button instead of an attachment (applies after "Reset Templates to Default").
+* Fix: Letter Templates tab no longer says template changes only apply to new letters.
+
+= 1.4.1 =
+* Fix: Removed the extra top margin on the Delete buttons in Settings > Other Letters so they line up with the Edit buttons.
+
+= 1.4.0 =
+* New: "Other Letters" system. Letter types can be added and edited under Settings > Other Letters without writing code.
+* New: Nine letter types included: Bank Account Opening Letter, Salary Certificate, Joining Letter, Promotion Letter, Warning Letter, Transfer Letter, Relieving Letter, No Objection Certificate and Custom Employee Letter.
+* New: Extra fields per letter type (for example "Monthly Salary" or "Bank Name"). They are shown in a modal when generating a letter, and each one becomes a {placeholder} in the template.
+* New: "Other Letters" menu on the Employees page listing all active letter types. New types appear there as soon as they are saved.
+* New: Letter type editor in Settings > Other Letters for name, slug, status, allow multiple, template, email subject and body, and extra fields.
+* New: "Reset Templates to Default" button that restores the bundled templates and email text for the nine included letter types.
+* New: Custom Employee Letter type. Enter the title and body when generating; all standard placeholders work.
+* New: Other Letters are stored in Documents with verification IDs, QR codes and public verification.
+* New: Other Letters can be emailed to the employee using the subject and body set for that letter type.
+* Improvement: Employee filter toolbar with department and status filters, active filter badges and a result count.
+* Improvement: Employee CSV export uses the active search and filters and includes a UTF-8 BOM for Excel.
+* Improvement: document_type column increased to VARCHAR(100); notes column changed to TEXT to hold larger JSON values.
+* Security: New AJAX endpoints (generate letter, save and delete letter type, export employees) check check_ajax_referer() and current_user_can('manage_options').
+* Security: New POST inputs are unslashed and sanitized through helper methods.
+* Internship and Experience letters work the same as before.
+
+= 1.3.4 =
+* Fixed: Plugin Check SQL warnings. EVDA_Employee::get_all() and count() now use a fixed query for each filter combination.
+* Fixed: WordPress.DB.PreparedSQL warnings (NotPrepared, InterpolatedNotPrepared, ReplacementsWrongNumber, UnfinishedPrepare, UnescapedDBParameter).
+* Fixed: Added a translators comment to the employee count string in the filter bar.
+* Improvement: Employee filter and export now pass WordPress Plugin Check (PCP).
+
+= 1.3.3 =
+* New: Employee filter bar with department and status filters and active filter badges.
+* New: Export employees matching the current filters to CSV.
+* Improvement: Filters are kept when moving between pages of results.
+* Improvement: Redesigned toolbar with search, dropdowns and action buttons.
+* Security: Export AJAX handler checks check_ajax_referer() and current_user_can() and only accepts known status values.
+
+= 1.3.2 =
+* Security: Reviewed nonces and permissions on all AJAX handlers. A nonce is never the only authorization check.
+* Security: Reviewed output escaping on all echo statements.
+* Security: Database error messages are no longer shown in the browser.
+* Fixed: QR code not showing on the document verification page.
+* Fixed: Added a base64 fallback so the QR code area never shows a broken image.
+
+= 1.3.1 =
+* Fixed: Removed remaining inline script and style tags (wp_enqueue compliance).
+* Fixed: Added current_user_can() and wp_verify_nonce() checks to page_employees().
+* Fixed: Escaping on echo statements.
+* Fixed: Table name variables are wrapped with esc_sql(validate_table()); dbDelta() is used for schema changes.
+* Fixed: QR code domain validation.
+* Fixed: Removed empty folders.
+
+= 1.3.0 =
+* Removed inline script and style tags in favour of enqueued files.
+* Added current_user_can() and wp_verify_nonce() checks across admin pages.
+* Replaced echo build_letter() with the EVDA_PDF::output_letter() method.
+* Replaced raw $wpdb->query() schema changes with dbDelta().
+* Renamed all ev_/EV_ identifiers to evda_/EVDA_.
+
+= 1.2.7 =
+* Added saqibabbasi as a contributor.
+* Replaced the inline style block in the letter renderer with a PHP variable.
+* Added server-side token validation to the QR image AJAX endpoint.
+* Renamed classes, functions, constants, AJAX actions and option names from the ev_/EV_ prefix to evda_/EVDA_.
+
+= 1.2.6 =
+* Fixed the last Plugin Check warning by adding phpcs:ignore to the is_uploaded_file() line.
+
+= 1.2.5 =
+* Fixed remaining Plugin Check warnings: wp_unslash() on email colour fields, phpcs blocks around multi-line queries, and sanitization in array_map calls.
+
+= 1.2.4 =
+* Fixed Settings page tabs not switching after the JavaScript refactor.
+
+= 1.2.3 =
+* Added the evda_ prefix to shortcodes.
+* Moved inline script and style blocks to enqueued files.
+* Removed the qrcodejs CDN dependency. QR codes are now created on the server.
+* Added the External Services section to the readme.
+
+= 1.2.2 =
+* Fixed Plugin Check warnings: wp_unslash(), output escaping with esc_html/esc_attr/esc_url, and isset() checks on POST and FILES data.
+
+= 1.1.7 =
+* Centered the footer text on letters.
+* Updated the plugin header for the WordPress.org directory.
+
+= 1.1.6 =
+* Tasks and responsibilities are shown in a three-column grid on letters.
+
+= 1.1.5 =
+* Fixed live letter URLs that contained the dynamic: prefix and returned "Document not found".
+
+= 1.1.4 =
+* Letters are now rendered each time they are opened, so settings changes apply to existing letters.
+* Letters are no longer stored as static HTML files.
+* Added a one-click tool to convert existing static letters.
+
+= 1.1.3 =
+* Fixed deleting a document not removing its file from disk.
+* Fixed the patch counter showing the wrong number.
+
+= 1.1.2 =
+* The footer now stays at the bottom of the A4 page.
+* Added a custom footer message field.
+
+= 1.1.1 =
+* Fixed a fatal error on plugin deactivation.
+
+= 1.1.0 =
+* Fixed the WordPress admin footer appearing inside the settings panel.
+* Letters are now a fixed A4 size (794 x 1123 px on screen, 210 x 297 mm in print).
+
+= 1.0.9 =
+* Added a signature block setting: on/off, name, title and image.
+* Added a one-click tool to remove the old "Authorized Signatory" block from existing letters.
+
+= 1.0.8 =
+* Added a setting to choose which fields visitors can search by (Employee ID, Full Name, CNIC).
+
+= 1.0.7 =
+* Added Father Name, CNIC, Tasks Completed and Leaving Date fields.
+* Added custom fields with per-employee values.
+* Letter templates can now be edited, with placeholder support.
+* Settings page now uses tabs.

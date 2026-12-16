@@ -456,6 +456,43 @@ class EVDA_PDF {
         $css .= '.footer-bar .vid{font-family:monospace;font-size:12px;color:' . $primary . ';font-weight:600;}' . "\n";
         $css .= '.footer-bar a{color:' . $primary . ';}' . "\n";
         $css .= '@media print{body{background:#fff;}.print-btn{display:none;}.page-wrap{padding:0;background:#fff;}.page{width:210mm;min-height:297mm;margin:0;border:none!important;box-shadow:none!important;padding:' . ( $margins ? $mm : '14mm 18mm 12mm' ) . ';}}';
+        // 1.9.9: on phones the page is shrunk to the screen width (screen only; print is unchanged).
+        // Sized for 816px (Pro US Letter) so both paper sizes fit; starts below 794px so the
+        // 794px-wide design thumbnails of add-ons are never shrunk.
+        $css .= "\n" . self::screen_fit_css( '.page', 816, 1, 793, 16 );
+        $css .= '@media screen and (max-width:793px){.page-wrap{padding:10px 0 24px;}}';
+        $css .= '@supports not (zoom:1){@media screen and (max-width:793px){.page-wrap{overflow-x:hidden;}.page{margin:0 0 0 8px;transform:scale(var(--evda-fit,1));transform-origin:0 0;margin-bottom:calc((var(--evda-fit,1) - 1) * 1123px);}}}';
+        return $css;
+    }
+
+    /**
+     * Screen-only CSS that shrinks an element of a fixed width so it fits narrow screens (1.9.9).
+     *
+     * Plain CSS cannot divide the screen width by a length, so the zoom is set in 20px steps,
+     * each computed for the narrowest screen of its step. Also sets --evda-fit for a
+     * transform fallback in browsers without CSS zoom.
+     *
+     * @param string $selector     Element to shrink.
+     * @param float  $content_px   Width in CSS pixels that must fit, at zoom 1 (including its own padding).
+     * @param float  $max_zoom     Zoom the element already has on these screens; steps are only written below it.
+     * @param int    $max_viewport Widest screen (px) the steps apply to.
+     * @param int    $gutter       Space (px) to keep free beside the element.
+     * @return string CSS.
+     */
+    public static function screen_fit_css( $selector, $content_px, $max_zoom, $max_viewport, $gutter = 0 ) {
+        $content_px = max( 1, (float) $content_px );
+        $css        = '';
+        $hi         = (int) $max_viewport;
+        while ( $hi >= 200 ) {
+            $lo   = $hi - 19;
+            $zoom = floor( ( max( $lo, 200 ) - $gutter ) / $content_px * 100 ) / 100;
+            if ( $zoom < $max_zoom ) {
+                $zoom  = max( 0.2, $zoom );
+                $range = $lo > 200 ? ' and (min-width:' . $lo . 'px)' : '';
+                $css  .= '@media screen and (max-width:' . $hi . 'px)' . $range . '{' . $selector . '{--evda-fit:' . $zoom . ';zoom:' . $zoom . ';}}';
+            }
+            $hi = $lo - 1;
+        }
         return $css;
     }
 

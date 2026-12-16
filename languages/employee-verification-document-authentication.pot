@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.9.8\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.9\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5440,4 +5440,30 @@ msgstr ""
 
 #: assets/js/custom-fields.js:370
 msgid "You have unsaved changes."
+msgstr ""
+
+#: admin/class-ev-admin.php:1578
+msgid "This document has not been revoked, so it cannot be deleted: anyone who checks it would see \"Not found\". Revoke it first. A revoked or replaced document can then be deleted."
+msgstr ""
+
+#. translators: %s: verification ID
+#: admin/class-ev-admin.php:1584
+#, php-format
+msgid "Nothing was deleted. To delete this document, type its verification ID (%s) exactly. If this keeps happening, reload the page."
+msgstr ""
+
+#. translators: %s: verification ID
+#: assets/js/admin.js:286
+#, js-format
+msgid "Delete %s permanently?\n\nAnyone who checks this letter will see \"Not found\". Its verification link and QR code stop working. This cannot be undone.\n\nType the verification ID to confirm:"
+msgstr ""
+
+#: assets/js/admin.js:290
+msgid "The verification ID does not match. Nothing was deleted."
+msgstr ""
+
+#. translators: %s: letter type and employee name, e.g. "Experience Letter for Jane Smith"
+#: assets/js/admin.js:302
+#, js-format
+msgid "Revoke %s? It will show as revoked when verified.\n\nPlease enter the reason (kept for your records):"
 msgstr ""

@@ -885,6 +885,28 @@ class EVDA_Document {
         return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'valid' AND is_valid = 1 AND expires_at IS NOT NULL AND expires_at >= %s AND expires_at <= %s", $today, $until ) );
     }
 
+    /**
+     * Whether a document may be deleted (1.9.9): only revoked or replaced documents.
+     * Valid, expired, suspended and add-on statuses (for example "pending") are refused,
+     * because the letter may be in someone's hands and deleting it makes it "Not found".
+     *
+     * @param object $doc Document row.
+     * @return bool
+     */
+    public static function can_delete( $doc ) {
+        if ( ! $doc ) {
+            return false;
+        }
+        $allowed = in_array( self::effective_status( $doc ), array( 'revoked', 'superseded' ), true );
+        /**
+         * Filters whether a document may be deleted. Add-ons may only make this stricter.
+         *
+         * @param bool   $allowed Whether deleting is allowed.
+         * @param object $doc     Document row.
+         */
+        return $allowed && (bool) apply_filters( 'evda_document_can_delete', $allowed, $doc );
+    }
+
     public static function delete( $id ) {
         global $wpdb;
         $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );

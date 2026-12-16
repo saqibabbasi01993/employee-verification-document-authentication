@@ -184,8 +184,8 @@
 
         function validate() {
             clearError();
-            var label = $.trim( $label.val() );
-            var key   = $.trim( $key.val() );
+            var label = String( $label.val() || '' ).trim();
+            var key   = String( $key.val() || '' ).trim();
             if ( '' === label ) {
                 showError( __( 'Please enter a field label.', 'employee-verification-document-authentication' ), $label );
                 return false;
@@ -223,9 +223,9 @@
             if ( ! validate() ) {
                 return;
             }
-            var label = $.trim( $label.val() );
-            var key   = $.trim( $key.val() );
-            var help  = $.trim( $help.val() );
+            var label = String( $label.val() || '' ).trim();
+            var key   = String( $key.val() || '' ).trim();
+            var help  = String( $help.val() || '' ).trim();
             var $row  = $current;
             if ( ! $row ) {
                 $row = $( $( '#evda-cf-row-template' ).html().trim() );

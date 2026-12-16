@@ -149,7 +149,9 @@ class EVDA_Import {
                                 <?php if ( 'valid' === $evda_st && current_user_can( 'evda_revoke_documents' ) ) : ?>
                                     <button class="button button-small ev-revoke-doc" data-vid="<?php echo esc_attr($doc->verification_id); ?>"><?php esc_html_e( 'Revoke', 'employee-verification-document-authentication' ); ?></button>
                                 <?php endif; ?>
-                                <button class="button button-small button-link-delete ev-delete-doc" data-id="<?php echo absint( $doc->id ); ?>" data-label="<?php esc_attr_e( 'this imported record', 'employee-verification-document-authentication' ); ?>">🗑</button>
+                                <?php if ( EVDA_Document::can_delete( $doc ) && current_user_can( 'evda_revoke_documents' ) ) : // 1.9.9: revoke first, then delete with typed confirmation. ?>
+                                    <button type="button" class="button button-small button-link-delete ev-delete-doc" data-id="<?php echo absint( $doc->id ); ?>" data-vid="<?php echo esc_attr( $doc->verification_id ); ?>" data-label="<?php esc_attr_e( 'this imported record', 'employee-verification-document-authentication' ); ?>" aria-label="<?php esc_attr_e( 'Delete', 'employee-verification-document-authentication' ); ?>">🗑</button>
+                                <?php endif; ?>
                             </td>
                         </tr>
                     <?php endforeach; ?>

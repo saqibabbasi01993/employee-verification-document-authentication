@@ -3,7 +3,7 @@
  * Plugin Name:       Employee Verification & Document Authentication
  * Plugin URI:        https://skfreelancers.com/
  * Description:       Issue experience letters, salary certificates and other HR letters with a QR code that banks, embassies and employers scan to confirm they're genuine on your own website. Cut verification calls, catch fake letters, and keep your data on your own site.
- * Version:           1.9.8
+ * Version:           1.9.9
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            SKFreelancers
@@ -16,7 +16,7 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '1.9.8' );
+define( 'EVDA_VERSION',     '1.9.9' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );

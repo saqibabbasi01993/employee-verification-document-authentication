@@ -486,11 +486,13 @@ class EVDA_Admin {
                                             <a href="<?php echo esc_url( EVDA_PDF::get_pdf_url( $evda_doc->pdf_path ) ); ?>" target="_blank" class="ev-link-btn">📄 <?php esc_html_e( 'View', 'employee-verification-document-authentication' ); ?></a>
                                         <?php endif; ?>
                                         <a href="<?php echo esc_url( EVDA_Document::get_verification_url( $evda_doc->verification_id ) ); ?>" target="_blank" class="ev-link-btn">🔗 <?php esc_html_e( 'Verify', 'employee-verification-document-authentication' ); ?></a>
-                                        <button class="ev-link-btn ev-link-delete ev-delete-doc"
-                                            data-id="<?php echo absint( $evda_doc->id ); ?>"
+                                        <?php if ( in_array( $evda_st, array( 'valid', 'expired' ), true ) && current_user_can( 'evda_revoke_documents' ) ) : // 1.9.9: issued letters are revoked, never deleted from here. ?>
+                                        <button type="button" class="ev-link-btn ev-link-delete evda-emp-revoke-doc"
+                                            data-vid="<?php echo esc_attr( $evda_doc->verification_id ); ?>"
                                             data-label="<?php echo esc_attr( sprintf( /* translators: 1: letter type, 2: employee name */ __( '%1$s for %2$s', 'employee-verification-document-authentication' ), $evda_cell[1], $emp->full_name ) ); ?>">
-                                            🗑 <?php esc_html_e( 'Delete', 'employee-verification-document-authentication' ); ?>
+                                            ⛔ <?php esc_html_e( 'Revoke', 'employee-verification-document-authentication' ); ?>
                                         </button>
+                                        <?php endif; ?>
                                     </div>
                                 </div>
                             <?php else : ?>
@@ -1567,7 +1569,20 @@ class EVDA_Admin {
         // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in verify_ajax()
         $id = isset( $_POST['id'] ) ? absint( $_POST['id'] ) : 0;
         if ( ! $id ) wp_send_json_error( __( 'Invalid document ID.', 'employee-verification-document-authentication' ) );
-        if ( ! EVDA_Document::get_by_id( $id ) ) wp_send_json_error( __( 'Document not found.', 'employee-verification-document-authentication' ) );
+        $doc = EVDA_Document::get_by_id( $id );
+        if ( ! $doc ) wp_send_json_error( __( 'Document not found.', 'employee-verification-document-authentication' ) );
+        // 1.9.9: a letter that may still be in someone's hands is never deleted (rule D11): anyone
+        // checking it would see "Not found", which looks like a forgery. Only revoked or replaced
+        // documents can be deleted, and only after typing their verification ID.
+        if ( ! EVDA_Document::can_delete( $doc ) ) {
+            wp_send_json_error( __( 'This document has not been revoked, so it cannot be deleted: anyone who checks it would see "Not found". Revoke it first. A revoked or replaced document can then be deleted.', 'employee-verification-document-authentication' ) );
+        }
+        // phpcs:ignore WordPress.Security.NonceVerification.Missing -- verified in verify_ajax()
+        $typed = isset( $_POST['confirm'] ) ? trim( sanitize_text_field( wp_unslash( $_POST['confirm'] ) ) ) : '';
+        if ( '' === $typed || ! hash_equals( (string) $doc->verification_id, $typed ) ) {
+            /* translators: %s: verification ID */
+            wp_send_json_error( sprintf( __( 'Nothing was deleted. To delete this document, type its verification ID (%s) exactly. If this keeps happening, reload the page.', 'employee-verification-document-authentication' ), $doc->verification_id ) );
+        }
         EVDA_Document::delete( $id );
         wp_send_json_success( array( 'message' => __( 'Document deleted.', 'employee-verification-document-authentication' ) ) );
     }

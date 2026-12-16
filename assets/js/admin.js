@@ -279,6 +279,40 @@
         });
     });
 
+    // 1.9.9: deleting a document needs its verification ID typed in. Returns the typed ID, or null.
+    function evdaConfirmDelete( vid ) {
+        vid = String( vid || '' );
+        /* translators: %s: verification ID */
+        var typed = window.prompt( sprintf( __( 'Delete %s permanently?\n\nAnyone who checks this letter will see "Not found". Its verification link and QR code stop working. This cannot be undone.\n\nType the verification ID to confirm:', 'employee-verification-document-authentication' ), vid ) );
+        if ( typed === null ) return null;
+        typed = String( typed ).trim();
+        if ( vid && typed !== vid ) {
+            alert( __( 'The verification ID does not match. Nothing was deleted.', 'employee-verification-document-authentication' ) );
+            return null;
+        }
+        return typed;
+    }
+
+    // 1.9.9: "Revoke" under an issued letter on the Employees list (replaces the one-click Delete).
+    $(document).on('click', '.evda-emp-revoke-doc', function () {
+        var $btn  = $(this);
+        var vid   = String( $btn.data('vid') || '' );
+        var label = String( $btn.data('label') || vid );
+        /* translators: %s: letter type and employee name, e.g. "Experience Letter for Jane Smith" */
+        var reason = window.prompt( sprintf( __( 'Revoke %s? It will show as revoked when verified.\n\nPlease enter the reason (kept for your records):', 'employee-verification-document-authentication' ), label ) );
+        if ( reason === null ) return;
+        if ( ! String( reason ).trim() ) { alert( __( 'A reason is required to revoke a document.', 'employee-verification-document-authentication' ) ); return; }
+        $btn.prop('disabled', true);
+        $.post(EVDA.ajax_url, { action: 'evda_revoke_document', verification_id: vid, reason: reason, nonce: EVDA.nonce }, function (res) {
+            if ( res.success ) {
+                location.reload();
+            } else {
+                $btn.prop('disabled', false);
+                alert( res.data || __( 'The action failed.', 'employee-verification-document-authentication' ) );
+            }
+        }).fail(function () { $btn.prop('disabled', false); alert( __( 'Request failed. Please try again.', 'employee-verification-document-authentication' ) ); });
+    });
+
     // =========================================================================
     // Document lifecycle actions (Documents list, 1.6.0)
     // =========================================================================
@@ -324,10 +358,11 @@
             data.action      = 'evda_set_expiry';
             data.valid_until = entered.trim();
         } else if ( act === 'delete' ) {
-            /* translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically. */
-            if ( ! confirm( sprintf( __( 'Delete %s permanently?\n\nIts verification link and QR code will stop working. To withdraw a letter but keep its record, use Revoke instead.', 'employee-verification-document-authentication' ), vid ) ) ) return;
-            data.action = 'evda_delete_document';
-            data.id     = $a.data('id');
+            var typedVid = evdaConfirmDelete( vid );
+            if ( typedVid === null ) return;
+            data.action  = 'evda_delete_document';
+            data.id      = $a.data('id');
+            data.confirm = typedVid;
         } else {
             return;
         }
@@ -383,17 +418,17 @@
     // Delete document
     // =========================================================================
     $(document).on('click', '.ev-delete-doc', function () {
-        var label = $(this).data('label') || __( 'this document', 'employee-verification-document-authentication' );
-        /* translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically. */
-        if (!confirm( sprintf( __( 'Delete %s?\n\nThis will permanently remove the letter file and record.', 'employee-verification-document-authentication' ), label ) )) return;
-        var id   = $(this).data('id');
-        var $btn = $(this);
+        var $btn  = $(this);
+        var typed = evdaConfirmDelete( $btn.data('vid') );
+        if ( typed === null ) return;
+        var id    = $btn.data('id');
+        var text  = $btn.text();
         $btn.prop('disabled', true).text( __( 'Deleting...', 'employee-verification-document-authentication' ) );
-        $.post(EVDA.ajax_url, { action: 'evda_delete_document', id: id, nonce: EVDA.nonce }, function (res) {
+        $.post(EVDA.ajax_url, { action: 'evda_delete_document', id: id, confirm: typed, nonce: EVDA.nonce }, function (res) {
             if (res.success) {
                 location.reload();
             } else {
-                $btn.prop('disabled', false).text( __( 'Delete', 'employee-verification-document-authentication' ) );
+                $btn.prop('disabled', false).text( text );
                 /* translators: the placeholders are a verification ID, a name, a number or an error message, filled in automatically. */
                 alert( sprintf( __( 'Delete failed: %s', 'employee-verification-document-authentication' ), res.data ) );
             }
@@ -1212,7 +1247,7 @@
             // evda_letter_margins[top] -> values[evda_letter_margins][top]
             var cut   = name.indexOf( '[' );
             var field = cut < 0 ? 'values[' + name + ']' : 'values[' + name.substring( 0, cut ) + ']' + name.substring( cut );
-            if ( $.isArray( value ) ) {
+            if ( Array.isArray( value ) ) {
                 $.each( value, function ( i, v ) { $form.append( $( '<input type="hidden" class="evda-dyn">' ).attr( 'name', field ).val( v ) ); } );
             } else {
                 $form.append( $( '<input type="hidden" class="evda-dyn">' ).attr( 'name', field ).val( value ) );

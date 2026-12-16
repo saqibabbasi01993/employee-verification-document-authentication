@@ -161,7 +161,10 @@ class EVDA_Documents_Table extends WP_List_Table {
             } elseif ( in_array( $status, array( 'revoked', 'suspended' ), true ) ) {
                 $actions['reactivate'] = '<a href="#" class="evda-doc-action" data-doc-action="reactivate" data-vid="' . $vid . '">' . esc_html__( 'Reactivate', 'employee-verification-document-authentication' ) . '</a>';
             }
-            $actions['delete'] = '<a href="#" class="evda-doc-action evda-doc-delete" data-doc-action="delete" data-id="' . absint( $item->id ) . '" data-vid="' . $vid . '">' . esc_html__( 'Delete', 'employee-verification-document-authentication' ) . '</a>';
+            // 1.9.9: only revoked or replaced documents can be deleted (typed confirmation).
+            if ( EVDA_Document::can_delete( $item ) ) {
+                $actions['delete'] = '<a href="#" class="evda-doc-action evda-doc-delete" data-doc-action="delete" data-id="' . absint( $item->id ) . '" data-vid="' . $vid . '">' . esc_html__( 'Delete', 'employee-verification-document-authentication' ) . '</a>';
+            }
         }
 
         /**
