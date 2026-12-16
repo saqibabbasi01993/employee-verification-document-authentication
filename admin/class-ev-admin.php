@@ -5,6 +5,7 @@ class EVDA_Admin {
 
     public function __construct() {
         add_action( 'admin_menu',             array( $this, 'register_menus' ) );
+        add_action( 'admin_menu', array( $this, 'order_menu' ), 999 ); // After add-ons (1.9.8).
         add_action( 'admin_enqueue_scripts',  array( $this, 'enqueue_assets' ) );
         add_action( 'wp_ajax_evda_save_employee',     array( $this, 'ajax_save_employee' ) );
         add_action( 'wp_ajax_evda_delete_employee',   array( $this, 'ajax_delete_employee' ) );
@@ -36,6 +37,61 @@ class EVDA_Admin {
 
     /** Hook suffix of the Documents screen, used to let add-ons process bulk actions before output. */
     private $documents_hook = '';
+
+    /**
+     * Puts the Employee Verify submenu in a fixed order (1.9.8). Add-on pages
+     * (Pro) are registered at different moments, so the order is set once
+     * everything is in. Pages not in the list keep their relative order and
+     * come after the listed ones.
+     */
+    public function order_menu() {
+        global $submenu;
+        if ( empty( $submenu['evda-dashboard'] ) || ! is_array( $submenu['evda-dashboard'] ) ) {
+            return;
+        }
+        /**
+         * Filters the order of the Employee Verify submenu (page slugs).
+         *
+         * @since 1.9.8
+         * @param string[] $slugs
+         */
+        $order = (array) apply_filters(
+            'evda_admin_menu_order',
+            array(
+                'evda-dashboard',        // Employee Verify
+                'evda-employees',
+                'evda-documents',
+                'evda-email-log',
+                'evda-activity-log',
+                'evda-pro-requests',     // Pro: Requests
+                'evda-pro-bulk',         // Pro: Bulk Issue
+                'evda-import-letters',
+                'evda-pro-import',       // Pro: Import Employees
+                'evda-pro-files',        // Pro: PDF Files
+                'evda-pro-analytics',    // Pro: Analytics
+                'evda-pro-companies',    // Pro: Companies
+                'evda-pro-integrations', // Pro: Integrations
+                'evda-settings',
+                'evda-pro-backups',      // Pro: Backups
+                'evda-pro-licence',      // Pro: Pro Licence
+                'evda-pro',              // Free only: Pro add-on page
+            )
+        );
+        $rank  = array_flip( array_values( array_map( 'strval', $order ) ) );
+        $items = array_values( $submenu['evda-dashboard'] );
+        $keyed = array();
+        foreach ( $items as $i => $item ) {
+            $slug    = isset( $item[2] ) ? (string) $item[2] : '';
+            $keyed[] = array( isset( $rank[ $slug ] ) ? $rank[ $slug ] : count( $rank ) + $i, $i, $item );
+        }
+        usort(
+            $keyed,
+            static function ( $a, $b ) {
+                return $a[0] === $b[0] ? $a[1] - $b[1] : $a[0] - $b[0];
+            }
+        );
+        $submenu['evda-dashboard'] = array_column( $keyed, 2 ); // phpcs:ignore WordPress.WP.GlobalVariablesOverride.Prohibited -- reordering our own submenu
+    }
 
     public function register_menus() {
         add_menu_page(
@@ -73,6 +129,12 @@ class EVDA_Admin {
         wp_enqueue_style(  'evda-admin', EVDA_PLUGIN_URL . 'assets/css/admin.css', array(), evda_asset_version( 'assets/css/admin.css' ) );
         if ( false !== strpos( $hook, 'evda-settings' ) ) {
             wp_enqueue_editor(); // Rich text editor for letter templates (1.8.0).
+            // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- screen only
+            if ( isset( $_GET['tab'] ) && 'custom_fields' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) {
+                // Custom Fields tab (1.9.7): field list with an editor card.
+                wp_enqueue_script( 'evda-custom-fields', EVDA_PLUGIN_URL . 'assets/js/custom-fields.js', array( 'jquery', 'jquery-ui-sortable', 'wp-i18n' ), evda_asset_version( 'assets/js/custom-fields.js' ), true );
+                wp_set_script_translations( 'evda-custom-fields', 'employee-verification-document-authentication', EVDA_PLUGIN_DIR . 'languages' );
+            }
         }
         wp_enqueue_script( 'evda-admin', EVDA_PLUGIN_URL . 'assets/js/admin.js', array( 'jquery', 'wp-i18n' ), evda_asset_version( 'assets/js/admin.js' ), true );
         // Translations of the strings in admin.js (1.7.0). WordPress.org language packs
@@ -760,12 +822,15 @@ class EVDA_Admin {
                             <td>
                                 <input type="text" id="evda-cf-<?php echo esc_attr( $key ); ?>" name="evda_cf_val[<?php echo esc_attr($key); ?>]"
                                     class="regular-text"
-                                    value="<?php echo esc_attr($saved['value'] ?? ''); ?>">
+                                    value="<?php echo esc_attr($saved['value'] ?? ''); ?>"<?php echo ! empty( $cf['help'] ) ? ' aria-describedby="evda-cf-help-' . esc_attr( $key ) . '"' : ''; ?>>
                                 <label class="evda-cf-label-wrap">
                                     <input type="checkbox" name="evda_cf_show[<?php echo esc_attr($key); ?>]" value="1"
                                         <?php checked(!empty($saved['show_in_letter'])); ?>>
                                     <?php esc_html_e( 'Show in letter', 'employee-verification-document-authentication' ); ?>
                                 </label>
+                                <?php if ( ! empty( $cf['help'] ) ) : ?>
+                                    <p class="description" id="evda-cf-help-<?php echo esc_attr( $key ); ?>"><?php echo esc_html( (string) $cf['help'] ); ?></p>
+                                <?php endif; ?>
                             </td>
                         </tr>
                         <?php endforeach; ?>
@@ -774,7 +839,9 @@ class EVDA_Admin {
                 <?php else : ?>
                 <p class="evda-form-hint">
                     <?php esc_html_e( 'No custom fields defined yet.', 'employee-verification-document-authentication' ); ?>
-                    <a href="<?php echo esc_url( EVDA_Settings::url( 'advanced' ) ); ?>"><?php esc_html_e( 'Add them under Settings → Advanced.', 'employee-verification-document-authentication' ); ?></a>
+                    <?php if ( current_user_can( 'evda_manage_settings' ) ) : ?>
+                    <a href="<?php echo esc_url( EVDA_Settings::url( 'custom_fields', 'add' ) ); ?>"><?php esc_html_e( 'Add them under Settings → Custom Fields.', 'employee-verification-document-authentication' ); ?></a>
+                    <?php endif; ?>
                 </p>
                 <?php endif; ?>
 

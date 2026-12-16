@@ -45,6 +45,7 @@ class EVDA_Settings {
             'verification' => __( 'Verification', 'employee-verification-document-authentication' ),
             'letters'      => __( 'Letters', 'employee-verification-document-authentication' ),
             'id_cards'     => __( 'ID Cards', 'employee-verification-document-authentication' ),
+            'custom_fields' => __( 'Custom Fields', 'employee-verification-document-authentication' ),
             'email'        => __( 'Email', 'employee-verification-document-authentication' ),
             'advanced'     => __( 'Advanced', 'employee-verification-document-authentication' ),
             'tools'        => __( 'Tools', 'employee-verification-document-authentication' ),
@@ -129,8 +130,9 @@ class EVDA_Settings {
             'evda_email_subject_experience'   => array( 'email', 'sanitize_text_field' ),
             'evda_email_body_internship'      => array( 'email', array( __CLASS__, 'sanitize_html' ) ),
             'evda_email_body_experience'      => array( 'email', array( __CLASS__, 'sanitize_html' ) ),
+            // Custom Fields (own tab since 1.9.7; same option key as before, D8).
+            'evda_custom_field_defs'          => array( 'custom_fields', array( __CLASS__, 'sanitize_custom_fields' ) ),
             // Advanced.
-            'evda_custom_field_defs'          => array( 'advanced', array( __CLASS__, 'sanitize_custom_fields' ) ),
             'evda_delete_data_on_uninstall'   => array( 'advanced', array( __CLASS__, 'sanitize_flag' ) ),
             'evda_verification_log_days'      => array( 'advanced', array( __CLASS__, 'sanitize_log_days' ) ),
             'evda_privacy_erase_mode'         => array( 'advanced', array( __CLASS__, 'sanitize_erase_mode' ) ),
@@ -402,26 +404,303 @@ class EVDA_Settings {
         // returned by the first, so that format is accepted too (fixed in 1.9.0:
         // before, the very first save of custom fields stored an empty list).
         if ( ! isset( $value['label'] ) && ! isset( $value['key'] ) ) {
-            $pairs = array( 'label' => array(), 'key' => array() );
+            $pairs = array( 'label' => array(), 'key' => array(), 'help' => array() );
             foreach ( $value as $item ) {
                 if ( is_array( $item ) ) {
                     $pairs['label'][] = (string) ( $item['label'] ?? '' );
                     $pairs['key'][]   = (string) ( $item['key'] ?? '' );
+                    $pairs['help'][]  = (string) ( $item['help'] ?? '' );
                 }
             }
             $value = $pairs;
         }
         $labels = isset( $value['label'] ) ? (array) $value['label'] : array();
         $keys   = isset( $value['key'] ) ? (array) $value['key'] : array();
+        $helps  = isset( $value['help'] ) ? (array) $value['help'] : array();
         $defs   = array();
+        $seen   = array();
         foreach ( $labels as $i => $label ) {
             $label = sanitize_text_field( (string) $label );
             $key   = isset( $keys[ $i ] ) ? sanitize_key( (string) $keys[ $i ] ) : '';
-            if ( '' !== $label && '' !== $key ) {
-                $defs[] = array( 'label' => $label, 'key' => $key );
+            // A key can be used once: two fields with one key would share one stored value.
+            if ( '' === $label || '' === $key || isset( $seen[ $key ] ) ) {
+                continue;
             }
+            $seen[ $key ] = true;
+            $def          = array( 'label' => $label, 'key' => $key );
+            // Help text (1.9.7): optional, shown under the field on the employee screen.
+            $help = isset( $helps[ $i ] ) ? sanitize_text_field( (string) $helps[ $i ] ) : '';
+            if ( '' !== $help ) {
+                $def['help'] = $help;
+            }
+            $defs[] = $def;
         }
         return $defs;
+    }
+
+    // =========================================================================
+    // Custom Fields tab (1.9.7)
+    // =========================================================================
+
+    /**
+     * Field types offered in the field editor, slug => label.
+     *
+     * The free plugin stores every custom field as one line of text. An add-on can
+     * add types here; it then stores the chosen type itself (see
+     * custom_field_type_input_name()), because evda_custom_field_defs keeps only
+     * label, key and help text.
+     *
+     * @return array
+     */
+    public static function custom_field_types() {
+        /**
+         * Filters the field types offered in Settings > Custom Fields.
+         *
+         * @since 1.9.7
+         * @param array $types slug => label. Always contains "text".
+         */
+        $types = (array) apply_filters( 'evda_custom_field_types', array( 'text' => __( 'Text', 'employee-verification-document-authentication' ) ) );
+        $out   = array( 'text' => __( 'Text', 'employee-verification-document-authentication' ) );
+        foreach ( $types as $slug => $label ) {
+            $slug = sanitize_key( $slug );
+            if ( '' !== $slug ) {
+                $out[ $slug ] = (string) $label;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * Name of the form value that stores a field's type, with "%key%" standing for
+     * the field key, or '' when nothing stores it (free plugin alone: always text).
+     *
+     * @return string
+     */
+    public static function custom_field_type_input_name() {
+        /**
+         * Filters the name of the posted value that stores a custom field's type.
+         *
+         * @since 1.9.7
+         * @param string $name For example "my_addon_rules[%key%][type]". Empty = not stored.
+         */
+        return (string) apply_filters( 'evda_custom_field_type_input_name', '' );
+    }
+
+    /**
+     * Saved add-on values of one field, as posted form name => value.
+     *
+     * @param string $key Field key.
+     * @return array
+     */
+    public static function custom_field_values( $key ) {
+        /**
+         * Filters the add-on values kept with a custom field in the Custom Fields list.
+         *
+         * They are printed as hidden inputs in the field's row, loaded into the field
+         * editor when the field is edited and posted again when the tab is saved, so
+         * the option they belong to must be registered in the settings group
+         * "evda_settings_custom_fields".
+         *
+         * @since 1.9.7
+         * @param array  $values Form name => value, for example "my_addon_rules[salary][required]" => "1".
+         * @param string $key    Field key.
+         */
+        $values = (array) apply_filters( 'evda_custom_field_values', array(), $key );
+        $out    = array();
+        foreach ( $values as $name => $value ) {
+            if ( is_scalar( $value ) && '' !== (string) $name ) {
+                $out[ (string) $name ] = (string) $value;
+            }
+        }
+        return $out;
+    }
+
+    /**
+     * The Custom Fields tab: a list of fields with an editor card.
+     *
+     * Contract for add-ons (extra settings inside the field editor), printed on the
+     * action "evda_custom_field_editor":
+     * - a row is a ".evda-cf-editor__row" element; data-types="dropdown number"
+     *   shows it only for those types (values in hidden rows are not saved);
+     * - an input, select or textarea with class "evda-cf-prop" and
+     *   data-name="option[%key%][prop]" is saved with the field ("%key%" becomes
+     *   the field key); a checkbox is saved only when ticked;
+     * - data-badge="Label" on a checkbox shows that label in the list when ticked.
+     * Saved values come back through the filter "evda_custom_field_values".
+     *
+     * @param array $cf_defs Saved definitions.
+     */
+    public static function render_custom_fields_tab( $cf_defs ) {
+        $cf_defs   = is_array( $cf_defs ) ? $cf_defs : array();
+        $types     = self::custom_field_types();
+        $type_name = self::custom_field_type_input_name();
+        ?>
+        <div class="evda-cf" id="evda-cf">
+            <div class="evda-cf__head">
+                <h2 class="evda-cf__title"><?php esc_html_e( 'Custom employee fields', 'employee-verification-document-authentication' ); ?></h2>
+                <button type="button" class="button evda-cf__add" id="evda-cf-add"><?php esc_html_e( 'Add New Field', 'employee-verification-document-authentication' ); ?></button>
+            </div>
+            <p class="evda-cf__intro"><?php esc_html_e( 'Extra details you keep for every employee, such as a blood group, an emergency contact or a cost centre. They appear in the Add/Edit Employee form, in the employee CSV file (as cf_{key} columns), as details you can print on ID cards, and in letters through {custom_fields} when "Show in letter" is ticked for the employee.', 'employee-verification-document-authentication' ); ?></p>
+
+            <?php
+            /**
+             * Fires above the field list in Settings > Custom Fields.
+             *
+             * @since 1.9.7
+             */
+            do_action( 'evda_custom_fields_before' );
+            ?>
+
+            <div class="evda-cf-editor" id="evda-cf-editor" hidden>
+                <h3 class="evda-cf-editor__title" id="evda-cf-editor-title" data-add="<?php esc_attr_e( 'Add New Custom Field', 'employee-verification-document-authentication' ); ?>" data-edit="<?php esc_attr_e( 'Edit Custom Field', 'employee-verification-document-authentication' ); ?>"><?php esc_html_e( 'Add New Custom Field', 'employee-verification-document-authentication' ); ?></h3>
+                <div class="evda-cf-editor__error notice notice-error inline" id="evda-cf-error" role="alert" hidden><p></p></div>
+
+                <div class="evda-cf-editor__row">
+                    <label class="evda-cf-editor__label" for="evda-cf-f-label"><?php esc_html_e( 'Field Label', 'employee-verification-document-authentication' ); ?> <span class="evda-cf-req" aria-hidden="true">*</span></label>
+                    <div class="evda-cf-editor__control">
+                        <input type="text" id="evda-cf-f-label" class="regular-text" maxlength="100" autocomplete="off" aria-required="true">
+                        <p class="description"><?php esc_html_e( 'Shown on the employee screen and in letters, e.g. Blood Group.', 'employee-verification-document-authentication' ); ?></p>
+                    </div>
+                </div>
+
+                <div class="evda-cf-editor__row">
+                    <label class="evda-cf-editor__label" for="evda-cf-f-key"><?php esc_html_e( 'Field Key', 'employee-verification-document-authentication' ); ?> <span class="evda-cf-req" aria-hidden="true">*</span></label>
+                    <div class="evda-cf-editor__control">
+                        <input type="text" id="evda-cf-f-key" class="regular-text code" maxlength="60" autocomplete="off" spellcheck="false" aria-required="true" aria-describedby="evda-cf-key-help evda-cf-key-locked">
+                        <p class="description" id="evda-cf-key-help"><?php esc_html_e( 'Unique identifier: lowercase letters, numbers and underscores, e.g. blood_group. Filled in from the label; also the CSV column name (cf_blood_group).', 'employee-verification-document-authentication' ); ?></p>
+                        <p class="description evda-cf-editor__lock" id="evda-cf-key-locked" hidden><?php esc_html_e( 'The key of a saved field cannot be changed, because employee values are stored under it. To use another key, add a new field.', 'employee-verification-document-authentication' ); ?></p>
+                    </div>
+                </div>
+
+                <div class="evda-cf-editor__row">
+                    <label class="evda-cf-editor__label" for="evda-cf-f-type"><?php esc_html_e( 'Field Type', 'employee-verification-document-authentication' ); ?> <span class="evda-cf-req" aria-hidden="true">*</span></label>
+                    <div class="evda-cf-editor__control">
+                        <select id="evda-cf-f-type" class="evda-cf-prop"<?php echo '' !== $type_name ? ' data-name="' . esc_attr( $type_name ) . '"' : ''; ?>>
+                            <?php foreach ( $types as $slug => $label ) : ?>
+                                <option value="<?php echo esc_attr( $slug ); ?>"><?php echo esc_html( $label ); ?></option>
+                            <?php endforeach; ?>
+                        </select>
+                        <p class="description"><?php esc_html_e( 'How the value is entered on the employee screen. Text is a single line of text.', 'employee-verification-document-authentication' ); ?></p>
+                    </div>
+                </div>
+
+                <?php
+                /**
+                 * Fires inside the field editor, after the type, for add-on settings.
+                 * See EVDA_Settings::render_custom_fields_tab() for the markup contract.
+                 *
+                 * @since 1.9.7
+                 */
+                do_action( 'evda_custom_field_editor' );
+                ?>
+
+                <div class="evda-cf-editor__row">
+                    <label class="evda-cf-editor__label" for="evda-cf-f-help"><?php esc_html_e( 'Help Text', 'employee-verification-document-authentication' ); ?></label>
+                    <div class="evda-cf-editor__control">
+                        <input type="text" id="evda-cf-f-help" class="large-text" maxlength="200" autocomplete="off">
+                        <p class="description"><?php esc_html_e( 'Optional hint shown under the field on the employee screen.', 'employee-verification-document-authentication' ); ?></p>
+                    </div>
+                </div>
+
+                <div class="evda-cf-editor__actions">
+                    <button type="button" class="button button-primary" id="evda-cf-apply" data-add="<?php esc_attr_e( 'Add Field', 'employee-verification-document-authentication' ); ?>" data-edit="<?php esc_attr_e( 'Update Field', 'employee-verification-document-authentication' ); ?>"><?php esc_html_e( 'Add Field', 'employee-verification-document-authentication' ); ?></button>
+                    <button type="button" class="button" id="evda-cf-cancel"><?php esc_html_e( 'Cancel', 'employee-verification-document-authentication' ); ?></button>
+                    <span class="evda-cf-editor__note"><?php esc_html_e( 'The field is saved straight away.', 'employee-verification-document-authentication' ); ?></span>
+                </div>
+            </div>
+
+            <div class="notice notice-info inline evda-cf__empty" id="evda-cf-empty"<?php echo $cf_defs ? ' hidden' : ''; ?>>
+                <p><?php esc_html_e( 'No custom fields found. Click "Add New Field" to create your first custom field.', 'employee-verification-document-authentication' ); ?></p>
+            </div>
+
+            <table class="widefat evda-cf-list" id="evda-cf-list"<?php echo $cf_defs ? '' : ' hidden'; ?>>
+                <thead>
+                    <tr>
+                        <th class="evda-cf-list__order"><span class="screen-reader-text"><?php esc_html_e( 'Order', 'employee-verification-document-authentication' ); ?></span></th>
+                        <th class="evda-cf-list__field"><?php esc_html_e( 'Field', 'employee-verification-document-authentication' ); ?></th>
+                        <th class="evda-cf-list__type"><?php esc_html_e( 'Type', 'employee-verification-document-authentication' ); ?></th>
+                        <th class="evda-cf-list__rules"><?php esc_html_e( 'Details', 'employee-verification-document-authentication' ); ?></th>
+                        <th class="evda-cf-list__actions"><span class="screen-reader-text"><?php esc_html_e( 'Actions', 'employee-verification-document-authentication' ); ?></span></th>
+                    </tr>
+                </thead>
+                <tbody id="evda-cf-rows">
+                    <?php foreach ( $cf_defs as $cf ) : ?>
+                        <?php
+                        if ( ! is_array( $cf ) || empty( $cf['key'] ) ) {
+                            continue;
+                        }
+                        $key    = (string) $cf['key'];
+                        $values = self::custom_field_values( $key );
+                        $type   = 'text';
+                        if ( '' !== $type_name ) {
+                            $stored = $values[ str_replace( '%key%', $key, $type_name ) ] ?? 'text';
+                            $type   = isset( $types[ $stored ] ) ? $stored : 'text';
+                        }
+                        self::custom_field_row( $key, (string) ( $cf['label'] ?? $key ), (string) ( $cf['help'] ?? '' ), $types[ $type ], $values, true );
+                        ?>
+                    <?php endforeach; ?>
+                </tbody>
+            </table>
+            <p class="evda-cf__hint" id="evda-cf-sort-hint"<?php echo count( $cf_defs ) > 1 ? '' : ' hidden'; ?>><?php esc_html_e( 'Drag the handle (or use the arrows) to change the order of the fields on the employee screen, then click Save Changes.', 'employee-verification-document-authentication' ); ?></p>
+            <div class="notice notice-warning inline evda-cf__dirty" id="evda-cf-dirty" hidden><p><?php esc_html_e( 'You have unsaved changes to the order of the fields. Click Save Changes to keep them.', 'employee-verification-document-authentication' ); ?></p></div>
+
+            <template id="evda-cf-row-template">
+                <?php self::custom_field_row( '', '', '', $types['text'], array(), false ); ?>
+            </template>
+
+            <?php
+            /**
+             * Fires below the field list in Settings > Custom Fields.
+             *
+             * @since 1.9.7
+             */
+            do_action( 'evda_custom_fields_after' );
+            ?>
+        </div>
+        <?php
+    }
+
+    /**
+     * One row of the Custom Fields list, with the hidden inputs that are saved.
+     *
+     * @param string $key       Field key ('' in the row template).
+     * @param string $label     Field label.
+     * @param string $help      Help text.
+     * @param string $type      Type label.
+     * @param array  $values    Add-on values, name => value.
+     * @param bool   $saved     True for a field that is already saved (its key is locked).
+     */
+    private static function custom_field_row( $key, $label, $help, $type, $values, $saved ) {
+        ?>
+        <tr class="evda-cf-item" data-key="<?php echo esc_attr( $key ); ?>" data-saved="<?php echo $saved ? '1' : '0'; ?>">
+            <td class="evda-cf-list__order">
+                <span class="evda-cf-handle dashicons dashicons-menu" aria-hidden="true" title="<?php esc_attr_e( 'Drag to reorder', 'employee-verification-document-authentication' ); ?>"></span>
+                <span class="evda-cf-move">
+                    <button type="button" class="button-link evda-cf-up" aria-label="<?php esc_attr_e( 'Move up', 'employee-verification-document-authentication' ); ?>"><span class="dashicons dashicons-arrow-up-alt2" aria-hidden="true"></span></button>
+                    <button type="button" class="button-link evda-cf-down" aria-label="<?php esc_attr_e( 'Move down', 'employee-verification-document-authentication' ); ?>"><span class="dashicons dashicons-arrow-down-alt2" aria-hidden="true"></span></button>
+                </span>
+            </td>
+            <td class="evda-cf-list__field">
+                <strong class="evda-cf-item__label"><?php echo esc_html( $label ); ?></strong>
+                <code class="evda-cf-item__key"><?php echo esc_html( $key ); ?></code>
+                <span class="evda-cf-item__help"><?php echo esc_html( $help ); ?></span>
+                <input type="hidden" class="evda-cf-in-label" name="evda_custom_field_defs[label][]" value="<?php echo esc_attr( $label ); ?>">
+                <input type="hidden" class="evda-cf-in-key" name="evda_custom_field_defs[key][]" value="<?php echo esc_attr( $key ); ?>">
+                <input type="hidden" class="evda-cf-in-help" name="evda_custom_field_defs[help][]" value="<?php echo esc_attr( $help ); ?>">
+                <span class="evda-cf-item__props">
+                    <?php foreach ( $values as $name => $value ) : ?>
+                        <input type="hidden" name="<?php echo esc_attr( $name ); ?>" value="<?php echo esc_attr( $value ); ?>">
+                    <?php endforeach; ?>
+                </span>
+            </td>
+            <td class="evda-cf-list__type"><span class="evda-cf-type"><?php echo esc_html( $type ); ?></span></td>
+            <td class="evda-cf-list__rules"><span class="evda-cf-badges"></span></td>
+            <td class="evda-cf-list__actions">
+                <button type="button" class="button button-small evda-cf-edit"><?php esc_html_e( 'Edit', 'employee-verification-document-authentication' ); ?></button>
+                <button type="button" class="button button-small button-link-delete evda-cf-delete"><?php esc_html_e( 'Delete', 'employee-verification-document-authentication' ); ?></button>
+            </td>
+        </tr>
+        <?php
     }
 
     public static function sanitize_log_days( $value ) {
@@ -1226,27 +1505,16 @@ class EVDA_Settings {
             </table>
 <?php
                             break;
+                        case 'custom_fields':
+                            self::render_custom_fields_tab( $cf_defs );
+                            break;
                         case 'advanced':
                             ?>
-            <h2><?php esc_html_e( 'Custom employee fields', 'employee-verification-document-authentication' ); ?></h2>
-            <p><?php esc_html_e( 'Define extra fields for every employee\'s profile. After saving, they appear in the Add/Edit Employee form. Toggle "Show in letter" per employee to include them in generated letters via {custom_fields}.', 'employee-verification-document-authentication' ); ?></p>
-            <table class="widefat evda-cf-table-sm">
-                <thead><tr><th><?php esc_html_e( 'Field Label', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Field Key', 'employee-verification-document-authentication' ); ?> <small><?php esc_html_e( '(no spaces)', 'employee-verification-document-authentication' ); ?></small></th><th></th></tr></thead>
-                <tbody id="ev-cf-rows">
-                    <?php foreach ($cf_defs as $cf) : ?>
-                    <tr class="ev-cf-row">
-                        <td><input type="text" name="evda_custom_field_defs[label][]" value="<?php echo esc_attr($cf['label']); ?>" class="regular-text" placeholder="e.g. Salary"></td>
-                        <td><input type="text" name="evda_custom_field_defs[key][]"   value="<?php echo esc_attr($cf['key']); ?>"   class="regular-text" placeholder="e.g. salary"></td>
-                        <td><button type="button" class="button ev-cf-remove">🗑</button></td>
-                    </tr>
-                    <?php endforeach; ?>
-                </tbody>
-            </table>
-            <button type="button" class="button evda-cf-add-btn" id="ev-cf-add">➕ <?php esc_html_e( 'Add Custom Field', 'employee-verification-document-authentication' ); ?></button>
-            <p class="description">
-                <?php esc_html_e( 'Examples: LinkedIn URL / linkedin | Salary / salary | Reference / reference', 'employee-verification-document-authentication' ); ?>
+            <p class="evda-cf-moved">
+                <?php esc_html_e( 'Custom employee fields have moved to their own tab.', 'employee-verification-document-authentication' ); ?>
+                <a href="<?php echo esc_url( self::url( 'custom_fields' ) ); ?>"><?php esc_html_e( 'Open Custom Fields', 'employee-verification-document-authentication' ); ?></a>
             </p>
-            <h2 class="evda-section-mt"><?php esc_html_e( 'Privacy', 'employee-verification-document-authentication' ); ?></h2>
+            <h2><?php esc_html_e( 'Privacy', 'employee-verification-document-authentication' ); ?></h2>
                 <table class="form-table">
                     <tr>
                         <th><label for="evda-verification-log-days"><?php esc_html_e( 'Keep public verification log for', 'employee-verification-document-authentication' ); ?></label></th>

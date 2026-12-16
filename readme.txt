@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.9.6
+Stable tag:        1.9.8
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -90,7 +90,7 @@ If your organisation writes letters about its people, and people ask "is this le
 
 **Employee records**
 
-* Unlimited employees, with photo, dates, status, national ID, date of birth and your own custom fields.
+* Unlimited employees, with photo, dates, status, national ID, date of birth and your own custom fields (Settings > Custom Fields).
 * Search, filter by department and status, export to CSV and import from CSV (with a preview before existing employees are updated).
 * Deleting an employee who has letters archives them instead, so their letters stay verifiable.
 
@@ -209,6 +209,19 @@ The plugin sends email through `wp_mail()`, like the rest of WordPress. If email
 This plugin does not connect to any external service. QR codes are generated on your own server (since 1.5.0). The Pro screen links to the developer's website, but nothing is loaded from it.
 
 == Changelog ==
+
+= 1.9.8 (December 5, 2026) =
+* Improvement: The Employee Verify menu has a fixed, logical order: Employee Verify, Employees, Documents, Email Log, Activity Log, Import Letters, Settings (with the Pro add-on: Requests and Bulk Issue after Activity Log, Import Employees after Import Letters, then PDF Files, Analytics, Companies and Integrations before Settings, and Backups and Pro Licence at the end).
+* For developers: filter `evda_admin_menu_order` (list of page slugs). Pages not in the list are shown after the listed ones.
+* No database or settings change. Page addresses are unchanged.
+
+= 1.9.7 (December 3, 2026) =
+* New: Settings > Custom Fields, a tab of its own for custom employee fields (moved from Settings > Advanced). Fields are listed with their key and type; "Add New Field" opens an editor with Field Label, Field Key (filled in from the label), Field Type and an optional Help Text shown under the field on the employee screen. Adding, editing or deleting a field saves it at once.
+* New: Change the order of the fields by dragging them (or with the arrow buttons); the employee screen follows that order.
+* Improvement: The key of a saved field can no longer be changed by accident, because employee values are stored under it. Two fields can no longer share one key.
+* Improvement: Deleting a field asks for confirmation and explains what happens to values already entered.
+* For developers: filters `evda_custom_field_types`, `evda_custom_field_type_input_name` and `evda_custom_field_values`, actions `evda_custom_field_editor`, `evda_custom_fields_before` and `evda_custom_fields_after`, so add-ons can add field types and settings to the same editor.
+* Unchanged: the option `evda_custom_field_defs` keeps its name and format (a field may now also carry help text), so existing fields, employee values, CSV columns, ID card details and letters stay exactly as they were. No database change.
 
 = 1.9.6 (December 3, 2026) =
 * New: Blocks "Document Verification" and "Employee Verification" for the block editor, with a live preview and two options: show the search form, and which details the result shows. A note in the block settings tells you when the page is not the one chosen as the verification page in Settings.
@@ -497,6 +510,12 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.9.8 =
+Reorders the Employee Verify menu. Page addresses, data and settings are unchanged.
+
+= 1.9.7 =
+Custom employee fields have their own tab now: Settings > Custom Fields, with a new field editor, help text and drag-and-drop order. Your existing fields and values are kept unchanged. If you use the Pro add-on, update it to 2.7.0 to edit field types in the same tab. No database change.
 
 = 1.9.6 =
 New block editor blocks and Elementor widgets for the two verification forms, and the plugin now works in WordPress Playground (Live Preview). Shortcodes unchanged. No database or settings change.

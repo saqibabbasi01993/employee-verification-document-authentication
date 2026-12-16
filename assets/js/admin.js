@@ -565,22 +565,6 @@
     });
 
     // =========================================================================
-    // Custom field rows (Settings page)
-    // =========================================================================
-    $(document).on('click', '#ev-cf-add', function () {
-        $('#ev-cf-rows').append(
-            '<tr class="ev-cf-row">' +
-            '<td><input type="text" name="evda_custom_field_defs[label][]" class="regular-text" placeholder="' + evdaEsc( __( 'Field Label', 'employee-verification-document-authentication' ) ) + '"></td>' +
-            '<td><input type="text" name="evda_custom_field_defs[key][]" class="regular-text" placeholder="field_key"></td>' +
-            '<td><button type="button" class="button ev-cf-remove">' + evdaEsc( __( 'Remove', 'employee-verification-document-authentication' ) ) + '</button></td>' +
-            '</tr>'
-        );
-    });
-    $(document).on('click', '.ev-cf-remove', function () {
-        $(this).closest('tr').remove();
-    });
-
-    // =========================================================================
     // Color picker sync (letter styling & email colors)
     // Uses data-target and data-color-name attributes - no inline oninput handlers
     // =========================================================================

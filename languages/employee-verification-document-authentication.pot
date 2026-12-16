@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.9.6\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.8\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5296,4 +5296,148 @@ msgstr ""
 #: blocks/employee-verification/block.json
 msgctxt "block keyword"
 msgid "lookup"
+msgstr ""
+
+#: admin/class-evda-settings.php:462
+msgid "Text"
+msgstr ""
+
+#: admin/class-evda-settings.php:541
+msgid "Add New Field"
+msgstr ""
+
+#: admin/class-evda-settings.php:543
+msgid "Extra details you keep for every employee, such as a blood group, an emergency contact or a cost centre. They appear in the Add/Edit Employee form, in the employee CSV file (as cf_{key} columns), as details you can print on ID cards, and in letters through {custom_fields} when \"Show in letter\" is ticked for the employee."
+msgstr ""
+
+#: admin/class-evda-settings.php:555
+msgid "Add New Custom Field"
+msgstr ""
+
+#: admin/class-evda-settings.php:555
+msgid "Edit Custom Field"
+msgstr ""
+
+#: admin/class-evda-settings.php:562
+msgid "Shown on the employee screen and in letters, e.g. Blood Group."
+msgstr ""
+
+#: admin/class-evda-settings.php:570
+msgid "Unique identifier: lowercase letters, numbers and underscores, e.g. blood_group. Filled in from the label; also the CSV column name (cf_blood_group)."
+msgstr ""
+
+#: admin/class-evda-settings.php:571
+msgid "The key of a saved field cannot be changed, because employee values are stored under it. To use another key, add a new field."
+msgstr ""
+
+#: admin/class-evda-settings.php:576
+msgid "Field Type"
+msgstr ""
+
+#: admin/class-evda-settings.php:583
+msgid "How the value is entered on the employee screen. Text is a single line of text."
+msgstr ""
+
+#: admin/class-evda-settings.php:598
+msgid "Help Text"
+msgstr ""
+
+#: admin/class-evda-settings.php:601
+msgid "Optional hint shown under the field on the employee screen."
+msgstr ""
+
+#: admin/class-evda-settings.php:606
+msgid "Update Field"
+msgstr ""
+
+#: admin/class-evda-settings.php:608
+msgid "The field is saved straight away."
+msgstr ""
+
+#: admin/class-evda-settings.php:613
+msgid "No custom fields found. Click \"Add New Field\" to create your first custom field."
+msgstr ""
+
+#: admin/class-evda-settings.php:619
+msgid "Order"
+msgstr ""
+
+#: admin/class-evda-settings.php:620
+msgid "Field"
+msgstr ""
+
+#: admin/class-evda-settings.php:644
+msgid "Drag the handle (or use the arrows) to change the order of the fields on the employee screen, then click Save Changes."
+msgstr ""
+
+#: admin/class-evda-settings.php:645
+msgid "You have unsaved changes to the order of the fields. Click Save Changes to keep them."
+msgstr ""
+
+#: admin/class-evda-settings.php:677
+msgid "Drag to reorder"
+msgstr ""
+
+#: admin/class-evda-settings.php:679
+msgid "Move up"
+msgstr ""
+
+#: admin/class-evda-settings.php:680
+msgid "Move down"
+msgstr ""
+
+#: admin/class-evda-settings.php:1514
+msgid "Custom employee fields have moved to their own tab."
+msgstr ""
+
+#: admin/class-evda-settings.php:1515
+msgid "Open Custom Fields"
+msgstr ""
+
+#: admin/class-ev-admin.php:787
+msgid "Add them under Settings → Custom Fields."
+msgstr ""
+
+#: admin/class-ev-admin.php:1570
+msgid "Dear Recipient,\n\nThis is a <strong>test email</strong> from the Employee Verification plugin on %s.\n\nIf you received this email, your mail configuration is working correctly and your email colors are displaying as expected.\n\nBest regards,"
+msgstr ""
+
+#: includes/class-evda-id-card.php:975
+msgid "The issue date and reference number are always printed on the back. Custom employee fields (for example a blood group or emergency contact) are added under Settings > Custom Fields. Think twice before printing a date of birth or ID number on a card that is worn in public."
+msgstr ""
+
+#: assets/js/custom-fields.js:108
+msgid "Help text"
+msgstr ""
+
+#: assets/js/custom-fields.js:190
+msgid "Please enter a field label."
+msgstr ""
+
+#: assets/js/custom-fields.js:194
+msgid "Please enter a field key."
+msgstr ""
+
+#: assets/js/custom-fields.js:198
+msgid "The field key can only contain lowercase letters, numbers and underscores."
+msgstr ""
+
+#: assets/js/custom-fields.js:209
+msgid "Another field already uses the key \"%s\". Each field needs its own key."
+msgstr ""
+
+#: assets/js/custom-fields.js:215
+msgid "Please check the highlighted value."
+msgstr ""
+
+#: assets/js/custom-fields.js:317
+msgid "Delete the field \"%s\"?"
+msgstr ""
+
+#: assets/js/custom-fields.js:318
+msgid "It disappears from the employee form, the CSV file and the ID card choices. Values already entered stay in each employee's record until that employee is saved again, and letters with fixed content never change."
+msgstr ""
+
+#: assets/js/custom-fields.js:370
+msgid "You have unsaved changes."
 msgstr ""

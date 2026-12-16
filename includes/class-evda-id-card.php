@@ -131,7 +131,7 @@ class EVDA_ID_Card {
 
     /**
      * Details that can be printed on the card: key => label.
-     * Custom employee fields (Settings > Advanced) are offered as cf_{key}.
+     * Custom employee fields (Settings > Custom Fields) are offered as cf_{key}.
      */
     public static function field_choices() {
         $choices = array(
@@ -972,7 +972,7 @@ class EVDA_ID_Card {
                         <label style="display:inline-block;min-width:180px;margin:4px 0;"><input type="checkbox" name="evda_id_card_back_fields[]" value="<?php echo esc_attr( $key ); ?>" <?php checked( in_array( $key, $back, true ) ); ?>> <?php echo esc_html( $label ); ?></label>
                     <?php endforeach; ?>
                     <input type="hidden" name="evda_id_card_back_fields[]" value="">
-                    <p class="description"><?php esc_html_e( 'The issue date and reference number are always printed on the back. Custom employee fields (for example a blood group or emergency contact) are added under Settings > Advanced. Think twice before printing a date of birth or ID number on a card that is worn in public.', 'employee-verification-document-authentication' ); ?></p>
+                    <p class="description"><?php esc_html_e( 'The issue date and reference number are always printed on the back. Custom employee fields (for example a blood group or emergency contact) are added under Settings > Custom Fields. Think twice before printing a date of birth or ID number on a card that is worn in public.', 'employee-verification-document-authentication' ); ?></p>
                 </td>
             </tr>
             <tr>
