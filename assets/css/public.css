@@ -211,3 +211,7 @@ body.evda-standalone { margin: 0; padding: 24px 16px; background: #f0f2f5; font-
     .evda-form { display: none; }
     .evda-result { border-color: #000000; }
 }
+
+/* 1.9.6: note shown only to editors (block editor and Elementor) when a form is set to print nothing. */
+.evda-editor-note { padding: 12px 16px; border: 1px dashed #c3c4c7; border-radius: 4px; color: #50575e; }
+.evda-editor-note p { margin: 0; }

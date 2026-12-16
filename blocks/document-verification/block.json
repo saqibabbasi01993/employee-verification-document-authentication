@@ -1,0 +1,22 @@
+{
+	"$schema": "https://schemas.wp.org/trunk/block.json",
+	"apiVersion": 3,
+	"name": "evda/document-verification",
+	"title": "Document Verification",
+	"category": "widgets",
+	"icon": "yes-alt",
+	"description": "Lets visitors check a letter or ID card by its verification ID or reference number. QR codes open the result here.",
+	"keywords": [ "verification", "verify", "letter", "certificate", "qr" ],
+	"textdomain": "employee-verification-document-authentication",
+	"attributes": {
+		"showForm": { "type": "boolean", "default": true },
+		"fields": { "type": "array", "default": [], "items": { "type": "string" } }
+	},
+	"supports": {
+		"html": false,
+		"align": [ "wide", "full" ]
+	},
+	"editorScript": "evda-blocks",
+	"editorStyle": "evda-blocks-editor",
+	"style": "evda-public"
+}

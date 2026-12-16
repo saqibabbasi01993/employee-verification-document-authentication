@@ -363,6 +363,36 @@ class EVDA_Database {
 
 
     /**
+     * Whether WordPress runs on SQLite (the SQLite Database Integration drop-in, used
+     * by WordPress Playground and the WordPress.org Live Preview). 1.9.6.
+     *
+     * @return bool
+     */
+    public static function is_sqlite() {
+        global $wpdb;
+        return ( defined( 'DB_ENGINE' ) && 'sqlite' === DB_ENGINE )
+            || ( defined( 'DATABASE_TYPE' ) && 'sqlite' === DATABASE_TYPE )
+            || ( class_exists( 'WP_SQLite_DB' ) && $wpdb instanceof WP_SQLite_DB );
+    }
+
+    /**
+     * ON condition joining letters (alias d) to employees (alias e) by Employee ID.
+     *
+     * MySQL / MariaDB: the expression used since 1.6.0, unchanged, which compares
+     * both columns as utf8mb4_unicode_ci so tables with different collations still
+     * join. SQLite has no such collation (Playground showed "no such collation
+     * sequence"), so there the columns are compared directly.
+     *
+     * @return string SQL, no user input.
+     */
+    public static function employee_join_on() {
+        if ( self::is_sqlite() ) {
+            return 'd.employee_id = e.employee_id';
+        }
+        return 'CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci';
+    }
+
+    /**
      * Returns a validated, escaped table name.
      * Ensures only our own plugin tables can be used in queries.
      *

@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.9.5\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.6\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -2563,7 +2563,7 @@ msgstr ""
 #: admin/class-evda-settings.php:1319
 #: admin/class-evda-settings.php:1328
 #, php-format
-msgid "Page containing the %s shortcode."
+msgid "Page containing the %s shortcode, or the matching block or Elementor widget."
 msgstr ""
 
 #: admin/class-evda-settings.php:1323
@@ -5180,4 +5180,120 @@ msgstr ""
 
 #: admin/class-evda-pro-promo.php
 msgid "Rate this plugin"
+msgstr ""
+
+#: includes/class-evda-blocks.php:88
+msgid "Document verification (search form hidden). Visitors who open a verification link or scan a QR code see the result here."
+msgstr ""
+
+#: includes/class-evda-blocks.php:90
+msgid "Employee verification (search form hidden). A result appears here only for searches sent from an employee verification form on another page."
+msgstr ""
+
+#: includes/elementor/class-evda-elementor-widgets.php:30
+msgid "Verification form"
+msgstr ""
+
+#: includes/elementor/class-evda-elementor-widgets.php:35
+msgid "Show the search form"
+msgstr ""
+
+#: includes/elementor/class-evda-elementor-widgets.php:44
+msgid "Details to show"
+msgstr ""
+
+#: includes/elementor/class-evda-elementor-widgets.php:50
+msgid "Leave empty to show every detail allowed in Employee Verify > Settings > Verification. You can hide details here, never show more than the settings allow."
+msgstr ""
+
+#: includes/elementor/class-evda-elementor-widgets.php:55
+msgid "Headings, button texts and colours follow the plugin settings. Choose this page in Employee Verify > Settings > General so verification links and QR codes open it."
+msgstr ""
+
+#: assets/js/blocks.js:67
+msgid "Verification links and QR codes open the page chosen in Employee Verify > Settings > General, not this one. Choose this page there if visitors should land here."
+msgstr ""
+
+#: assets/js/blocks.js:68
+msgid "No verification page is chosen yet. Choose this page in Employee Verify > Settings > General so verification links and QR codes open it."
+msgstr ""
+
+#: assets/js/blocks.js:70
+msgid "Open settings"
+msgstr ""
+
+#: assets/js/blocks.js:103
+msgid "Tick nothing to show every detail allowed in Employee Verify > Settings > Verification. You can hide details here, never show more than the settings allow."
+msgstr ""
+
+#: assets/js/blocks.js:155
+msgid "Off: only the result is shown, for visitors who arrive by a verification link or QR code."
+msgstr ""
+
+#: assets/js/blocks.js:162
+msgid "Off: only the result is shown, for searches sent here from an employee verification form on another page."
+msgstr ""
+
+#: admin/class-ev-admin.php:146
+msgid "Block editor: add the \"Document Verification\" or \"Employee Verification\" block. Elementor: drag in the widget of the same name. Both have the same two options as the shortcodes."
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block title"
+msgid "Document Verification"
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block description"
+msgid "Lets visitors check a letter or ID card by its verification ID or reference number. QR codes open the result here."
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block keyword"
+msgid "verification"
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block keyword"
+msgid "verify"
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block keyword"
+msgid "letter"
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block keyword"
+msgid "certificate"
+msgstr ""
+
+#: blocks/document-verification/block.json
+msgctxt "block keyword"
+msgid "qr"
+msgstr ""
+
+#: blocks/employee-verification/block.json
+msgctxt "block title"
+msgid "Employee Verification"
+msgstr ""
+
+#: blocks/employee-verification/block.json
+msgctxt "block description"
+msgid "Lets visitors confirm that a person works or worked for your organisation."
+msgstr ""
+
+#: blocks/employee-verification/block.json
+msgctxt "block keyword"
+msgid "employee"
+msgstr ""
+
+#: blocks/employee-verification/block.json
+msgctxt "block keyword"
+msgid "staff"
+msgstr ""
+
+#: blocks/employee-verification/block.json
+msgctxt "block keyword"
+msgid "lookup"
 msgstr ""

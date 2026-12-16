@@ -20,12 +20,13 @@ class EVDA_Import {
         global $wpdb;
         $table     = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
         $emp_table = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+        $join      = esc_sql( EVDA_Database::employee_join_on() ); // Fixed SQL, no user input: see EVDA_Database::employee_join_on().
 
         // Fetch manually imported docs. Table names are whitelisted via validate_table() + esc_sql().
         // No user-supplied values in this query, so no prepare() args are needed.
         $manual_docs = $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            "SELECT d.*, e.full_name FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci WHERE d.is_manual = 1 ORDER BY d.created_at DESC LIMIT 50"
+            "SELECT d.*, e.full_name FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON {$join} WHERE d.is_manual = 1 ORDER BY d.created_at DESC LIMIT 50"
         );
         ?>
         <div class="wrap ev-admin-wrap">

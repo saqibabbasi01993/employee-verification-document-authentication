@@ -146,11 +146,12 @@ class EVDA_Shortcodes {
         exit;
     }
 
-    /** Registers the public stylesheet; loads it only on pages that use a shortcode (1.7.0). */
+    /** Registers the public stylesheet; loads it only on pages that use a shortcode (1.7.0) or block (1.9.6). */
     public function enqueue() {
         wp_register_style( 'evda-public', EVDA_PLUGIN_URL . 'assets/css/public.css', array(), evda_asset_version( 'assets/css/public.css' ) );
         $post = is_singular() ? get_post() : null;
-        if ( $post && ( has_shortcode( $post->post_content, 'evda_document_verification' ) || has_shortcode( $post->post_content, 'evda_employee_verification' ) ) ) {
+        if ( $post && ( has_shortcode( $post->post_content, 'evda_document_verification' ) || has_shortcode( $post->post_content, 'evda_employee_verification' )
+            || has_block( 'evda/document-verification', $post ) || has_block( 'evda/employee-verification', $post ) ) ) {
             wp_enqueue_style( 'evda-public' );
         }
     }

@@ -1320,7 +1320,7 @@ class EVDA_Settings {
                         <?php wp_dropdown_pages(array('name'=>'evda_employee_verification_page','selected'=>absint($emp_page_id),'show_option_none'=>esc_html__( 'Select a page', 'employee-verification-document-authentication' ),'option_none_value'=>0)); ?>
                         <p class="description"><?php
                         /* translators: %s: shortcode */
-                        printf( esc_html__( 'Page containing the %s shortcode.', 'employee-verification-document-authentication' ), '<code>[evda_employee_verification]</code>' ); ?></p>
+                        printf( esc_html__( 'Page containing the %s shortcode, or the matching block or Elementor widget.', 'employee-verification-document-authentication' ), '<code>[evda_employee_verification]</code>' ); ?></p>
                     </td>
                 </tr>
                 <tr>
@@ -1329,7 +1329,7 @@ class EVDA_Settings {
                         <?php wp_dropdown_pages(array('name'=>'evda_document_verification_page','selected'=>absint($doc_page_id),'show_option_none'=>esc_html__( 'Select a page', 'employee-verification-document-authentication' ),'option_none_value'=>0)); ?>
                         <p class="description"><?php
                         /* translators: %s: shortcode */
-                        printf( esc_html__( 'Page containing the %s shortcode.', 'employee-verification-document-authentication' ), '<code>[evda_document_verification]</code>' ); ?></p>
+                        printf( esc_html__( 'Page containing the %s shortcode, or the matching block or Elementor widget.', 'employee-verification-document-authentication' ), '<code>[evda_document_verification]</code>' ); ?></p>
                     </td>
                 </tr>
             </table>

@@ -143,6 +143,7 @@ class EVDA_Admin {
                     <tr><td><code>fields="type,issue_date,status"</code></td><td><?php esc_html_e( 'Optional on both: show only these details in the result. Document details: type, reference, employee_name, position, department, issue_date, leaving_date, expiry, verification_id, status. Employee details: photo, employee_id, position, department, joining_date, leaving_date, status. Details switched off in Settings stay hidden.', 'employee-verification-document-authentication' ); ?></td></tr>
                 </tbody>
             </table>
+            <p class="description"><?php esc_html_e( 'Block editor: add the "Document Verification" or "Employee Verification" block. Elementor: drag in the widget of the same name. Both have the same two options as the shortcodes.', 'employee-verification-document-authentication' ); ?></p>
             <p class="description"><?php esc_html_e( 'To change the layout of the public pages, copy a file from the plugin\'s templates folder to yourtheme/evda/ and edit the copy.', 'employee-verification-document-authentication' ); ?></p>
         </div>
         <?php

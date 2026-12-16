@@ -114,9 +114,10 @@ class EVDA_Document {
         global $wpdb;
         $table     = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
         $emp_table = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+        $join      = esc_sql( EVDA_Database::employee_join_on() ); // Fixed SQL, no user input: see EVDA_Database::employee_join_on().
         return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             $wpdb->prepare(
-                "SELECT d.*, e.full_name, e.position, e.department FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci ORDER BY d.created_at DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+                "SELECT d.*, e.full_name, e.position, e.department FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON {$join} ORDER BY d.created_at DESC LIMIT %d OFFSET %d", // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
                 $limit, $offset
             )
         );
@@ -132,6 +133,7 @@ class EVDA_Document {
         global $wpdb;
         $table     = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
         $emp_table = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+        $join      = esc_sql( EVDA_Database::employee_join_on() ); // Fixed SQL, no user input: see EVDA_Database::employee_join_on().
 
         $search     = trim( (string) ( $args['search'] ?? '' ) );
         $like       = '' === $search ? '' : '%' . $wpdb->esc_like( $search ) . '%';
@@ -165,7 +167,7 @@ class EVDA_Document {
         // limit and offset), which the placeholder-count sniff cannot count.
         // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared,WordPress.DB.PreparedSQLPlaceholders.ReplacementsWrongNumber
         $rows = $wpdb->get_results( $wpdb->prepare(
-            "SELECT d.*, e.full_name, e.position, e.department FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci
+            "SELECT d.*, e.full_name, e.position, e.department FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON {$join}
              WHERE ( %s = '' OR d.verification_id = %s OR d.reference_no = %s OR e.full_name LIKE %s )
                AND ( %s = '' OR d.document_type = %s )
                AND ( %s = '' OR ( %s = 'valid' AND d.status = 'valid' AND d.is_valid = 1 ) OR ( %s = 'revoked' AND ( d.status = 'revoked' OR ( d.status = 'valid' AND d.is_valid = 0 ) ) ) OR ( %s NOT IN ('valid','revoked') AND d.status = %s ) )
@@ -189,7 +191,7 @@ class EVDA_Document {
         $error = (string) $wpdb->last_error;
 
         $total = (int) $wpdb->get_var( $wpdb->prepare(
-            "SELECT COUNT(*) FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci
+            "SELECT COUNT(*) FROM `{$table}` d LEFT JOIN `{$emp_table}` e ON {$join}
              WHERE ( %s = '' OR d.verification_id = %s OR d.reference_no = %s OR e.full_name LIKE %s )
                AND ( %s = '' OR d.document_type = %s )
                AND ( %s = '' OR ( %s = 'valid' AND d.status = 'valid' AND d.is_valid = 1 ) OR ( %s = 'revoked' AND ( d.status = 'revoked' OR ( d.status = 'valid' AND d.is_valid = 0 ) ) ) OR ( %s NOT IN ('valid','revoked') AND d.status = %s ) )
@@ -875,8 +877,9 @@ class EVDA_Document {
         $scope = evda_department_sql_param( evda_user_departments() );
         if ( '' !== $scope ) {
             $emp_table = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+            $join      = esc_sql( EVDA_Database::employee_join_on() ); // Fixed SQL, no user input: see EVDA_Database::employee_join_on().
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` d INNER JOIN `{$emp_table}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci WHERE d.status = 'valid' AND d.is_valid = 1 AND d.expires_at IS NOT NULL AND d.expires_at >= %s AND d.expires_at <= %s AND LOCATE( CONCAT( %s, e.department, %s ), %s ) > 0", $today, $until, EVDA_Employee::SEP, EVDA_Employee::SEP, $scope ) );
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` d INNER JOIN `{$emp_table}` e ON {$join} WHERE d.status = 'valid' AND d.is_valid = 1 AND d.expires_at IS NOT NULL AND d.expires_at >= %s AND d.expires_at <= %s AND LOCATE( CONCAT( %s, e.department, %s ), %s ) > 0", $today, $until, EVDA_Employee::SEP, EVDA_Employee::SEP, $scope ) );
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$table}` WHERE status = 'valid' AND is_valid = 1 AND expires_at IS NOT NULL AND expires_at >= %s AND expires_at <= %s", $today, $until ) );

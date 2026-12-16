@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.9.5
+Stable tag:        1.9.6
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -13,6 +13,10 @@ Issue HR letters with a QR code that banks, embassies and employers scan to conf
 == Description ==
 
 **Every experience letter and salary certificate you issue can be checked in seconds, by anyone, on your own website.**
+
+https://www.youtube.com/watch?v=oHoEu-4RVug
+
+Watch the 5-minute walkthrough on YouTube: [Employee Verification & Document Authentication – full walkthrough](https://www.youtube.com/watch?v=oHoEu-4RVug)
 
 Fake and edited HR letters are more common than most organisations realise. When a bank reviews a loan, an embassy checks a visa file or a company hires someone new, they all need to know one thing: *did your organisation really issue this letter?* Today that usually means an email or a phone call to your HR team, and someone has to stop what they're doing to answer it.
 
@@ -59,6 +63,7 @@ If your organisation writes letters about its people, and people ask "is this le
 
 * `[evda_document_verification]` checks a letter by its verification ID or reference number. QR codes open this page with the ID already filled in.
 * `[evda_employee_verification]` lets visitors confirm that someone worked for you, by employee ID, name or national ID number. You decide which search fields are allowed and which details are shown, or turn this lookup off completely.
+* **Block editor and Elementor:** add the "Document Verification" or "Employee Verification" block, or drag in the Elementor widget of the same name. Both show a live preview and have the same options as the shortcodes (hide the search form, choose the details shown).
 * A clear result: Valid, Expired, Revoked, Replaced or Not found, shown with your logo, the issue date and the expiry date.
 * Protection against abuse: a limit on lookups per visitor, exact-name search by default, and an optional second detail (date of birth, joining date or the last 4 digits of the national ID) before an employee is shown.
 * Optional short links such as `/verify/ID/`. Older links keep working.
@@ -127,7 +132,7 @@ The plugin works with the WordPress privacy tools: **Tools > Export Personal Dat
 
 1. In your WordPress dashboard, go to **Plugins > Add New**, search for "Employee Verification & Document Authentication", then click **Install Now** and **Activate**. (You can also upload the ZIP file under **Plugins > Add New > Upload Plugin**.)
 2. Open **Employee Verify**. A short checklist on the dashboard walks you through the first steps:
-   * **Create the verification pages.** One click creates a "Document Verification" and an "Employee Verification" page with the right shortcodes and selects them in Settings. You can also make the pages yourself with `[evda_document_verification]` and `[evda_employee_verification]` and select them under **Settings > General**.
+   * **Create the verification pages.** One click creates a "Document Verification" and an "Employee Verification" page with the right shortcodes and selects them in Settings. You can also make the pages yourself with the shortcodes `[evda_document_verification]` and `[evda_employee_verification]`, the blocks of the same name, or the Elementor widgets, and select them under **Settings > General**.
    * **Upload your logo** under **Settings > General**.
    * **Add your first employee** under **Employees**.
    * **Issue your first letter** from the letter buttons next to the employee. The checklist also links to a preview with sample data.
@@ -136,6 +141,9 @@ The plugin works with the WordPress privacy tools: **Tools > Export Personal Dat
 The checklist can be dismissed at any time. The database tables are created when you activate the plugin.
 
 == Frequently Asked Questions ==
+
+= Can I use the block editor or Elementor instead of shortcodes? =
+Yes. In the block editor, add the "Document Verification" or "Employee Verification" block (search for "verification"). In Elementor 3.5 or later, search the widget panel for "verification" and drag in the widget. Both show the same form as the shortcodes and have the same two options: show or hide the search form, and which details the result shows. Remember to choose the page under **Settings > General** so verification links and QR codes open it. Existing shortcodes keep working, and a shortcode block can be turned into the new block with "Transform".
 
 = How do I issue an employee ID card? =
 Click **Generate** in the **ID Card** column on the **Employees** screen. The card gets its own verification ID and QR code and is emailed to the employee when they have an email address. **View / Print** opens both sides of the card, sized like a bank card (54 × 85.6 mm), ready to print on an A4 or US Letter sheet and cut out, or on a card printer. Choose the heading, colours, the details printed on each side, the text on the back and how long cards are valid under **Settings > ID Cards**. A lost card is replaced with **Reissue**: the old card then shows as replaced when it is scanned.
@@ -201,6 +209,16 @@ The plugin sends email through `wp_mail()`, like the rest of WordPress. If email
 This plugin does not connect to any external service. QR codes are generated on your own server (since 1.5.0). The Pro screen links to the developer's website, but nothing is loaded from it.
 
 == Changelog ==
+
+= 1.9.6 (December 3, 2026) =
+* New: Blocks "Document Verification" and "Employee Verification" for the block editor, with a live preview and two options: show the search form, and which details the result shows. A note in the block settings tells you when the page is not the one chosen as the verification page in Settings.
+* New: Elementor widgets "Document Verification" and "Employee Verification" (Elementor 3.5 or later), with the same options. Elementor's own Advanced tab (spacing, background, visibility) works on them.
+* New: Existing shortcode blocks can be transformed into the new blocks, and back.
+* The blocks use block API version 3, so they work in the WordPress 7.0+ editor, which shows the page content in an iframe.
+* The blocks and widgets print exactly what the shortcodes print, so verification links, QR codes, settings and add-on output (such as the Pro PDF file check) work the same. The shortcodes are unchanged.
+* Fixed: The plugin now works on SQLite, which WordPress Playground and the WordPress.org Live Preview use. The Documents list, dashboard counts, Import Letters list, an upgrade step and reference numbers used MySQL-only SQL there and failed ("no such collation sequence"). Sites on MySQL or MariaDB run exactly the same queries as before.
+* Readme: a 5-minute walkthrough video on the plugin page.
+* No database or settings change.
 
 = 1.9.5 (December 3, 2026) =
 * Fixed: On the Email Log screen the Sent and Failed badges held an emoji that WordPress shows as a second coloured box inside the badge, so each status looked doubled. They are now plain badges like the ones on the Documents list, and never break onto two lines.
@@ -479,6 +497,9 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.9.6 =
+New block editor blocks and Elementor widgets for the two verification forms, and the plugin now works in WordPress Playground (Live Preview). Shortcodes unchanged. No database or settings change.
 
 = 1.9.5 =
 Admin display fixes: Email Log status badges and the page margin boxes. No database or settings change.

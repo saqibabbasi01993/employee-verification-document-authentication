@@ -166,6 +166,9 @@ class EVDA_Reference {
         if ( ! $table ) {
             return 0;
         }
+        if ( EVDA_Database::is_sqlite() ) {
+            return self::next_number_sqlite( $key );
+        }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
         $ok = $wpdb->query( $wpdb->prepare( "INSERT INTO `{$table}` (counter_key, value) VALUES (%s, LAST_INSERT_ID(1)) ON DUPLICATE KEY UPDATE value = LAST_INSERT_ID(value + 1)", $key ) );
         if ( false === $ok ) {
@@ -173,6 +176,36 @@ class EVDA_Reference {
         }
         // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         return (int) $wpdb->get_var( 'SELECT LAST_INSERT_ID()' );
+    }
+
+    /**
+     * Counter for SQLite (WordPress Playground, Live Preview), which has no
+     * LAST_INSERT_ID( expr ). SQLite lets one connection write at a time, so
+     * increment-then-read is safe there. 1.9.6.
+     *
+     * @param string $key Counter key.
+     * @return int 0 on failure.
+     */
+    private static function next_number_sqlite( $key ) {
+        global $wpdb;
+        $table = esc_sql( EVDA_Database::validate_table( EVDA_Database::counters_table() ) );
+        if ( ! $table ) {
+            return 0;
+        }
+        // phpcs:disable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $updated = $wpdb->query( $wpdb->prepare( "UPDATE `{$table}` SET value = value + 1 WHERE counter_key = %s", $key ) );
+        if ( false === $updated ) {
+            return 0;
+        }
+        if ( 0 === (int) $updated ) {
+            $ok = $wpdb->query( $wpdb->prepare( "INSERT INTO `{$table}` (counter_key, value) VALUES (%s, 1)", $key ) );
+            if ( false === $ok ) {
+                return 0;
+            }
+        }
+        $value = $wpdb->get_var( $wpdb->prepare( "SELECT value FROM `{$table}` WHERE counter_key = %s", $key ) );
+        // phpcs:enable WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        return (int) $value;
     }
 
     /** True when a reference number is already used by a document. */

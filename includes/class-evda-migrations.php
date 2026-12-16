@@ -159,6 +159,7 @@ class EVDA_Migrations {
         $start = microtime( true );
         $docs  = esc_sql( EVDA_Database::validate_table( EVDA_Database::documents_table() ) );
         $emps  = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+        $join  = esc_sql( EVDA_Database::employee_join_on() ); // Fixed SQL, no user input: see EVDA_Database::employee_join_on().
 
         // 1. status from is_valid.
         do {
@@ -172,7 +173,7 @@ class EVDA_Migrations {
         // 2. employee_ref from the Employee ID text.
         do {
             // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT d.id AS doc_id, e.id AS emp_id FROM `{$docs}` d INNER JOIN `{$emps}` e ON CONVERT( d.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci = CONVERT( e.employee_id USING utf8mb4 ) COLLATE utf8mb4_unicode_ci WHERE d.employee_ref IS NULL ORDER BY d.id ASC LIMIT %d", self::BATCH ) );
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT d.id AS doc_id, e.id AS emp_id FROM `{$docs}` d INNER JOIN `{$emps}` e ON {$join} WHERE d.employee_ref IS NULL ORDER BY d.id ASC LIMIT %d", self::BATCH ) );
             if ( ! is_array( $rows ) ) {
                 break;
             }
