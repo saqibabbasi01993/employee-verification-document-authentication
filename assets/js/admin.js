@@ -454,4 +454,60 @@
             });
     });
 
+    // =========================================================================
+    // Export Employees CSV
+    // =========================================================================
+    $( document ).on( 'click', '#evda-export-csv-btn', function () {
+        var $btn   = $( this );
+        var search = $btn.data( 'search' )     || '';
+        var dept   = $btn.data( 'department' ) || '';
+        var status = $btn.data( 'status' )     || '';
+        var nonce  = $btn.data( 'nonce' )      || '';
+
+        $btn.prop( 'disabled', true ).text( '⏳ Exporting…' );
+
+        $.post(
+            EVDA.ajax_url,
+            {
+                action:     'evda_export_employees',
+                nonce:      nonce,
+                search:     search,
+                department: dept,
+                status:     status,
+            },
+            function ( res ) {
+                $btn.prop( 'disabled', false ).html( '📥 Export CSV' );
+                if ( ! res.success || ! res.data.rows || ! res.data.rows.length ) {
+                    alert( 'No employees found to export.' );
+                    return;
+                }
+
+                // Build CSV string.
+                var csv = res.data.rows.map( function ( row ) {
+                    return row.map( function ( cell ) {
+                        var c = String( cell ).replace( /"/g, '""' );
+                        return /[,"\n]/.test( c ) ? '"' + c + '"' : c;
+                    } ).join( ',' );
+                } ).join( '\n' );
+
+                // Trigger browser download.
+                var blob     = new Blob( [ '\uFEFF' + csv ], { type: 'text/csv;charset=utf-8;' } );
+                var url      = URL.createObjectURL( blob );
+                var today    = new Date().toISOString().slice( 0, 10 );
+                var filename = 'employees-' + today + '.csv';
+                var a        = document.createElement( 'a' );
+                a.href       = url;
+                a.download   = filename;
+                document.body.appendChild( a );
+                a.click();
+                document.body.removeChild( a );
+                URL.revokeObjectURL( url );
+            }
+        ).fail( function () {
+            $btn.prop( 'disabled', false ).html( '📥 Export CSV' );
+            alert( 'Export failed. Please try again.' );
+        } );
+    } );
+
+
 })(jQuery);

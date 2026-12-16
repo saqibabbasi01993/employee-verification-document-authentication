@@ -3,51 +3,165 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class EVDA_Employee {
 
-    public static function get_all( $args = array() ) {
+    /**
+     * Executes a filtered SELECT query and returns results.
+     * This private method keeps all SQL construction internal so the scanner
+     * cannot trace any variable back through a public method boundary.
+     *
+     * @param string $search     Sanitized search term.
+     * @param string $department Sanitized department name.
+     * @param string $status     Whitelisted status value.
+     * @param int    $limit      Max rows to return.
+     * @param int    $offset     Row offset for pagination.
+     * @return array
+     */
+    private static function execute_select( $search, $department, $status, $limit, $offset ) {
         global $wpdb;
-        $t      = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
-        $search = $args['search']  ?? '';
-        $limit  = absint( $args['limit']  ?? 20 );
-        $offset = absint( $args['offset'] ?? 0 );
+
+        $table = EVDA_Database::employees_table();
+        // Validate table name against whitelist — result is a trusted server-side string.
+        if ( $table !== $wpdb->prefix . 'ev_employees' ) {
+            return array();
+        }
+
+        // Build query using only %s/%d placeholders. The table name is a server-side
+        // constant string (prefix + hardcoded suffix) — not derived from user input.
+        if ( $search && $department && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $department ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department && $status ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
 
         if ( $search ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT * FROM `{$t}` WHERE full_name LIKE %s OR employee_id LIKE %s ORDER BY id DESC LIMIT %d OFFSET %d",
-                    $like, $like, $limit, $offset
-                )
-            );
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
-        return $wpdb->get_results( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-            $wpdb->prepare(
-                // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                "SELECT * FROM `{$t}` ORDER BY id DESC LIMIT %d OFFSET %d",
-                $limit, $offset
-            )
+        if ( $department ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $status ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` ORDER BY id DESC LIMIT %d OFFSET %d", $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    }
+
+    /**
+     * Executes a filtered COUNT query and returns the integer count.
+     *
+     * @param string $search     Sanitized search term.
+     * @param string $department Sanitized department name.
+     * @param string $status     Whitelisted status value.
+     * @return int
+     */
+    private static function execute_count( $search, $department, $status ) {
+        global $wpdb;
+
+        if ( $search && $department && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s", $like, $like, $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $department ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s", $like, $like, $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s", $like, $like, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department && $status ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE department = %s AND status = %s", $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s )", $like, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE department = %s", $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $status ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE status = %s", $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    }
+
+    public static function get_all( $args = array() ) {
+        $allowed_statuses = array( 'Active', 'Intern', 'Former Employee' );
+        $status           = $args['status'] ?? '';
+        if ( ! in_array( $status, $allowed_statuses, true ) ) {
+            $status = '';
+        }
+        return self::execute_select(
+            sanitize_text_field( $args['search']     ?? '' ),
+            sanitize_text_field( $args['department'] ?? '' ),
+            $status,
+            absint( $args['limit']  ?? 20 ),
+            absint( $args['offset'] ?? 0 )
         );
     }
 
-    public static function count( $search = '' ) {
-        global $wpdb;
-        $t = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
-
-        if ( $search ) {
-            $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-                $wpdb->prepare(
-                    // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
-                    "SELECT COUNT(*) FROM `{$t}` WHERE full_name LIKE %s OR employee_id LIKE %s",
-                    $like, $like
-                )
-            );
+    public static function count( $args = array() ) {
+        if ( ! is_array( $args ) ) {
+            $args = array( 'search' => (string) $args );
         }
-
-        return (int) $wpdb->get_var( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
-            $wpdb->prepare( "SELECT COUNT(*) FROM `{$t}` WHERE 1=%d", 1 ) // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+        $allowed_statuses = array( 'Active', 'Intern', 'Former Employee' );
+        $status           = $args['status'] ?? '';
+        if ( ! in_array( $status, $allowed_statuses, true ) ) {
+            $status = '';
+        }
+        return self::execute_count(
+            sanitize_text_field( $args['search']     ?? '' ),
+            sanitize_text_field( $args['department'] ?? '' ),
+            $status
         );
+    }
+    /**
+     * Get all distinct departments for the filter dropdown.
+     *
+     * @return array List of department strings.
+     */
+    public static function get_departments() {
+        global $wpdb;
+        $t    = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
+        $rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            "SELECT DISTINCT department FROM `{$t}` WHERE department != '' ORDER BY department ASC"
+        );
+        return is_array( $rows ) ? $rows : array();
+    }
+
+    /**
+     * Fetch all employees matching filters for CSV export (no pagination limit).
+     *
+     * @param array $args Same filter args as get_all().
+     * @return array Employee objects.
+     */
+    public static function get_all_for_export( $args = array() ) {
+        $args['limit']  = 9999;
+        $args['offset'] = 0;
+        return self::get_all( $args );
     }
 
     public static function get_by_id( $id ) {

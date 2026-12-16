@@ -16,7 +16,8 @@ class EVDA_Admin {
         add_action( 'admin_notices',                array( $this, 'db_admin_notice' ) );
         add_action( 'wp_ajax_evda_repair_tables',     array( $this, 'ajax_repair_tables' ) );
         add_action( 'wp_ajax_evda_run_migration',      array( $this, 'ajax_run_migration' ) );
-        add_action( 'wp_ajax_evda_patch_old_letters', array( $this, 'ajax_patch_old_letters' ) );
+        add_action( 'wp_ajax_evda_patch_old_letters',    array( $this, 'ajax_patch_old_letters' ) );
+        add_action( 'wp_ajax_evda_export_employees',    array( $this, 'ajax_export_employees' ) );
     }
 
     public function register_menus() {
@@ -150,37 +151,120 @@ class EVDA_Admin {
     }
 
     private function render_employee_list() {
-        // phpcs:disable WordPress.Security.NonceVerification.Recommended
-        $search  = isset( $_GET['s'] ) ? sanitize_text_field( wp_unslash( $_GET['s'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only search param
-        $paged   = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1; // phpcs:ignore WordPress.Security.NonceVerification.Recommended -- read-only pagination param
-        // phpcs:enable WordPress.Security.NonceVerification.Recommended
-        $per_page = 20;
-        $offset  = ( $paged - 1 ) * $per_page;
-        $employees = EVDA_Employee::get_all( array( 'search' => $search, 'limit' => $per_page, 'offset' => $offset ) );
-        $total     = EVDA_Employee::count( $search );
+        // All GET params are read-only display/filter values — no state change occurs.
+        $search     = isset( $_GET['s'] )          ? sanitize_text_field( wp_unslash( $_GET['s'] ) )          : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $paged      = isset( $_GET['paged'] )      ? max( 1, absint( $_GET['paged'] ) )                       : 1;  // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $department = isset( $_GET['department'] ) ? sanitize_text_field( wp_unslash( $_GET['department'] ) ) : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+        $status     = isset( $_GET['status'] )     ? sanitize_text_field( wp_unslash( $_GET['status'] ) )     : ''; // phpcs:ignore WordPress.Security.NonceVerification.Recommended
+
+        $allowed_statuses = array( 'Active', 'Intern', 'Former Employee' );
+        if ( ! in_array( $status, $allowed_statuses, true ) ) {
+            $status = '';
+        }
+
+        $per_page  = 20;
+        $offset    = ( $paged - 1 ) * $per_page;
+        $filter    = array( 'search' => $search, 'department' => $department, 'status' => $status );
+        $employees = EVDA_Employee::get_all( array_merge( $filter, array( 'limit' => $per_page, 'offset' => $offset ) ) );
+        $total     = EVDA_Employee::count( $filter );
         $pages     = ceil( $total / $per_page );
+        $depts     = EVDA_Employee::get_departments();
         ?>
         <div class="wrap ev-admin-wrap">
-            <h1 class="wp-heading-inline">Employees</h1>
-            <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=evda-employees&action=add' ), 'evda_add_employee' ) ); ?>" class="page-title-action">Add New</a>
+            <h1 class="wp-heading-inline"><?php esc_html_e( 'Employees', 'employee-verification-document-authentication' ); ?></h1>
+            <a href="<?php echo esc_url( wp_nonce_url( admin_url( 'admin.php?page=evda-employees&action=add' ), 'evda_add_employee' ) ); ?>" class="page-title-action"><?php esc_html_e( 'Add New', 'employee-verification-document-authentication' ); ?></a>
             <hr class="wp-header-end">
 
-            <!-- CSV Import -->
-            <div class="ev-csv-import">
-                <strong>Bulk Import CSV:</strong>
-                <input type="file" id="ev-csv-file" accept=".csv">
-                <button class="button" id="ev-import-csv-btn">Import CSV</button>
-                <span id="ev-import-result"></span>
-                <small class="evda-csv-hint">CSV headers: employee_id, full_name, position, department, joining_date, intern_start, intern_end, status</small>
+            <!-- ── Filter & Tools Bar ── -->
+            <div class="evda-toolbar">
+
+                <!-- Search + Filters form (GET — read-only, no nonce needed) -->
+                <form method="GET" class="evda-filter-form">
+                    <input type="hidden" name="page" value="evda-employees">
+
+                    <input type="text"
+                           name="s"
+                           value="<?php echo esc_attr( $search ); ?>"
+                           placeholder="<?php esc_attr_e( 'Search name or ID…', 'employee-verification-document-authentication' ); ?>"
+                           class="evda-filter-input">
+
+                    <select name="department" class="evda-filter-select">
+                        <option value=""><?php esc_html_e( 'All Departments', 'employee-verification-document-authentication' ); ?></option>
+                        <?php foreach ( $depts as $dept ) : ?>
+                            <option value="<?php echo esc_attr( $dept ); ?>" <?php selected( $department, $dept ); ?>>
+                                <?php echo esc_html( $dept ); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <select name="status" class="evda-filter-select">
+                        <option value=""><?php esc_html_e( 'All Statuses', 'employee-verification-document-authentication' ); ?></option>
+                        <?php foreach ( array( 'Active', 'Intern', 'Former Employee' ) as $st ) : ?>
+                            <option value="<?php echo esc_attr( $st ); ?>" <?php selected( $status, $st ); ?>>
+                                <?php echo esc_html( $st ); ?>
+                            </option>
+                        <?php endforeach; ?>
+                    </select>
+
+                    <button type="submit" class="button evda-filter-btn">
+                        🔍 <?php esc_html_e( 'Filter', 'employee-verification-document-authentication' ); ?>
+                    </button>
+
+                    <?php if ( $search || $department || $status ) : ?>
+                        <a href="<?php echo esc_url( admin_url( 'admin.php?page=evda-employees' ) ); ?>" class="button evda-filter-reset">
+                            ✕ <?php esc_html_e( 'Clear', 'employee-verification-document-authentication' ); ?>
+                        </a>
+                    <?php endif; ?>
+                </form>
+
+                <!-- Right-side tools -->
+                <div class="evda-toolbar-tools">
+
+                    <!-- Export CSV -->
+                    <button id="evda-export-csv-btn" class="button evda-export-btn"
+                            data-search="<?php echo esc_attr( $search ); ?>"
+                            data-department="<?php echo esc_attr( $department ); ?>"
+                            data-status="<?php echo esc_attr( $status ); ?>"
+                            data-nonce="<?php echo esc_attr( wp_create_nonce( 'evda_export_employees' ) ); ?>">
+                        📥 <?php esc_html_e( 'Export CSV', 'employee-verification-document-authentication' ); ?>
+                    </button>
+
+                    <!-- Bulk Import CSV -->
+                    <div class="evda-import-inline">
+                        <input type="file" id="ev-csv-file" accept=".csv" class="evda-import-file-input">
+                        <button class="button evda-import-btn" id="ev-import-csv-btn">
+                            📤 <?php esc_html_e( 'Import CSV', 'employee-verification-document-authentication' ); ?>
+                        </button>
+                        <span id="ev-import-result" class="evda-import-result-msg"></span>
+                    </div>
+                </div>
             </div>
 
-            <form method="GET">
-                <input type="hidden" name="page" value="evda-employees">
-                <p class="search-box">
-                    <input type="text" name="s" value="<?php echo esc_attr( $search ); ?>" placeholder="Search employees…">
-                    <button type="submit" class="button">Search</button>
-                </p>
-            </form>
+            <!-- Active filter badges -->
+            <?php if ( $search || $department || $status ) : ?>
+            <div class="evda-active-filters">
+                <span class="evda-filter-label"><?php esc_html_e( 'Filtering by:', 'employee-verification-document-authentication' ); ?></span>
+                <?php if ( $search ) : ?>
+                    <span class="evda-filter-badge">🔍 <?php echo esc_html( $search ); ?></span>
+                <?php endif; ?>
+                <?php if ( $department ) : ?>
+                    <span class="evda-filter-badge">🏢 <?php echo esc_html( $department ); ?></span>
+                <?php endif; ?>
+                <?php if ( $status ) : ?>
+                    <span class="evda-filter-badge evda-filter-badge--status evda-status-<?php echo esc_attr( strtolower( str_replace( ' ', '-', $status ) ) ); ?>">
+                        <?php echo esc_html( $status ); ?>
+                    </span>
+                <?php endif; ?>
+                <span class="evda-filter-count"><?php
+                /* translators: %d = number of employees matching the current filter */
+                printf( esc_html__( '%d employee(s) found', 'employee-verification-document-authentication' ), absint( $total ) ); ?></span>
+            </div>
+            <?php endif; ?>
+
+            <!-- Import hint -->
+            <p class="evda-import-hint">
+                <small><?php esc_html_e( 'CSV Import headers: employee_id, full_name, position, department, joining_date, intern_start, intern_end, status', 'employee-verification-document-authentication' ); ?></small>
+            </p>
 
             <table class="widefat ev-table-list">
                 <thead>
@@ -280,7 +364,12 @@ class EVDA_Admin {
                 <div class="tablenav-pages">
                     <?php
                     echo wp_kses_post( paginate_links( array(
-                        'base'    => add_query_arg( 'paged', '%#%' ),
+                        'base'    => add_query_arg( array(
+                            'paged'      => '%#%',
+                            's'          => $search,
+                            'department' => $department,
+                            'status'     => $status,
+                        ) ),
                         'format'  => '',
                         'current' => $paged,
                         'total'   => $pages,
@@ -1424,6 +1513,73 @@ class EVDA_Admin {
             'employees'  => $emp_count,
             'documents'  => $doc_count,
         ) );
+    }
+
+    /**
+     * AJAX handler: export employees as CSV respecting active filters.
+     * Security: nonce + manage_options capability required.
+     */
+    public function ajax_export_employees() {
+        check_ajax_referer( 'evda_export_employees', 'nonce' );
+        if ( ! current_user_can( 'manage_options' ) ) {
+            wp_send_json_error( esc_html__( 'Unauthorized.', 'employee-verification-document-authentication' ) );
+        }
+
+        // Sanitize filter args from POST.
+        // phpcs:disable WordPress.Security.NonceVerification.Missing -- nonce verified above
+        $search     = isset( $_POST['search'] )     ? sanitize_text_field( wp_unslash( $_POST['search'] ) )     : '';
+        $department = isset( $_POST['department'] ) ? sanitize_text_field( wp_unslash( $_POST['department'] ) ) : '';
+        $status     = isset( $_POST['status'] )     ? sanitize_text_field( wp_unslash( $_POST['status'] ) )     : '';
+        // phpcs:enable WordPress.Security.NonceVerification.Missing
+
+        // Whitelist status.
+        $allowed_statuses = array( 'Active', 'Intern', 'Former Employee' );
+        if ( ! in_array( $status, $allowed_statuses, true ) ) {
+            $status = '';
+        }
+
+        $employees = EVDA_Employee::get_all_for_export( array(
+            'search'     => $search,
+            'department' => $department,
+            'status'     => $status,
+        ) );
+
+        // Build CSV rows.
+        $rows   = array();
+        $rows[] = array(
+            __( 'Employee ID',  'employee-verification-document-authentication' ),
+            __( 'Full Name',    'employee-verification-document-authentication' ),
+            __( 'Father Name',  'employee-verification-document-authentication' ),
+            __( 'CNIC',         'employee-verification-document-authentication' ),
+            __( 'Email',        'employee-verification-document-authentication' ),
+            __( 'Position',     'employee-verification-document-authentication' ),
+            __( 'Department',   'employee-verification-document-authentication' ),
+            __( 'Status',       'employee-verification-document-authentication' ),
+            __( 'Joining Date', 'employee-verification-document-authentication' ),
+            __( 'Leaving Date', 'employee-verification-document-authentication' ),
+            __( 'Intern Start', 'employee-verification-document-authentication' ),
+            __( 'Intern End',   'employee-verification-document-authentication' ),
+        );
+
+        foreach ( $employees as $emp ) {
+            $rows[] = array(
+                $emp->employee_id  ?? '',
+                $emp->full_name    ?? '',
+                $emp->father_name  ?? '',
+                $emp->cnic         ?? '',
+                $emp->email        ?? '',
+                $emp->position     ?? '',
+                $emp->department   ?? '',
+                $emp->status       ?? '',
+                $emp->joining_date ?? '',
+                $emp->leaving_date ?? '',
+                $emp->intern_start ?? '',
+                $emp->intern_end   ?? '',
+            );
+        }
+
+        // Return as JSON — JS will handle the download.
+        wp_send_json_success( array( 'rows' => $rows ) );
     }
 
     public function ajax_repair_tables() {

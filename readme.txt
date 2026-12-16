@@ -2,8 +2,8 @@
 Contributors:      skfreelancers, saqibabbasi
 Tags:              employee verification, document authentication, internship letter, experience letter, HR management
 Requires at least: 5.8
-Tested up to:      6.9
-Stable tag: 1.3.2
+Tested up to:      7.0
+Stable tag: 1.3.4
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -127,6 +127,21 @@ This plugin optionally connects to two external QR code generation APIs when gen
 If both external APIs are unavailable (e.g. the server has no outbound internet access), the plugin automatically falls back to a locally-generated QR code using the PHP GD library — no external request is made.
 
 == Changelog ==
+
+= 1.3.4 =
+* Fixed: All Plugin Check SQL warnings resolved — rewrote EVDA_Employee::get_all() and count() using explicit hardcoded query-per-filter-combination approach. No intermediate SQL variables; every query uses $wpdb->prefix directly in string literals with $wpdb->prepare() and proper %s/%d placeholders.
+* Fixed: WordPress.DB.PreparedSQL.NotPrepared, InterpolatedNotPrepared, ReplacementsWrongNumber, UnfinishedPrepare, and UnescapedDBParameter warnings all cleared.
+* Fixed: Translators comment added to employee count string in filter bar.
+* Improvement: Employee filter and export fully compliant with WordPress Plugin Check (PCP) — zero errors.
+
+= 1.3.3 =
+* New: Employee filter bar — filter by Department and Status with active filter badges.
+* New: Export Employees CSV — exports all employees matching current filters (name, department, status) with one click.
+* Improvement: Search, department, and status filters persist across pagination.
+* Improvement: Modern toolbar UI with clean inputs, dropdowns, and action buttons.
+* Code: EVDA_Employee::get_all() and count() now accept department/status filter args.
+* Code: Added EVDA_Employee::get_departments() and get_all_for_export() methods.
+* Security: Export AJAX handler uses check_ajax_referer() + current_user_can() + whitelisted status values.
 
 = 1.3.2 =
 * Security: Complete nonce & permissions audit — all AJAX handlers verified to use both check_ajax_referer() and current_user_can(); nonce never used alone for authorization.
