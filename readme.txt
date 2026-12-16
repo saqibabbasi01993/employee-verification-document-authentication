@@ -1,9 +1,9 @@
 === Employee Verification & Document Authentication ===
 Contributors:      skfreelancers, saqibabbasi
-Tags:              employee verification, document verification, HR letters, experience letter, qr code
+Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.1
-Stable tag:        1.9.2
+Stable tag:        1.9.3
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -202,15 +202,24 @@ This plugin does not connect to any external service. QR codes are generated on 
 
 == Changelog ==
 
-= 1.9.2 =
+= 1.9.3 (November 27, 2026) =
+* Changed: Admin screens now use the full width of the browser window instead of stopping at 1200px. Forms and notes inside them keep their own comfortable reading widths.
+* Readme: changelog entries now show the date of each build (added where the date is known).
+* New: On the Plugins screen, a "Go Pro" link next to Deactivate opens the Pro add-on page (hidden while the Pro add-on is active), and five stars after "View details" open the WordPress.org review form.
+* Changed: The Pro page link now goes to https://skfreelancers.com/evda-pro/.
+* Developer: filter `evda_review_url` (address the stars open).
+* Readme: tags updated to ones the WordPress.org directory lists (qr code, document verification, certificate verification, employee, hr).
+* No database or settings change. Letters, letter links, QR codes and verification pages are unchanged.
+
+= 1.9.2 (November 24, 2026) =
 * Developer: filter `evda_letter_design` (lay a letter out in another design; receives every part of the letter) and action `evda_letter_settings` (fields at the top of Settings > Letters). The Pro add-on 2.6.0 uses them for four more letter designs.
 * No visible change without the Pro add-on: letters, letter links and verification pages are unchanged. No database change.
 
-= 1.9.1 =
+= 1.9.1 (November 24, 2026) =
 * Developer: hooks for add-on ID card designs: filters `evda_id_card_design` (draw the card in another design and size) and `evda_id_card_toolbar` (extra controls on the card page), action `evda_id_card_settings` (fields in Settings > ID Cards), and `EVDA_ID_Card::context()` (everything a card prints). The Pro add-on 2.5.0 uses them for four more card designs.
 * No visible change without the Pro add-on: ID cards, letters and verification pages are unchanged. No database change.
 
-= 1.9.0 =
+= 1.9.0 (November 24, 2026) =
 * New: Employee ID cards. A new "ID Card" column on the Employees screen (after Status) issues a corporate photo ID card for an employee or intern: organisation logo and name, photo, name, position, Employee ID, chosen details, "valid until" date and a QR code on the front; details, terms, return address and signature on the back.
 * New: The card's QR code works exactly like a letter's: it opens your verification page, which shows whether the card is valid, expired, revoked or replaced, and (switchable) the photo on the card.
 * New: Cards print from the browser at the exact card size (54 × 85.6 mm): both sides on an A4 or US Letter sheet with cutting lines, or one side per page for a card printer.
@@ -221,13 +230,13 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Developer: document type `evda_id_card` (class `EVDA_ID_Card`), filters `evda_id_card_content`, `evda_id_card_html` and `evda_id_card_cell_actions`. `evda_issue_document( $employee_id, 'evda_id_card' )` issues a card.
 * No database change. Letters, letter links, QR codes, verification pages and emails are unchanged.
 
-= 1.8.6 =
+= 1.8.6 (November 19, 2026) =
 * Changed: Bulk actions are now part of the Pro add-on. The free plugin issues, revokes, freezes and emails letters one at a time, from the letter buttons on the Employees screen and the row actions on the Documents screen. With the Pro add-on, the Employees screen has the "Issue letter" bulk action and the Documents screen has Revoke, Freeze content, Email again and Export to CSV for many letters at once.
 * New: "Email again" row action on the Documents screen, so a letter can be emailed to the employee again without bulk actions.
 * Developer: new filters `evda_employee_bulk_actions` and `evda_document_bulk_actions`, and actions `evda_employees_bulk_bar`, `evda_employees_list_after`, `evda_documents_tablenav` and `evda_documents_screen_load`, so add-ons can add bulk actions to both lists. The checkbox columns appear only when an add-on adds an action. `evda_bulk_issue_limit()` and its filter stay.
 * No database or settings change. Letters, links, QR codes, verification pages and emails are unchanged.
 
-= 1.8.5 =
+= 1.8.5 (November 19, 2026) =
 * Tools: restore also accepts compressed backup files (.json.gz), such as the automatic backups made by the Pro add-on. Existing .json backups restore as before.
 * Tools: backups no longer include the Pro add-on's licence key or signing certificate. Everything else is unchanged and older backups still restore.
 * Developer: `EVDA_Backup::write( $handle )` writes the backup file to any stream (used by the Pro add-on's scheduled backups). New filters `evda_backup_skip_options` (settings left out of backups), `evda_backup_sections` (add-ons add their own data to the backup file), `evda_backup_restore_section` and `evda_backup_restore_message` (add-ons restore their data), and action `evda_tools_after`. Unknown parts of a backup file are ignored when no add-on handles them.
@@ -251,7 +260,7 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Developer: new filter `evda_letter_signature_html` to replace the signature block of a letter, and new action `evda_document_result_actions` inside the result buttons of the document verification page. They are used by the Pro add-on (several signatories, PDF download button). Nothing changes on sites that do not use them.
 * Note for theme overrides: if you copied `verification-document.php` into your theme, add the `evda_document_result_actions` line from the plugin's copy to show add-on buttons there.
 
-= 1.8.0 =
+= 1.8.0 (November 18, 2026) =
 * New: Visual template editor (the WordPress editor) for letter templates, with a placeholder picker. Templates you save with the new editor use paragraph formatting; templates you have not re-saved print exactly as before.
 * New: Preview any letter type with sample data, including unsaved changes, from Settings > Letters and from the letter type editor.
 * New: Page margins in millimetres for letters (Settings > Letters > Layout). Left empty, letters keep their current layout.
@@ -265,7 +274,7 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Developer: Add-on settings tabs (`evda_settings_tabs`) now register their options in the group `evda_settings_{slug}` and print fields on `evda_settings_tab_{slug}`. `evda_settings_saved` receives the tab slug. New filter `evda_pro_url` and constant `EVDA_PRO_URL`.
 * No database changes.
 
-= 1.7.0 =
+= 1.7.0 (November 18, 2026) =
 * New: Translation ready. Every text in the admin screens, letters, emails, public pages and JavaScript can be translated; a .pot file is included in /languages. Letters use the site language (`lang`) and right-to-left direction where needed.
 * New: "Date format on letters" setting (Settings > Letter Templates). Existing sites keep the current English format until you choose another; new installs use the site's date format and language.
 * New: Opening line and closing line per letter type. They default to the current "To Whom It May Concern," and "Sincerely,", so letters look the same. When a template already starts with "Dear ..." or ends with "Yours sincerely", the settings show a one-click fix for the duplicated line.
@@ -280,7 +289,7 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Developer: New filters `evda_document_result_fields`, `evda_template_path`, `evda_format_date`, `evda_pretty_url_base`, `evda_reference_type_code`.
 * Database: adds an optional `date_of_birth` column to employees and an `evda_counters` table. This runs automatically; nothing existing is changed.
 
-= 1.6.0 =
+= 1.6.0 (November 17, 2026) =
 * New: Letters issued from now on keep the wording they had when they were issued. Changing an employee's details or a template no longer changes letters already issued. Each fixed letter carries an integrity check. Letters issued before 1.6.0 look exactly as before.
 * New: "Freeze content" (row and bulk action) fixes the current wording of a letter issued before 1.6.0.
 * New: Document statuses (Valid, Revoked, Expired, Replaced, Suspended). Revoking asks for a reason; the reason is shown publicly only if you switch that on in Settings > General.
@@ -305,7 +314,7 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Fixed: Plugin Check error: "Tested up to" is now declared only in readme.txt, not in the main plugin file header.
 * Fixed: Plugin Check warnings: the Other Letters generate handler verifies its nonce inline, the email log table name is passed through esc_sql(), and the email log clean-up query carries the complete set of phpcs annotations.
 
-= 1.5.0 =
+= 1.5.0 (November 14, 2026) =
 * New: QR codes are now generated on your own server. No outside service is contacted, so codes work on intranets and offline hosts, pages load faster, and verification links are never sent to a third party. Existing letters and printed QR codes keep working.
 * New: Public Lookup Protection settings (Settings > General): limit lookups per visitor, choose exact or partial name search, choose which employee details visitors see, or switch the employee lookup off. Existing sites keep their current behaviour until you change these.
 * New: "Import Letters" screen for registering letters issued before or outside the plugin, now for every letter type, one at a time or by CSV.
@@ -320,7 +329,7 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Fixed: Name search with partial matching now needs at least 3 characters.
 * Security: Messages from the server are escaped before being shown in the admin screens; letter templates are filtered again when a letter is displayed; cells that a spreadsheet could run as formulas are neutralised in CSV exports; verification results are excluded from search engines.
 
-= 1.4.3 =
+= 1.4.3 (November 14, 2026) =
 * Fixed: Adding, editing and deleting letter types under Settings > Other Letters now saves correctly. Previously the screen reported success without storing the change.
 * Fixed: Deleting the plugin no longer removes your data unless you have explicitly chosen that. The setting is now "Delete all plugin data when the plugin is deleted" and is off by default.
 * Fixed: A revoked letter can no longer be opened as a normal letter. Visitors see a "document revoked" notice, and the Download button is hidden on the verification page. Administrators can still open the letter, marked as revoked.
@@ -460,6 +469,9 @@ This plugin does not connect to any external service. QR codes are generated on 
 * Settings page now uses tabs.
 
 == Upgrade Notice ==
+
+= 1.9.3 =
+Admin screens use the full screen width; "Go Pro" and rating links on the Plugins screen. No database or settings change.
 
 = 1.9.2 =
 Adds the hooks the Pro add-on needs for more letter designs. Nothing changes on its own. No database change.

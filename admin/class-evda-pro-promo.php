@@ -12,6 +12,10 @@ if ( ! defined( 'ABSPATH' ) ) exit;
  *   and nothing is shown at all while the Pro add-on is active.
  *
  * The link goes to EVDA_PRO_URL (constant) or the "evda_pro_url" filter.
+ *
+ * Plugins screen (1.9.3): a "Go Pro" link next to Deactivate (hidden while Pro is
+ * active) and five stars after "View details" that open the WordPress.org review
+ * form (address from the "evda_review_url" filter).
  */
 class EVDA_Pro_Promo {
 
@@ -22,6 +26,69 @@ class EVDA_Pro_Promo {
     public static function register_hooks() {
         add_action( 'evda_admin_menu', array( __CLASS__, 'add_menu' ), 99 );
         add_action( 'admin_post_evda_dismiss_pro_notice', array( __CLASS__, 'handle_dismiss' ) );
+        add_filter( 'plugin_action_links_' . plugin_basename( EVDA_PLUGIN_FILE ), array( __CLASS__, 'action_links' ) );
+        add_filter( 'plugin_row_meta', array( __CLASS__, 'row_meta' ), 10, 2 );
+        add_action( 'admin_enqueue_scripts', array( __CLASS__, 'plugins_screen_style' ) );
+    }
+
+    /** Address of the WordPress.org "add a review" form (1.9.3). */
+    public static function review_url() {
+        $url = 'https://wordpress.org/support/plugin/employee-verification-document-authentication/reviews/#new-post';
+        /**
+         * Filters the address the five stars on the Plugins screen open.
+         *
+         * @param string $url
+         */
+        return (string) apply_filters( 'evda_review_url', $url );
+    }
+
+    /**
+     * "Go Pro" after Settings / Deactivate on the Plugins screen (1.9.3).
+     *
+     * @param array $links
+     * @return array
+     */
+    public static function action_links( $links ) {
+        if ( self::pro_active() || ! is_array( $links ) ) {
+            return $links;
+        }
+        $links['evda_go_pro'] = sprintf(
+            '<a href="%1$s" class="evda-go-pro" target="_blank" rel="noopener noreferrer" aria-label="%2$s">%3$s</a>',
+            esc_url( self::url() ),
+            esc_attr__( 'Go Pro: Employee Verification & Document Authentication Pro (opens in a new tab)', 'employee-verification-document-authentication' ),
+            esc_html__( 'Go Pro', 'employee-verification-document-authentication' )
+        );
+        return $links;
+    }
+
+    /**
+     * Five stars after "View details" on this plugin's row (1.9.3).
+     *
+     * @param array  $meta
+     * @param string $file
+     * @return array
+     */
+    public static function row_meta( $meta, $file ) {
+        if ( plugin_basename( EVDA_PLUGIN_FILE ) !== $file || ! is_array( $meta ) ) {
+            return $meta;
+        }
+        $label   = __( 'Rate Employee Verification & Document Authentication on WordPress.org (opens in a new tab)', 'employee-verification-document-authentication' );
+        $meta[] = sprintf(
+            '<a href="%1$s" class="evda-rate-stars" target="_blank" rel="noopener noreferrer" aria-label="%2$s" title="%3$s">%4$s</a>',
+            esc_url( self::review_url() ),
+            esc_attr( $label ),
+            esc_attr__( 'Rate this plugin', 'employee-verification-document-authentication' ),
+            str_repeat( '<span class="dashicons dashicons-star-filled" aria-hidden="true"></span>', 5 )
+        );
+        return $meta;
+    }
+
+    /** Styles for the two links, only on the Plugins screen (1.9.3). */
+    public static function plugins_screen_style( $hook ) {
+        if ( 'plugins.php' !== $hook ) {
+            return;
+        }
+        wp_enqueue_style( 'evda-plugins-screen', EVDA_PLUGIN_URL . 'assets/css/plugins-screen.css', array( 'dashicons' ), evda_asset_version( 'assets/css/plugins-screen.css' ) );
     }
 
     /** True when the Pro add-on is installed and active. */
@@ -31,7 +98,7 @@ class EVDA_Pro_Promo {
 
     /** Address of the Pro information page. */
     public static function url() {
-        $url = defined( 'EVDA_PRO_URL' ) ? (string) EVDA_PRO_URL : 'https://skfreelancers.com/';
+        $url = defined( 'EVDA_PRO_URL' ) ? (string) EVDA_PRO_URL : 'https://skfreelancers.com/evda-pro/';
         /**
          * Filters the address of the Pro information page.
          *

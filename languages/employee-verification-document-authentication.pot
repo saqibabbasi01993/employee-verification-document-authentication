@@ -2,7 +2,7 @@
 # This file is distributed under the GPL v2 or later.
 msgid ""
 msgstr ""
-"Project-Id-Version: Employee Verification & Document Authentication 1.9.2\n"
+"Project-Id-Version: Employee Verification & Document Authentication 1.9.3\n"
 "Report-Msgid-Bugs-To: https://wordpress.org/support/plugin/employee-verification-document-authentication\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -5164,4 +5164,20 @@ msgstr ""
 
 #: assets/js/admin.js:1215
 msgid "Save the new letter type first, then preview it."
+msgstr ""
+
+#: admin/class-evda-pro-promo.php
+msgid "Go Pro: Employee Verification & Document Authentication Pro (opens in a new tab)"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php
+msgid "Go Pro"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php
+msgid "Rate Employee Verification & Document Authentication on WordPress.org (opens in a new tab)"
+msgstr ""
+
+#: admin/class-evda-pro-promo.php
+msgid "Rate this plugin"
 msgstr ""
