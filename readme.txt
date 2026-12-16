@@ -1,9 +1,9 @@
-=== Employee Verification & Document Authentication ===
+=== Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards ===
 Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.2
-Stable tag:        1.9.9
+Stable tag:        2.0.0
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -16,7 +16,7 @@ Issue HR letters with a QR code that banks, embassies and employers scan to conf
 
 https://www.youtube.com/watch?v=oHoEu-4RVug
 
-Watch the 5-minute walkthrough on YouTube: [Employee Verification & Document Authentication – full walkthrough](https://www.youtube.com/watch?v=oHoEu-4RVug)
+Watch the 5-minute walkthrough on YouTube: [Employee Verification & Document Authentication - full walkthrough](https://www.youtube.com/watch?v=oHoEu-4RVug)
 
 Fake and edited HR letters are more common than most organisations realise. When a bank reviews a loan, an embassy checks a visa file or a company hires someone new, they all need to know one thing: *did your organisation really issue this letter?* Today that usually means an email or a phone call to your HR team, and someone has to stop what they're doing to answer it.
 
@@ -27,6 +27,7 @@ Visitors don't need an account, nothing goes through an outside service, and you
 = Why organisations choose it =
 
 * **Fewer verification calls and emails.** Banks, embassies and employers check letters themselves, any time of day, without waiting on HR.
+* **Verifiers see exactly what was checked.** The result lists each check (found in your register, wording unchanged since issue, not revoked, still valid), shows a fingerprint that must match the one printed on the letter, warns visitors to trust only your official site, and offers a printable verification receipt.
 * **Fake letters don't get through.** A made-up or mistyped ID simply shows "Not found", and a genuine letter shows your logo, the employee's name and the issue date, so the receiver can compare.
 * **You stay in control after a letter leaves the building.** Revoke a letter the moment it should no longer be trusted, give it an expiry date, or reissue it. The old QR code then points to the new letter.
 * **Professional letters in minutes.** Ready-made templates with your logo, colours, signature, footer and reference numbers such as `EXP-2026-0007`.
@@ -176,6 +177,12 @@ No. Letters are HTML pages sized for A4 paper. To get a PDF, open the letter and
 = How do I add a new letter type? =
 Go to **Employee Verify > Settings > Letters**, scroll to **Other Letter Types** and click **Add New Letter Type**. Enter a name, the template and any extra fields. Once saved, it shows up in the Other Letters menu on the Employees page.
 
+= What is the fingerprint printed on a letter? =
+A short code such as 3F2A-9C1B, made from the wording that was fixed when the letter was issued. The verification page shows the same code, so whoever holds the letter can compare the two: if the letter was edited after it was printed, its wording no longer matches what the page describes. Switch it on under Settings > Letters ("Print the fingerprint and verification address on documents"). Letters issued before version 1.6.0 that were never frozen have no fingerprint.
+
+= What is a verification receipt? =
+With Settings > Verification > "Show what was checked" switched on, a verifier can print the result as a receipt with the time of the check and a check reference such as CHK-1A2B-3C4D. If anyone later asks whether that check really happened, look the reference up under Activity Log > Public verifications > Find a check.
+
 = How secure are the verification IDs? =
 Each ID is 16 uppercase hex characters created with PHP's `random_bytes()`, so they can't realistically be guessed. Letter links carry a signed token, admin actions are protected by nonces and capability checks, and database queries with user input use `$wpdb->prepare()`.
 
@@ -211,6 +218,20 @@ This plugin does not connect to any external service. QR codes are generated on 
 
 == Changelog ==
 
+= 2.0.0 (December 13, 2026) =
+* New: The verification page can list "What was checked": found in your register, content unchanged since issue, not revoked or replaced, within the validity period. If a letter's stored content no longer matches its fingerprint, the page warns the visitor and the check is logged as "content could not be confirmed". Settings > Verification > "Show what was checked".
+* New: Official site warning on the verification page, with the address set under Settings > Verification (default: your site's own address).
+* New: Fingerprint (for example 3F2A-9C1B) and "Check this document only at …" in the letter footer and on the back of ID cards. Settings > Letters.
+* New: Printable verification receipt with the time of the check and a check reference (CHK-…). Staff can look a reference up under Activity Log > Public verifications > Find a check.
+* New: A visitor who arrives from a QR code or link sees the result first, with "Check another document" below it. Typed searches keep the form on top.
+* New: A helpful "Not found": what a verification ID looks like, a plain warning that the document may not be genuine, and an optional "Report a suspicious document" link (Settings > Verification).
+* New: "Add a signature" step in the setup checklist, and a setting to leave out the "Date:" line under the letter title (the date is already in the header).
+* Existing sites: your verification page and letters stay as they were until you switch the new options on (a notice on the Dashboard offers it). New sites get them switched on. The result-first order and the new "Not found" help apply to every site.
+* Theme copies of templates/verification-document.php keep working; copy the new file to get the checks list, and templates/verification-checks.php to change the list itself.
+* Display name: "Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards" (the plugin folder, slug and settings are unchanged).
+* For developers: filters `evda_verification_checks( $checks, $doc )` and `evda_official_host`; add-on letter designs receive `fingerprint`, `official_host` and `date_line`; `EVDA_Audit_Log::record_verification()` returns the log row ID.
+* No database change. Verification addresses, letter links and QR codes are unchanged.
+
 = 1.9.9 (December 7, 2026) =
 * Fixed: Letters and ID cards now fit the screen on phones. Before, a letter opened from its QR code was wider than the phone screen, so the QR code, the date and the right side of the text were cut off. Only the on-screen size changes; printing and the wording of letters are exactly as before.
 * Changed: Issued letters can no longer be deleted with one click. On the Employees screen the Delete button under an issued letter is now Revoke (with a reason), so a letter already handed out shows "Revoked" when checked instead of "Not found".
@@ -225,18 +246,13 @@ This plugin does not connect to any external service. QR codes are generated on 
 * For developers: filter `evda_admin_menu_order` (list of page slugs). Pages not in the list are shown after the listed ones.
 * No database or settings change. Page addresses are unchanged.
 
-= 1.9.7 (December 3, 2026) =
-* New: Settings > Custom Fields, a tab of its own for custom employee fields (moved from Settings > Advanced). Fields are listed with their key and type; "Add New Field" opens an editor with Field Label, Field Key (filled in from the label), Field Type and an optional Help Text shown under the field on the employee screen. Adding, editing or deleting a field saves it at once.
-* New: Change the order of the fields by dragging them (or with the arrow buttons); the employee screen follows that order.
-* Improvement: The key of a saved field can no longer be changed by accident, because employee values are stored under it. Two fields can no longer share one key.
-* Improvement: Deleting a field asks for confirmation and explains what happens to values already entered.
-* For developers: filters `evda_custom_field_types`, `evda_custom_field_type_input_name` and `evda_custom_field_values`, actions `evda_custom_field_editor`, `evda_custom_fields_before` and `evda_custom_fields_after`, so add-ons can add field types and settings to the same editor.
-* Unchanged: the option `evda_custom_field_defs` keeps its name and format (a field may now also carry help text), so existing fields, employee values, CSV columns, ID card details and letters stay exactly as they were. No database change.
-
 = Older versions =
 * The full changelog of every version is in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 2.0.0 =
+Trust on the verification page: "What was checked" list, official site warning, fingerprint on documents, printable receipt, result first from QR codes, helpful "Not found". Existing sites keep their page and letters until they switch the new options on. No database change.
 
 = 1.9.9 =
 Letters and ID cards now fit phone screens, and issued letters can no longer be deleted by one click (Revoke instead; Delete only for revoked or replaced documents, with typed confirmation). Tested with WordPress 7.2. No database or settings change.

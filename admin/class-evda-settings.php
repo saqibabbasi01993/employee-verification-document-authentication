@@ -112,9 +112,16 @@ class EVDA_Settings {
             'evda_national_id_label'          => array( 'verification', 'sanitize_text_field' ),
             'evda_verify_show_logo'           => array( 'verification', array( __CLASS__, 'sanitize_flag' ) ),
             'evda_pretty_urls'                => array( 'verification', array( __CLASS__, 'sanitize_flag' ) ),
+            // 2.0.0: trust on the verification page.
+            'evda_verify_show_checks'         => array( 'verification', array( __CLASS__, 'sanitize_flag' ) ),
+            'evda_official_host'              => array( 'verification', array( 'EVDA_Trust', 'sanitize_host' ) ),
+            'evda_report_contact'             => array( 'verification', array( 'EVDA_Trust', 'sanitize_contact' ) ),
             // Letters.
             'evda_letter_date_format'         => array( 'letters', array( __CLASS__, 'sanitize_date_format' ) ),
             'evda_letter_margins'             => array( 'letters', array( __CLASS__, 'sanitize_margins' ) ),
+            // 2.0.0: fingerprint and address on documents, date line under the title.
+            'evda_letter_footer_trust'        => array( 'letters', array( __CLASS__, 'sanitize_flag' ) ),
+            'evda_letter_date_line'           => array( 'letters', array( __CLASS__, 'sanitize_flag' ) ),
             'evda_signature_enabled'          => array( 'letters', array( __CLASS__, 'sanitize_flag' ) ),
             'evda_signature_name'             => array( 'letters', 'sanitize_text_field' ),
             'evda_signature_title'            => array( 'letters', 'sanitize_text_field' ),
@@ -1010,6 +1017,34 @@ class EVDA_Settings {
                     </td>
                 </tr>
             </table>
+            <h2 id="evda-trust"><?php esc_html_e( 'Trust on the verification page', 'employee-verification-document-authentication' ); ?></h2>
+            <table class="form-table">
+                <tr>
+                    <th class="evda-settings-th-top"><?php esc_html_e( 'Show what was checked', 'employee-verification-document-authentication' ); ?></th>
+                    <td>
+                        <label>
+                            <input type="hidden" name="evda_verify_show_checks" value="0">
+                            <input type="checkbox" name="evda_verify_show_checks" value="1" <?php checked( EVDA_Trust::show_checks() ); ?>>
+                            <?php esc_html_e( 'List what was checked under the result, warn visitors to trust only the official site, and offer a printable verification receipt', 'employee-verification-document-authentication' ); ?>
+                        </label>
+                        <p class="description"><?php esc_html_e( 'The list shows: found in your register; content unchanged since issue (letters issued from version 1.6.0 onwards, or frozen); not revoked or replaced; within the validity period. A receipt carries the time of the check and a check reference that you can look up under Activity Log > Public verifications. While this is on, result pages are not stored by page-cache plugins.', 'employee-verification-document-authentication' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="evda-official-host"><?php esc_html_e( 'Official verification address', 'employee-verification-document-authentication' ); ?></label></th>
+                    <td>
+                        <input type="text" class="regular-text code" name="evda_official_host" id="evda-official-host" value="<?php echo esc_attr( (string) get_option( 'evda_official_host', '' ) ); ?>" placeholder="<?php echo esc_attr( (string) wp_parse_url( home_url( '/' ), PHP_URL_HOST ) ); ?>">
+                        <p class="description"><?php esc_html_e( 'The site name visitors should see in the address bar, for example verify.example.com. Leave empty to use this site\'s address (shown in grey). Used on the verification page and, when switched on under Settings > Letters, on documents.', 'employee-verification-document-authentication' ); ?></p>
+                    </td>
+                </tr>
+                <tr>
+                    <th><label for="evda-report-contact"><?php esc_html_e( 'Report a suspicious document', 'employee-verification-document-authentication' ); ?></label></th>
+                    <td>
+                        <input type="text" class="regular-text" name="evda_report_contact" id="evda-report-contact" value="<?php echo esc_attr( (string) get_option( 'evda_report_contact', '' ) ); ?>" placeholder="<?php esc_attr_e( 'hr@example.com or https://example.com/contact/', 'employee-verification-document-authentication' ); ?>">
+                        <p class="description"><?php esc_html_e( 'An email address or a page address. When set, a "Not found" result offers a "Report a suspicious document" link. Leave empty to show no link.', 'employee-verification-document-authentication' ); ?></p>
+                    </td>
+                </tr>
+            </table>
             <h2><?php esc_html_e( 'Verification pages', 'employee-verification-document-authentication' ); ?></h2>
                 <?php
                 $evda_factor        = (string) get_option( 'evda_second_factor', '' );
@@ -1192,6 +1227,22 @@ class EVDA_Settings {
                 <?php endforeach; ?>
             </select>
             <p class="description"><?php esc_html_e( 'Used for dates on letters, in emails and on the verification pages. Letters issued from version 1.6.0 onwards keep the dates written in their text; the date in the letter header follows this setting.', 'employee-verification-document-authentication' ); ?></p>
+            <p>
+                <label>
+                    <input type="hidden" name="evda_letter_date_line" value="0">
+                    <input type="checkbox" name="evda_letter_date_line" value="1" <?php checked( EVDA_Trust::date_line() ); ?>>
+                    <?php esc_html_e( 'Show the date line under the title ("Date: …")', 'employee-verification-document-authentication' ); ?>
+                </label>
+                <br><span class="description"><?php esc_html_e( 'The date is already printed in the letter header, so most letters do not need it twice. Applies to every letter page, including letters issued earlier.', 'employee-verification-document-authentication' ); ?></span>
+            </p>
+
+            <h3 class="ev-section-title evda-section-mt">🔏 <?php esc_html_e( 'Fingerprint and verification address', 'employee-verification-document-authentication' ); ?></h3>
+            <label>
+                <input type="hidden" name="evda_letter_footer_trust" value="0">
+                <input type="checkbox" name="evda_letter_footer_trust" value="1" <?php checked( EVDA_Trust::footer_trust() ); ?>>
+                <?php esc_html_e( 'Print the fingerprint and verification address on documents', 'employee-verification-document-authentication' ); ?>
+            </label>
+            <p class="description"><?php esc_html_e( 'Adds a line to the letter footer such as "Fingerprint: 3F2A-9C1B | Check this document only at example.com", and the fingerprint to the back of ID cards. The fingerprint is a short code of the wording fixed when the document was issued; the verification page shows the same code. Documents issued before version 1.6.0 that were never frozen have no fingerprint and get only the address. Applies to every document page, including documents issued earlier. Pro letter designs and Pro PDFs show it once Pro supports it.', 'employee-verification-document-authentication' ); ?></p>
 
             <p class="evda-italic-hint">
                 ⚠ <?php esc_html_e( 'Letters issued from version 1.6.0 onwards keep the wording they had when they were issued; template changes apply to new letters only. Letters issued earlier are still built from the current template each time they are opened, until you choose "Freeze content" for them in the Documents list.', 'employee-verification-document-authentication' ); ?>
@@ -1310,7 +1361,7 @@ class EVDA_Settings {
             </div>
 
             <!-- Signature section: full width below the two columns -->
-            <div class="evda-section-divider">
+            <div class="evda-section-divider" id="evda-signature">
                 <h3 class="ev-section-title evda-section-title-0">✍️ <?php esc_html_e( 'Signature Block', 'employee-verification-document-authentication' ); ?></h3>
                 <table class="form-table evda-form-table-0">
                     <tr>

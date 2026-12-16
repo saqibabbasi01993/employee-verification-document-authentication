@@ -108,7 +108,7 @@
                 $badges.append( $( '<span class="evda-cf-badge evda-cf-badge--muted">' ).text( __( 'Help text', 'employee-verification-document-authentication' ) ) );
             }
             if ( ! $badges.children().length ) {
-                $badges.append( $( '<span class="evda-cf-none">' ).text( '—' ) );
+                $badges.append( $( '<span class="evda-cf-none">' ).text( '-' ) );
             }
         }
 

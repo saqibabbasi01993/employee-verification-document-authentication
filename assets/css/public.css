@@ -212,6 +212,49 @@ body.evda-standalone { margin: 0; padding: 24px 16px; background: #f0f2f5; font-
     .evda-result { border-color: #000000; }
 }
 
+/* 2.0.0: "What was checked", official site, receipt, "Not found" help */
+.evda-verify .screen-reader-text { position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0; overflow: hidden; clip: rect(0 0 0 0); border: 0; white-space: nowrap; }
+.evda-checks { padding: 14px 18px 4px; border-block-end: 1px solid var(--evda-border); }
+.evda-checks__title { margin: 0 0 8px; font-size: 1em; line-height: 1.4; }
+.evda-checks__list { list-style: none; margin: 0 0 10px; padding: 0; }
+.evda-check { display: flex; gap: 10px; align-items: flex-start; margin: 0 0 6px; line-height: 1.45; }
+.evda-check__mark { flex: 0 0 auto; width: 20px; height: 20px; margin-top: 1px; border-radius: 50%; display: inline-flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: #ffffff; background: #00792b; }
+.evda-check--fail .evda-check__mark { background: #b32d2e; }
+.evda-check--warn .evda-check__mark { background: #8a5a00; }
+.evda-check--warn .evda-check__text { font-weight: 600; color: #6b4100; }
+.evda-checks__fingerprint { margin: 0 0 10px; font-size: 0.9375em; }
+.evda-checks__fingerprint span { color: var(--evda-muted); }
+.evda-mono { font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; letter-spacing: 0.04em; }
+.evda-official { margin: 0 0 10px; padding: 10px 12px; border-inline-start: 4px solid #2463ae; background: #eef4fb; color: #163e70; font-size: 0.9375em; }
+.evda-checks__receipt { margin: 0 0 12px; }
+.evda-receipt { display: none; }
+.evda-notfound { border-block-start: 1px solid var(--evda-border); }
+.evda-notfound p { margin: 0 0 8px; }
+.evda-notfound__report a { color: var(--evda-accent); font-weight: 600; }
+.evda-verify--result-first .evda-result { margin-block-end: 24px; }
+
+@media print {
+    .evda-receipt { display: block; margin: 0 0 12px; padding: 10px 12px; border: 1px solid #000000; }
+    .evda-receipt p { margin: 0 0 4px; }
+    .evda-receipt__title { font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em; }
+    .evda-receipt-btn,
+    .evda-checks__receipt { display: none; }
+    html.evda-printing .evda-verify__intro { display: none; }
+    .evda-official { border-color: #000000; background: none; color: #000000; }
+    /* "Print verification receipt": print only the verification block. */
+    html.evda-printing body * { visibility: hidden; }
+    html.evda-printing .evda-verify,
+    html.evda-printing .evda-verify * { visibility: visible; }
+    html.evda-printing .evda-verify { position: absolute; inset-block-start: 0; inset-inline-start: 0; width: 100%; margin: 0; }
+    html.evda-printing .evda-result__actions .evda-btn { display: none; }
+    /* Keep a receipt on one page. */
+    html.evda-printing .evda-table th,
+    html.evda-printing .evda-table td { padding: 5px 8px; }
+    html.evda-printing .evda-check { margin-bottom: 3px; }
+    html.evda-printing .evda-result__actions { margin-block-start: 8px; }
+    html.evda-printing .evda-qr img { width: 90px; height: 90px; }
+}
+
 /* 1.9.6: note shown only to editors (block editor and Elementor) when a form is set to print nothing. */
 .evda-editor-note { padding: 12px 16px; border: 1px dashed #c3c4c7; border-radius: 4px; color: #50575e; }
 .evda-editor-note p { margin: 0; }

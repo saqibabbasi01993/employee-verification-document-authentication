@@ -77,6 +77,8 @@ function evda_uninstall_current_site() {
             $wpdb->esc_like( '_transient_timeout_evda_rl_' ) . '%'
         )
     );
+    // 2.0.0: cached answer to "do all verification IDs have 16 characters?".
+    delete_transient( 'evda_ids_all_standard' );
 
     // Options left by very old versions, which used the shorter "ev_" prefix.
     // These are listed by name because "ev_" is too short to match safely with a wildcard.

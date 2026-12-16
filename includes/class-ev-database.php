@@ -230,6 +230,8 @@ class EVDA_Database {
         // Existing sites keep the English "January 5, 2026" format and the "CNIC" label.
         add_option( 'evda_letter_date_format', 'site' );
         add_option( 'evda_national_id_label', '' ); // Empty = the translated words "National ID".
+        // 2.0.0: "What was checked" on the verification page, fingerprint on documents, no extra date line.
+        EVDA_Trust::new_install_defaults();
     }
 
     /**

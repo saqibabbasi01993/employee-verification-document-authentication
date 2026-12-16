@@ -142,7 +142,12 @@ class EVDA_Shortcodes {
         echo '</head><body class="evda-standalone">';
         echo '<main class="evda-standalone-main">';
         echo $this->sc_document( array( '_evda_fallback' => 1, '_evda_vid' => $vid ) ); // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- shortcode output is escaped in the template
-        echo '</main></body></html>';
+        echo '</main>';
+        if ( self::$receipt_script ) {
+            // phpcs:ignore WordPress.WP.EnqueuedResources.NonEnqueuedScript -- standalone page rendered outside the theme
+            echo '<script src="' . esc_url( EVDA_PLUGIN_URL . 'assets/js/receipt.js?ver=' . rawurlencode( evda_asset_version( 'assets/js/receipt.js' ) ) ) . '"></script>';
+        }
+        echo '</body></html>';
         exit;
     }
 
@@ -210,6 +215,29 @@ class EVDA_Shortcodes {
          */
         return (string) apply_filters( 'evda_template_path', $file, $name );
     }
+
+    /**
+     * Prints a template part (2.0.0), for example verification-checks.php. Theme
+     * copies in yourtheme/evda/ are used first, like the main templates.
+     *
+     * @param string $name Part name without .php.
+     * @param array  $evda Template values.
+     */
+    public static function part( $name, $evda ) {
+        $file = self::locate_template( $name );
+        if ( $file ) {
+            include $file;
+        }
+    }
+
+    /** Small script for the "Print verification receipt" button (2.0.0). */
+    private static function enqueue_receipt_script() {
+        wp_enqueue_script( 'evda-receipt', EVDA_PLUGIN_URL . 'assets/js/receipt.js', array(), evda_asset_version( 'assets/js/receipt.js' ), true );
+        self::$receipt_script = true;
+    }
+
+    /** True once the receipt script was asked for (the standalone page prints it itself). */
+    public static $receipt_script = false;
 
     /**
      * Renders a public template with the given data.
@@ -576,6 +604,9 @@ class EVDA_Shortcodes {
         if ( isset( $_GET['id'] ) )              $vid = sanitize_text_field( wp_unslash( $_GET['id'] ) );
         if ( isset( $_POST['evda_doc_id'] ) )    $vid = sanitize_text_field( wp_unslash( $_POST['evda_doc_id'] ) );
         if ( isset( $_POST['evda_doc_check'] ) ) $check = trim( sanitize_text_field( wp_unslash( $_POST['evda_doc_check'] ) ) );
+        // 2.0.0: an ID typed into the form (the search button is named evda_go; the POST form is
+        // always typed). An ID that arrives any other way came from a link or QR code.
+        $typed = isset( $_GET['evda_go'] ) || isset( $_POST['evda_doc_id'] );
         // phpcs:enable WordPress.Security.NonceVerification.Recommended,WordPress.Security.NonceVerification.Missing
         $vid = trim( $vid );
 
@@ -585,9 +616,12 @@ class EVDA_Shortcodes {
             $not_found = sprintf( __( 'Document not found. Please check the verification ID. If you entered a reference number, also enter the correct %s.', 'employee-verification-document-authentication' ), self::lower_first( EVDA_Lookup::second_factor_label() ) );
         }
 
+        $log_id  = 0;
+        $limited = false;
         if ( '' !== $vid ) {
             if ( EVDA_Lookup::is_limited( 'document' ) ) {
-                $error = EVDA_Lookup::limited_message();
+                $limited = true;
+                $error   = EVDA_Lookup::limited_message();
                 EVDA_Audit_Log::record_verification( 'document', $vid, null, null, 'limited' );
             } else {
                 $result = 'not_found';
@@ -615,7 +649,9 @@ class EVDA_Shortcodes {
                     EVDA_Lookup::record( 'document' );
                     $error = $not_found;
                 }
-                EVDA_Audit_Log::record_verification( 'document', $doc ? $doc->verification_id : $vid, $doc, $doc && ! empty( $doc->employee_ref ) ? (int) $doc->employee_ref : null, $result );
+                // 2.0.0: a letter whose stored content no longer matches its hash is logged as such.
+                $logged = ( $doc && false === EVDA_Trust::content_intact( $doc ) ) ? 'content_mismatch' : $result;
+                $log_id = EVDA_Audit_Log::record_verification( 'document', $doc ? $doc->verification_id : $vid, $doc, $doc && ! empty( $doc->employee_ref ) ? (int) $doc->employee_ref : null, $logged );
                 /**
                  * Fires after a public document verification attempt.
                  *
@@ -730,9 +766,40 @@ class EVDA_Shortcodes {
             $banner = array(
                 'state' => 'not_found',
                 'title' => $titles['not_found'],
-                'text'  => $error,
+                // 2.0.0: say plainly what "not found" may mean (not when the lookup limit was reached).
+                'text'  => $limited ? $error : $error . ' ' . __( 'If someone gave you this document, it may not be genuine.', 'employee-verification-document-authentication' ),
             );
             $error = '';
+        }
+
+        // 2.0.0: help on "Not found" (F-2.0-06).
+        $not_found_help = null;
+        if ( $banner && 'not_found' === $banner['state'] && ! $limited ) {
+            $not_found_help = array(
+                'id_hint'    => EVDA_Trust::ids_all_standard() ? __( 'A verification ID has 16 characters: the digits 0 to 9 and the letters A to F. Check for typing mistakes, such as the letter O instead of the number 0.', 'employee-verification-document-authentication' ) : '',
+                'report_url' => EVDA_Trust::report_url( $vid ),
+            );
+        }
+
+        // 2.0.0: what was checked, official site and receipt (F-2.0-01, 02, 04), only when switched on.
+        $trust = null;
+        if ( $doc && $banner && EVDA_Trust::show_checks() ) {
+            $trust_issuer = evda_issuer( array( 'vid' => (string) $doc->verification_id, 'type' => (string) $doc->document_type, 'for' => 'verify' ) );
+            $reference    = EVDA_Trust::check_reference( $log_id );
+            $trust        = array(
+                'checks'        => EVDA_Trust::checks( $doc, $status, (string) $trust_issuer['name'] ),
+                'fingerprint'   => true === EVDA_Trust::content_intact( $doc ) ? EVDA_Trust::fingerprint( $doc ) : '',
+                'official_host' => EVDA_Trust::official_host(),
+                'receipt'       => '' === $reference ? null : array(
+                    'reference'  => $reference,
+                    'checked_at' => wp_date( get_option( 'date_format' ) . ' ' . get_option( 'time_format' ) . ' T' ),
+                    'page_url'   => EVDA_Document::get_verification_url( $doc->verification_id ),
+                    'site'       => (string) get_bloginfo( 'name' ),
+                ),
+            );
+            if ( $trust['receipt'] ) {
+                self::enqueue_receipt_script();
+            }
         }
 
         $vurl   = $doc ? EVDA_Document::get_verification_url( $doc->verification_id ) : '';
@@ -772,6 +839,11 @@ class EVDA_Shortcodes {
                 'company'      => $issuer['name'],
                 // Photo of a valid ID card (1.9.0), '' for letters.
                 'photo_url'    => $doc ? EVDA_ID_Card::verification_photo( $doc, $status ) : '',
+                // 2.0.0.
+                'result_first'   => '' !== $vid && ! $typed && null !== $banner,
+                'again_intro'    => __( 'Check another document', 'employee-verification-document-authentication' ),
+                'trust'          => $trust,
+                'not_found_help' => $not_found_help,
             )
         );
     }

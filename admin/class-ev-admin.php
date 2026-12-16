@@ -171,6 +171,7 @@ class EVDA_Admin {
         ?>
         <div class="wrap ev-admin-wrap">
             <h1><?php esc_html_e( 'Employee Verification System', 'employee-verification-document-authentication' ); ?></h1>
+            <?php EVDA_Trust::render_notice(); ?>
             <?php EVDA_Pro_Promo::render_notice(); ?>
             <?php EVDA_Onboarding::render(); ?>
             <div class="ev-stats-row">

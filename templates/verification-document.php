@@ -13,9 +13,14 @@
  * error, banner (null or array: state, title, text), doc (row or null), status,
  * rows (array of [label, value]), newer_url, download_url, verify_url, qr_uri, logo_url, company,
  * photo_url (1.9.0: the photo of a valid ID card, otherwise '').
+ * 2.0.0: result_first (bool: the ID came from a link or QR code, so the result is shown above
+ * the form), again_intro (form introduction under a result), trust (null, or array: checks,
+ * fingerprint, official_host, receipt; printed by the verification-checks.php part),
+ * not_found_help (null, or array: id_hint, report_url).
+ * The search button is named evda_go so the plugin can tell a typed search from a link.
  *
  * @package employee-verification-document-authentication
- * @since   1.7.0 (the evda_document_result_actions hook since 1.8.1, photo_url since 1.9.0)
+ * @since   1.7.0 (the evda_document_result_actions hook since 1.8.1, photo_url since 1.9.0, 2.0.0 values above)
  */
 
 if ( ! defined( 'ABSPATH' ) ) exit;
@@ -29,12 +34,15 @@ $evda_icons = array(
     'not_found'  => '?',
 );
 ?>
-<div class="evda-verify evda-verify--document ev-wrap ev-document-verify">
-    <h2 class="evda-verify__heading"><?php echo esc_html( $evda['heading'] ); ?></h2>
-
+<?php
+$evda_result_first = ! empty( $evda['result_first'] );
+// The form is built first and printed above or below the result (2.0.0).
+ob_start();
+?>
     <?php if ( $evda['show_form'] ) : ?>
-        <?php if ( '' !== $evda['intro'] ) : ?>
-            <p class="evda-verify__intro"><?php echo esc_html( $evda['intro'] ); ?></p>
+        <?php $evda_intro = $evda_result_first && ! empty( $evda['again_intro'] ) ? $evda['again_intro'] : $evda['intro']; ?>
+        <?php if ( '' !== $evda_intro ) : ?>
+            <p class="evda-verify__intro"><?php echo esc_html( $evda_intro ); ?></p>
         <?php endif; ?>
         <form method="<?php echo esc_attr( $evda['method'] ); ?>" class="evda-form ev-form" action="<?php echo esc_url( $evda['form_action'] ); ?>">
             <?php foreach ( $evda['carry_args'] as $evda_key => $evda_value ) : ?>
@@ -47,7 +55,7 @@ $evda_icons = array(
                     <label class="evda-field__label" for="evda-doc-id"><?php echo esc_html( $evda['field_label'] ); ?></label>
                     <input type="text" id="evda-doc-id" name="<?php echo esc_attr( $evda['field_name'] ); ?>" class="evda-input ev-input"
                            placeholder="<?php echo esc_attr( $evda['placeholder'] ); ?>"
-                           value="<?php echo esc_attr( $evda['vid'] ); ?>" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
+                           value="<?php echo esc_attr( $evda_result_first && $evda['doc'] ? '' : $evda['vid'] ); ?>" autocomplete="off" autocapitalize="characters" spellcheck="false" required>
                 </div>
                 <?php if ( $evda['factor'] ) : ?>
                     <div class="evda-field">
@@ -56,7 +64,7 @@ $evda_icons = array(
                         <small class="evda-field__hint" id="evda-doc-check-hint"><?php echo esc_html( $evda['factor']['hint'] ); ?></small>
                     </div>
                 <?php endif; ?>
-                <button type="submit" class="evda-btn ev-btn"><?php echo esc_html( $evda['button'] ); ?></button>
+                <button type="submit" class="evda-btn ev-btn" name="evda_go" value="1"><?php echo esc_html( $evda['button'] ); ?></button>
             </div>
         </form>
     <?php endif; ?>
@@ -64,6 +72,16 @@ $evda_icons = array(
     <?php if ( '' !== $evda['error'] ) : ?>
         <div class="evda-message evda-message--error ev-result ev-error" role="alert"><?php echo esc_html( $evda['error'] ); ?></div>
     <?php endif; ?>
+<?php
+$evda_form_html = ob_get_clean();
+?>
+<div class="evda-verify evda-verify--document ev-wrap ev-document-verify<?php echo $evda_result_first ? ' evda-verify--result-first' : ''; ?>">
+    <h2 class="evda-verify__heading"><?php echo esc_html( $evda['heading'] ); ?></h2>
+<?php
+if ( ! $evda_result_first ) {
+    echo $evda_form_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+}
+?>
 
     <?php if ( $evda['banner'] ) : ?>
         <div class="evda-result evda-result--<?php echo esc_attr( $evda['banner']['state'] ); ?> ev-result <?php echo esc_attr( 'valid' === $evda['banner']['state'] ? 'ev-success' : 'ev-error' ); ?>" role="status" aria-live="polite">
@@ -74,6 +92,19 @@ $evda_icons = array(
                     <span class="evda-banner__note"><?php echo esc_html( $evda['banner']['text'] ); ?></span>
                 </span>
             </div>
+<?php if ( ! empty( $evda['not_found_help'] ) && ( '' !== $evda['not_found_help']['id_hint'] || '' !== $evda['not_found_help']['report_url'] ) ) : ?>
+            <div class="evda-result__body evda-notfound">
+                <?php if ( '' !== $evda['not_found_help']['id_hint'] ) : ?>
+                    <p class="evda-notfound__hint"><?php echo esc_html( $evda['not_found_help']['id_hint'] ); ?></p>
+                <?php endif; ?>
+                <?php if ( '' !== $evda['not_found_help']['report_url'] ) : ?>
+                    <p class="evda-notfound__report"><a href="<?php echo esc_url( $evda['not_found_help']['report_url'], array( 'http', 'https', 'mailto' ) ); ?>"><?php esc_html_e( 'Report a suspicious document', 'employee-verification-document-authentication' ); ?></a></p>
+                <?php endif; ?>
+            </div>
+<?php endif; ?>
+<?php if ( ! empty( $evda['trust'] ) ) : ?>
+<?php EVDA_Shortcodes::part( 'verification-checks', $evda ); ?>
+<?php endif; ?>
 
             <?php if ( $evda['doc'] ) : ?>
                 <div class="evda-result__body">
@@ -128,4 +159,9 @@ $evda_icons = array(
             <?php endif; ?>
         </div>
     <?php endif; ?>
+<?php
+if ( $evda_result_first ) {
+    echo $evda_form_html; // phpcs:ignore WordPress.Security.EscapeOutput.OutputNotEscaped -- escaped above
+}
+?>
 </div>

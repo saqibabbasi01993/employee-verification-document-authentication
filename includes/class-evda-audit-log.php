@@ -96,7 +96,7 @@ class EVDA_Audit_Log {
      */
     public static function record_verification( $lookup_type, $verification_id, $document, $employee_ref, $result ) {
         if ( ! EVDA_Database::schema_ready() ) {
-            return;
+            return 0;
         }
         global $wpdb;
         $ip       = class_exists( 'EVDA_Lookup' ) ? EVDA_Lookup::client_ip() : '';
@@ -119,6 +119,8 @@ class EVDA_Audit_Log {
             ),
             array( '%s', '%s', '%s', '%d', '%d', '%s', '%s', '%s' )
         );
+        // 2.0.0: the row ID is the base of the check reference on a verification receipt.
+        return (int) $wpdb->insert_id;
     }
 
     /** Delete entries older than the retention period. */
@@ -194,6 +196,34 @@ class EVDA_Audit_Log {
         return is_array( $rows ) ? $rows : array();
     }
 
+    /**
+     * Public verifications matching a search (2.0.0): a check reference from a
+     * verification receipt (exact entry) or a verification ID (all its checks).
+     *
+     * @param string $search Typed text.
+     * @return array|null Rows, or null when the text is a check reference whose signature does not match.
+     */
+    public static function find_verifications( $search, $limit = 200 ) {
+        if ( ! EVDA_Database::schema_ready() ) {
+            return array();
+        }
+        global $wpdb;
+        $table  = esc_sql( EVDA_Database::validate_table( EVDA_Database::verification_log_table() ) );
+        $search = trim( (string) $search );
+        if ( preg_match( '/^\s*chk/i', $search ) ) {
+            $row_id = EVDA_Trust::parse_check_reference( $search );
+            if ( ! $row_id ) {
+                return null;
+            }
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE id = %d", $row_id ) );
+        } else {
+            // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+            $rows = $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$table}` WHERE verification_id = %s ORDER BY id DESC LIMIT %d", $search, max( 1, (int) $limit ) ) );
+        }
+        return is_array( $rows ) ? $rows : array();
+    }
+
     public static function count( $which ) {
         if ( ! EVDA_Database::schema_ready() ) {
             return 0;
@@ -258,6 +288,7 @@ class EVDA_Audit_Log {
             'not_found'       => __( 'Not found', 'employee-verification-document-authentication' ),
             'limited'         => __( 'Blocked by the lookup limit', 'employee-verification-document-authentication' ),
             'factor_mismatch' => __( 'Second detail did not match', 'employee-verification-document-authentication' ),
+            'content_mismatch' => __( 'Content could not be confirmed (stored content does not match its fingerprint)', 'employee-verification-document-authentication' ),
         );
         if ( isset( $labels[ $result ] ) ) {
             return $labels[ $result ];
@@ -299,7 +330,7 @@ class EVDA_Audit_Log {
         foreach ( $activity as $row ) {
             $items[] = array(
                 'time' => $row->created_at,
-                'text' => self::action_label( $row->action ) . ' — ' . self::user_label( $row->user_id ),
+                'text' => self::action_label( $row->action ) . ' (' . self::user_label( $row->user_id ) . ')',
                 'more' => self::details_text( $row->details ),
             );
         }
@@ -341,10 +372,12 @@ class EVDA_Audit_Log {
         // phpcs:disable WordPress.Security.NonceVerification.Recommended -- read-only navigation
         $tab   = ( isset( $_GET['tab'] ) && 'verifications' === sanitize_key( wp_unslash( $_GET['tab'] ) ) ) ? 'verifications' : 'activity';
         $paged = isset( $_GET['paged'] ) ? max( 1, absint( $_GET['paged'] ) ) : 1;
+        $find  = ( 'verifications' === $tab && isset( $_GET['find'] ) ) ? trim( sanitize_text_field( wp_unslash( $_GET['find'] ) ) ) : '';
         // phpcs:enable WordPress.Security.NonceVerification.Recommended
         $per_page = 50;
-        $rows     = self::page( $tab, $per_page, ( $paged - 1 ) * $per_page );
-        $total    = self::count( $tab );
+        $found    = '' !== $find ? self::find_verifications( $find ) : array();
+        $rows     = '' !== $find ? (array) $found : self::page( $tab, $per_page, ( $paged - 1 ) * $per_page );
+        $total    = '' !== $find ? count( $rows ) : self::count( $tab );
         $base     = admin_url( 'admin.php?page=evda-activity-log' );
         ?>
         <div class="wrap ev-admin-wrap">
@@ -364,6 +397,24 @@ class EVDA_Audit_Log {
                 <a href="<?php echo esc_url( $base ); ?>" class="nav-tab <?php echo 'activity' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Admin activity', 'employee-verification-document-authentication' ); ?></a>
                 <a href="<?php echo esc_url( add_query_arg( 'tab', 'verifications', $base ) ); ?>" class="nav-tab <?php echo 'verifications' === $tab ? 'nav-tab-active' : ''; ?>"><?php esc_html_e( 'Public verifications', 'employee-verification-document-authentication' ); ?></a>
             </h2>
+            <?php if ( 'verifications' === $tab ) : ?>
+                <form method="get" class="evda-log-find" style="margin:12px 0;">
+                    <input type="hidden" name="page" value="evda-activity-log">
+                    <input type="hidden" name="tab" value="verifications">
+                    <label for="evda-log-find"><strong><?php esc_html_e( 'Find a check', 'employee-verification-document-authentication' ); ?></strong></label>
+                    <input type="search" id="evda-log-find" name="find" value="<?php echo esc_attr( $find ); ?>" class="regular-text" placeholder="<?php esc_attr_e( 'CHK-… reference or verification ID', 'employee-verification-document-authentication' ); ?>">
+                    <button type="submit" class="button"><?php esc_html_e( 'Find', 'employee-verification-document-authentication' ); ?></button>
+                    <?php if ( '' !== $find ) : ?>
+                        <a href="<?php echo esc_url( add_query_arg( 'tab', 'verifications', $base ) ); ?>"><?php esc_html_e( 'Show all', 'employee-verification-document-authentication' ); ?></a>
+                    <?php endif; ?>
+                    <p class="description"><?php esc_html_e( 'A verification receipt shows a check reference such as CHK-1A2B-3C4D. Enter it to see the check it records. A reference that was changed or made up is reported as not genuine.', 'employee-verification-document-authentication' ); ?></p>
+                </form>
+                <?php if ( '' !== $find && null === $found ) : ?>
+                    <div class="notice notice-error inline"><p><?php esc_html_e( 'This check reference is not genuine: it was not issued by this site, or it was typed incorrectly.', 'employee-verification-document-authentication' ); ?></p></div>
+                <?php elseif ( '' !== $find && ! $rows ) : ?>
+                    <div class="notice notice-warning inline"><p><?php esc_html_e( 'No check found. Entries older than the retention period are removed automatically.', 'employee-verification-document-authentication' ); ?></p></div>
+                <?php endif; ?>
+            <?php endif; ?>
             <table class="widefat striped">
                 <?php if ( 'activity' === $tab ) : ?>
                     <thead><tr><th><?php esc_html_e( 'Time', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'User', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Action', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Item', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Details', 'employee-verification-document-authentication' ); ?></th></tr></thead>
@@ -382,14 +433,15 @@ class EVDA_Audit_Log {
                     <?php endforeach; ?>
                     </tbody>
                 <?php else : ?>
-                    <thead><tr><th><?php esc_html_e( 'Time', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Lookup', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Verification ID', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Result', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Referring site', 'employee-verification-document-authentication' ); ?></th></tr></thead>
+                    <thead><tr><th><?php esc_html_e( 'Time', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Check reference', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Lookup', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Verification ID', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Result', 'employee-verification-document-authentication' ); ?></th><th><?php esc_html_e( 'Referring site', 'employee-verification-document-authentication' ); ?></th></tr></thead>
                     <tbody>
                     <?php if ( ! $rows ) : ?>
-                        <tr><td colspan="5"><?php esc_html_e( 'Nothing recorded yet.', 'employee-verification-document-authentication' ); ?></td></tr>
+                        <tr><td colspan="6"><?php esc_html_e( 'Nothing recorded yet.', 'employee-verification-document-authentication' ); ?></td></tr>
                     <?php endif; ?>
                     <?php foreach ( $rows as $row ) : ?>
                         <tr>
                             <td><?php echo esc_html( $row->created_at ); ?></td>
+                            <td><code><?php echo esc_html( EVDA_Trust::check_reference( $row->id ) ); ?></code></td>
                             <td><?php echo esc_html( $row->lookup_type ); ?></td>
                             <td><code><?php echo esc_html( $row->verification_id ); ?></code></td>
                             <td><?php echo esc_html( self::result_label( $row->result ) ); ?></td>

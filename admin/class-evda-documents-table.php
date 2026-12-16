@@ -191,7 +191,7 @@ class EVDA_Documents_Table extends WP_List_Table {
     }
 
     protected function column_expires_at( $item ) {
-        return ! empty( $item->expires_at ) ? esc_html( $item->expires_at ) : '<span class="evda-dept-text">—</span>';
+        return ! empty( $item->expires_at ) ? esc_html( $item->expires_at ) : '<span class="evda-dept-text">-</span>';
     }
 
     protected function column_status( $item ) {

@@ -561,7 +561,7 @@ class EVDA_ID_Card {
      * @param bool   $preview True for the sample card.
      * @return array vid, company, issuer, logo_id, logo_url, verify_url, qr_uri, reference, expires,
      *               issued, front_rows, back_rows (lists of [label, value]), address, signature
-     *               (show, name, title, image_id, image_url).
+     *               (show, name, title, image_id, image_url), fingerprint (2.0.0, '' when not printed).
      */
     public static function context( $card, $doc, $preview = false ) {
         $vid      = (string) $doc->verification_id;
@@ -588,6 +588,11 @@ class EVDA_ID_Card {
         if ( '' !== $reference ) {
             $back_rows[] = array( __( 'Reference', 'employee-verification-document-authentication' ), $reference );
         }
+        // 2.0.0: fingerprint of the fixed card content, when "Print the fingerprint" is on (F-2.0-03).
+        $fingerprint = ( ! $preview && EVDA_Trust::footer_trust() ) ? EVDA_Trust::fingerprint( $doc ) : '';
+        if ( '' !== $fingerprint ) {
+            $back_rows[] = array( __( 'Fingerprint', 'employee-verification-document-authentication' ), $fingerprint );
+        }
 
         $sig              = self::signature_for( $card );
         $sig['image_url'] = ( $sig['show'] && $sig['image_id'] ) ? (string) wp_get_attachment_image_url( $sig['image_id'], 'medium' ) : '';
@@ -607,6 +612,7 @@ class EVDA_ID_Card {
             'back_rows'  => $back_rows,
             'address'    => self::return_address( $issuer ),
             'signature'  => $sig,
+            'fingerprint' => $fingerprint,
         );
     }
 

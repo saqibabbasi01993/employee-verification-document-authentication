@@ -2,6 +2,20 @@
 
 Every version, newest first. readme.txt lists only the latest versions.
 
+= 2.0.0 (December 13, 2026) =
+* New: The verification page can list "What was checked": found in your register, content unchanged since issue, not revoked or replaced, within the validity period. If a letter's stored content no longer matches its fingerprint, the page warns the visitor and the check is logged as "content could not be confirmed". Settings > Verification > "Show what was checked".
+* New: Official site warning on the verification page, with the address set under Settings > Verification (default: your site's own address).
+* New: Fingerprint (for example 3F2A-9C1B) and "Check this document only at …" in the letter footer and on the back of ID cards. Settings > Letters.
+* New: Printable verification receipt with the time of the check and a check reference (CHK-…). Staff can look a reference up under Activity Log > Public verifications > Find a check.
+* New: A visitor who arrives from a QR code or link sees the result first, with "Check another document" below it. Typed searches keep the form on top.
+* New: A helpful "Not found": what a verification ID looks like, a plain warning that the document may not be genuine, and an optional "Report a suspicious document" link (Settings > Verification).
+* New: "Add a signature" step in the setup checklist, and a setting to leave out the "Date:" line under the letter title (the date is already in the header).
+* Existing sites: your verification page and letters stay as they were until you switch the new options on (a notice on the Dashboard offers it). New sites get them switched on. The result-first order and the new "Not found" help apply to every site.
+* Theme copies of templates/verification-document.php keep working; copy the new file to get the checks list, and templates/verification-checks.php to change the list itself.
+* Display name: "Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards" (the plugin folder, slug and settings are unchanged).
+* For developers: filters `evda_verification_checks( $checks, $doc )` and `evda_official_host`; add-on letter designs receive `fingerprint`, `official_host` and `date_line`; `EVDA_Audit_Log::record_verification()` returns the log row ID.
+* No database change. Verification addresses, letter links and QR codes are unchanged.
+
 = 1.9.9 (December 7, 2026) =
 * Fixed: Letters and ID cards now fit the screen on phones. Before, a letter opened from its QR code was wider than the phone screen, so the QR code, the date and the right side of the text were cut off. Only the on-screen size changes; printing and the wording of letters are exactly as before.
 * Changed: Issued letters can no longer be deleted with one click. On the Employees screen the Delete button under an issued letter is now Revoke (with a reason), so a letter already handed out shows "Revoked" when checked instead of "Not found".

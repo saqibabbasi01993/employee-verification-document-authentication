@@ -228,8 +228,10 @@ class EVDA_PDF {
                 array(
                     'opening'   => array_key_exists( 'opening', $snapshot ) ? (string) $snapshot['opening'] : EVDA_LetterTypes::default_opening_line(),
                     'closing'   => array_key_exists( 'closing', $snapshot ) ? (string) $snapshot['closing'] : EVDA_LetterTypes::default_closing_line(),
-                    'reference' => (string) ( $doc->reference_no ?? '' ),
-                    'type'      => (string) $doc->document_type,
+                    'reference'   => (string) ( $doc->reference_no ?? '' ),
+                    'type'        => (string) $doc->document_type,
+                    // 2.0.0: short fingerprint of the stored content (printed only when switched on).
+                    'fingerprint' => EVDA_Trust::fingerprint( $doc ),
                 )
             );
         }
@@ -466,6 +468,33 @@ class EVDA_PDF {
     }
 
     /**
+     * Footer line with the fingerprint and the official verification address (2.0.0).
+     * '' when the setting is off, so letters stay exactly as before.
+     *
+     * @param string $fingerprint   XXXX-XXXX, or '' (letters without fixed content).
+     * @param string $official_host Host name, or '' when the setting is off.
+     * @return string HTML.
+     */
+    private static function trust_footer_line( $fingerprint, $official_host ) {
+        if ( '' === $official_host ) {
+            return '';
+        }
+        $parts = array();
+        if ( '' !== $fingerprint ) {
+            $parts[] = '<strong>' . esc_html__( 'Fingerprint:', 'employee-verification-document-authentication' ) . '</strong> <span class="vid">' . esc_html( $fingerprint ) . '</span>';
+        }
+        $parts[] = esc_html(
+            sprintf(
+                /* translators: %s: official host name, for example verify.example.com */
+                __( 'Check this document only at %s', 'employee-verification-document-authentication' ),
+                $official_host
+            )
+        );
+        return '
+    <div class="evda-trust-line" style="margin-bottom:4px;">' . implode( '&nbsp;&nbsp;|&nbsp;&nbsp;', $parts ) . '</div>';
+    }
+
+    /**
      * Screen-only CSS that shrinks an element of a fixed width so it fits narrow screens (1.9.9).
      *
      * Plain CSS cannot divide the screen width by a length, so the zoom is set in 20px steps,
@@ -669,6 +698,11 @@ class EVDA_PDF {
         $opening   = array_key_exists( 'opening', $extras ) ? (string) $extras['opening'] : EVDA_LetterTypes::default_opening_line();
         $closing   = array_key_exists( 'closing', $extras ) ? (string) $extras['closing'] : EVDA_LetterTypes::default_closing_line();
         $reference = isset( $extras['reference'] ) ? trim( (string) $extras['reference'] ) : '';
+        // 2.0.0: fingerprint and official address in the footer (F-2.0-03), date line (F-2.0-07).
+        $footer_trust  = EVDA_Trust::footer_trust();
+        $fingerprint   = $footer_trust && isset( $extras['fingerprint'] ) ? (string) $extras['fingerprint'] : '';
+        $official_host = $footer_trust ? EVDA_Trust::official_host() : '';
+        $date_line     = EVDA_Trust::date_line();
         $s          = self::get_all_styles();
         if ( is_array( $signature ) ) {
             $s['show_signature'] = ! empty( $signature['show'] ) ? 1 : 0;
@@ -812,6 +846,10 @@ class EVDA_PDF {
                 'signature_html' => $signature_html,
                 'styles'         => $s,
                 'margins'        => self::margins(),
+                // 2.0.0: '' when "Print the fingerprint and verification address" is off.
+                'fingerprint'    => $fingerprint,
+                'official_host'  => $official_host,
+                'date_line'      => $date_line,
                 'note'           => __( 'This is an electronically generated document. Verify its authenticity using the Verification ID or QR code above.', 'employee-verification-document-authentication' ),
             )
         );
@@ -863,12 +901,12 @@ class EVDA_PDF {
       </div>
     </div>
     ' . $qr_block . '
-    <div class="ltr-title">' . esc_html($title) . '</div>
+    <div class="ltr-title">' . esc_html($title) . '</div>' . ( $date_line ? '
     <p style="margin-bottom:16px;font-size:' . $fs_body . 'px;">' . esc_html( sprintf(
         /* translators: %s: issue date */
         __( 'Date: %s', 'employee-verification-document-authentication' ),
         $issue_date
-    ) ) . '</p>' . $opening_html . '
+    ) ) . '</p>' : '' ) . $opening_html . '
     <div class="body-text">' . $body_html . '</div>
     ' . $signature_html . '
   </div>
@@ -878,7 +916,7 @@ class EVDA_PDF {
       <strong>' . esc_html__( 'Verification ID:', 'employee-verification-document-authentication' ) . '</strong> <span class="vid">' . esc_html($vid) . '</span>' . $reference_foot . '
       &nbsp;&nbsp;|&nbsp;&nbsp;
       <strong>' . esc_html__( 'Verify:', 'employee-verification-document-authentication' ) . '</strong> <a href="' . esc_url($verify_url) . '">' . esc_url($verify_url) . '</a>
-    </div>
+    </div>' . self::trust_footer_line( $fingerprint, $official_host ) . '
     <p style="margin-top:4px;font-style:italic;">' . esc_html__( 'This is an electronically generated document. Verify its authenticity using the Verification ID or QR code above.', 'employee-verification-document-authentication' ) . '</p>
   </div>
 </div></div>

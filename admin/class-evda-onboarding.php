@@ -4,7 +4,7 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 /**
  * First-run checklist (1.8.0), shown on the plugin's Dashboard screen only.
  *
- * Steps: verification pages, company logo, first employee, first letter. Each step
+ * Steps: verification pages, company logo, signature (2.0.0), first employee, first letter. Each step
  * is ticked by looking at the real data, so a site that already uses the plugin
  * sees nothing. The checklist can be dismissed for good.
  *
@@ -45,6 +45,12 @@ class EVDA_Onboarding {
                 'title' => __( 'Upload your company logo', 'employee-verification-document-authentication' ),
                 'text'  => __( 'It appears on letters, emails and verification results.', 'employee-verification-document-authentication' ),
             ),
+            // 2.0.0: new sites have no signature, and a letter without one looks less trustworthy.
+            'signature' => array(
+                'done'  => self::signature_ok(),
+                'title' => __( 'Add a signature', 'employee-verification-document-authentication' ),
+                'text'  => __( 'A name, title and optionally a signature image printed at the bottom of letters and ID cards.', 'employee-verification-document-authentication' ),
+            ),
             'employee' => array(
                 'done'  => EVDA_Employee::count( array( 'archived' => 'all' ) ) > 0,
                 'title' => __( 'Add your first employee', 'employee-verification-document-authentication' ),
@@ -56,6 +62,12 @@ class EVDA_Onboarding {
                 'text'  => __( 'The preview uses made-up data and is not saved. Issue real letters from the Employees screen.', 'employee-verification-document-authentication' ),
             ),
         );
+    }
+
+    /** True when signatures are switched on and have a name or an image (Settings > Letters). */
+    public static function signature_ok() {
+        return (bool) get_option( 'evda_signature_enabled', 0 )
+            && ( '' !== trim( (string) get_option( 'evda_signature_name', '' ) ) || absint( get_option( 'evda_signature_image', 0 ) ) > 0 );
     }
 
     /** True when the checklist should be shown to the current user. */
@@ -144,6 +156,11 @@ class EVDA_Onboarding {
             case 'logo':
                 ?>
                 <a class="button" href="<?php echo esc_url( EVDA_Settings::url( 'general' ) ); ?>"><?php esc_html_e( 'Choose a logo', 'employee-verification-document-authentication' ); ?></a>
+                <?php
+                break;
+            case 'signature':
+                ?>
+                <a class="button" href="<?php echo esc_url( EVDA_Settings::url( 'letters' ) . '#evda-signature' ); ?>"><?php esc_html_e( 'Add a signature', 'employee-verification-document-authentication' ); ?></a>
                 <?php
                 break;
             case 'employee':
