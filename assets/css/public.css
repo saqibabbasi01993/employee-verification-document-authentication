@@ -1,170 +1,210 @@
-/* Employee Verification - Public Styles */
-.ev-wrap {
-    max-width: 680px;
-    margin: 30px auto;
-    font-family: Arial, sans-serif;
+/*
+ * Employee Verification & Document Authentication: public pages (1.7.0).
+ *
+ * Loaded only on pages that show one of the shortcodes. Every class starts with
+ * "evda-". The elements also keep their pre-1.7.0 "ev-" classes, so custom CSS
+ * written for older versions still applies; those classes are not styled here.
+ *
+ * Colours meet WCAG AA contrast. Logical properties (inline/block) make the
+ * layout follow right-to-left languages automatically.
+ * Change the accent colour with: .evda-verify { --evda-accent: #123456; }
+ */
+
+.evda-verify {
+    --evda-accent: #003366;
+    --evda-accent-hover: #00509e;
+    --evda-text: #1d2327;
+    --evda-muted: #50575e;
+    --evda-border: #dcdcde;
+    --evda-surface: #ffffff;
+    --evda-soft: #f6f7f9;
+    --evda-radius: 8px;
+    box-sizing: border-box;
+    max-width: 720px;
+    margin-block: 24px;
+    margin-inline: auto;
+    color: var(--evda-text);
+    font-size: 16px;
+    line-height: 1.5;
 }
-.ev-wrap h2 {
-    color: #003366;
-    border-bottom: 3px solid #003366;
-    padding-bottom: 8px;
+.evda-verify *,
+.evda-verify *::before,
+.evda-verify *::after { box-sizing: border-box; }
+
+.evda-verify__heading {
+    margin: 0 0 8px;
+    padding-block-end: 8px;
+    border-block-end: 3px solid var(--evda-accent);
+    color: var(--evda-accent);
+    font-size: 1.5em;
+    line-height: 1.3;
 }
-.ev-form { margin: 20px 0; }
-.ev-field-row { display: flex; gap: 10px; }
-.ev-input {
-    flex: 1;
-    padding: 10px 14px;
-    border: 2px solid #ccc;
+.evda-verify__intro { margin: 0 0 16px; color: var(--evda-muted); }
+
+/* ── Form ─────────────────────────────────────────────── */
+.evda-form { margin: 0 0 20px; }
+.evda-form__row,
+.evda-form__fields {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 12px;
+    align-items: flex-end;
+}
+.evda-form__fields { flex-direction: column; align-items: stretch; }
+.evda-form__row .evda-field { flex: 1 1 220px; }
+.evda-field { display: flex; flex-direction: column; gap: 4px; min-width: 0; }
+.evda-field__label { font-size: 0.875em; font-weight: 600; color: var(--evda-text); }
+.evda-field__hint { margin: 0; font-size: 0.8125em; color: var(--evda-muted); }
+.evda-required { color: #b32d2e; }
+
+.evda-input {
+    width: 100%;
+    min-height: 44px;
+    padding: 10px 12px;
+    border: 2px solid #8c8f94;
     border-radius: 6px;
-    font-size: 15px;
-    outline: none;
-    transition: border-color .2s;
+    background: var(--evda-surface);
+    color: var(--evda-text);
+    font: inherit;
 }
-.ev-input:focus { border-color: #003366; }
-.ev-btn {
+.evda-input:focus { border-color: var(--evda-accent); outline: 2px solid transparent; box-shadow: 0 0 0 3px rgba(0, 51, 102, 0.25); }
+
+.evda-btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    min-height: 44px;
     padding: 10px 22px;
-    background: #003366;
-    color: #fff;
-    border: none;
+    border: 2px solid var(--evda-accent);
     border-radius: 6px;
-    font-size: 15px;
-    cursor: pointer;
-    transition: background .2s;
-}
-.ev-btn:hover { background: #00509e; }
-.ev-btn-download {
-    display: inline-block;
-    margin-top: 16px;
-    padding: 10px 22px;
-    background: #28a745;
-    color: #fff;
-    border-radius: 6px;
+    background: var(--evda-accent);
+    color: #ffffff;
+    font: inherit;
+    font-weight: 600;
     text-decoration: none;
-    font-size: 14px;
+    cursor: pointer;
 }
-.ev-btn-download:hover { background: #218838; color: #fff; }
+.evda-btn:hover,
+.evda-btn:focus { background: var(--evda-accent-hover); border-color: var(--evda-accent-hover); color: #ffffff; }
+.evda-btn:focus-visible { outline: 3px solid #f0b849; outline-offset: 2px; }
+.evda-btn--secondary { background: var(--evda-surface); color: var(--evda-accent); }
+.evda-btn--secondary:hover,
+.evda-btn--secondary:focus { background: var(--evda-soft); color: var(--evda-accent); }
+.evda-form__fields .evda-btn { align-self: flex-start; }
 
-/* Result boxes */
-.ev-result {
-    margin-top: 24px;
-    padding: 24px;
-    border-radius: 8px;
-    position: relative;
+/* ── Messages and results ─────────────────────────────── */
+.evda-message {
+    margin: 16px 0;
+    padding: 12px 16px;
+    border-radius: var(--evda-radius);
+    border: 1px solid #b32d2e;
+    background: #fcf0f1;
+    color: #8a1f1f;
+    font-weight: 600;
 }
-.ev-success { background: #f0fff4; border: 2px solid #28a745; }
-.ev-error   { background: #fff5f5; border: 2px solid #dc3545; color: #721c24; font-weight: 600; padding: 14px; }
-.ev-icon    { font-size: 20px; }
 
-/* Badge */
-.ev-badge {
-    position: absolute;
-    top: 16px; right: 16px;
-    padding: 4px 14px;
-    border-radius: 20px;
-    font-size: 12px;
-    font-weight: 700;
-    text-transform: uppercase;
-    letter-spacing: .5px;
+.evda-result {
+    margin-block-start: 20px;
+    border: 1px solid var(--evda-border);
+    border-radius: var(--evda-radius);
+    background: var(--evda-surface);
+    overflow: hidden;
 }
-.ev-badge-active          { background: #28a745; color: #fff; }
-.ev-badge-intern          { background: #007bff; color: #fff; }
-.ev-badge-former-employee { background: #6c757d; color: #fff; }
-.ev-badge-invalid         { background: #dc3545; color: #fff; }
 
-/* Employee photo */
-.ev-photo-wrap { text-align: center; margin-bottom: 16px; }
-.ev-photo { width: 100px; height: 100px; border-radius: 50%; object-fit: cover; border: 3px solid #003366; }
-
-/* Details table */
-.ev-table { width: 100%; border-collapse: collapse; margin-top: 8px; }
-.ev-table th,
-.ev-table td { padding: 10px 14px; border-bottom: 1px solid #e0e0e0; text-align: left; }
-.ev-table th { width: 40%; color: #555; font-weight: 600; background: #f7f9fc; }
-.ev-table tr:last-child th,
-.ev-table tr:last-child td { border-bottom: none; }
-
-/* Verified stamp */
-.ev-verified-stamp {
-    margin-top: 16px;
-    text-align: center;
-    color: #28a745;
+.evda-banner {
+    display: flex;
+    gap: 14px;
+    align-items: flex-start;
+    padding: 16px 18px;
+    border-block-end: 1px solid var(--evda-border);
+}
+.evda-banner__icon {
+    flex: 0 0 auto;
+    width: 36px;
+    height: 36px;
+    border-radius: 50%;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
     font-size: 18px;
     font-weight: 700;
-    border: 3px solid #28a745;
-    border-radius: 6px;
-    padding: 8px;
-    display: inline-block;
+    color: #ffffff;
 }
+.evda-banner__text { display: flex; flex-direction: column; gap: 2px; }
+.evda-banner__title { font-size: 1.125em; line-height: 1.3; text-transform: uppercase; letter-spacing: 0.04em; }
+.evda-banner__note { font-size: 0.9375em; }
 
-/* QR Code */
-.ev-qr-wrap { margin-top: 20px; text-align: center; }
-.ev-qr-wrap img { display: block; margin: 0 auto 6px; }
-.ev-qr-wrap small { color: #888; }
+.evda-banner--valid      { background: #edf7ef; color: #0f5223; }
+.evda-banner--valid .evda-banner__icon      { background: #00792b; }
+.evda-banner--revoked    { background: #fcf0f1; color: #8a1f1f; }
+.evda-banner--revoked .evda-banner__icon    { background: #b32d2e; }
+.evda-banner--expired    { background: #fcf5e6; color: #6b4100; }
+.evda-banner--expired .evda-banner__icon    { background: #8a5a00; }
+.evda-banner--superseded { background: #eef4fb; color: #163e70; }
+.evda-banner--superseded .evda-banner__icon { background: #2463ae; }
+.evda-banner--suspended  { background: #f3f3f4; color: #3c434a; }
+.evda-banner--suspended .evda-banner__icon  { background: #646970; }
+.evda-banner--not_found  { background: #fcf0f1; color: #8a1f1f; border-block-end: 0; }
+.evda-banner--not_found .evda-banner__icon  { background: #8a1f1f; }
 
-/* ── Multi-field search layout ── */
-.ev-search-fields {
+.evda-result__body { padding: 16px 18px 18px; }
+.evda-result__org { margin-block-end: 12px; }
+.evda-result__logo { display: block; max-width: 180px; max-height: 60px; width: auto; height: auto; object-fit: contain; }
+.evda-result__link { margin: 12px 0 0; }
+.evda-result__link a { color: var(--evda-accent); font-weight: 600; }
+.evda-result__actions {
     display: flex;
-    flex-direction: column;
-    gap: 12px;
-    margin-top: 10px;
+    flex-wrap: wrap;
+    gap: 16px;
+    align-items: center;
+    justify-content: space-between;
+    margin-block-start: 16px;
 }
 
-.ev-search-field-row {
-    display: flex;
-    flex-direction: column;
-    gap: 5px;
+.evda-table { width: 100%; border-collapse: collapse; margin: 0; }
+.evda-table th,
+.evda-table td {
+    padding: 10px 12px;
+    border-block-end: 1px solid var(--evda-border);
+    text-align: start;
+    vertical-align: top;
+    overflow-wrap: anywhere;
+}
+.evda-table th { width: 40%; background: var(--evda-soft); color: var(--evda-muted); font-weight: 600; }
+.evda-table tr:last-child th,
+.evda-table tr:last-child td { border-block-end: 0; }
+
+.evda-qr { display: flex; flex-direction: column; align-items: center; gap: 4px; margin-inline-start: auto; }
+.evda-qr img { display: block; width: 120px; height: 120px; }
+.evda-qr small { color: var(--evda-muted); font-size: 0.8125em; }
+
+/* Employee result */
+.evda-person { display: flex; align-items: center; gap: 14px; margin-block-end: 12px; }
+.evda-person__photo { width: 88px; height: 88px; border-radius: 50%; object-fit: cover; border: 3px solid var(--evda-accent); }
+.evda-pill { display: inline-block; padding: 3px 12px; border-radius: 999px; font-size: 0.8125em; font-weight: 700; color: #ffffff; background: #50575e; }
+.evda-pill--active          { background: #00792b; }
+.evda-pill--intern          { background: #2463ae; }
+.evda-pill--former-employee { background: #50575e; }
+
+/* Standalone page for /?evda_verify_doc=ID links when no verification page is chosen */
+body.evda-standalone { margin: 0; padding: 24px 16px; background: #f0f2f5; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Arial, sans-serif; }
+.evda-standalone-main { max-width: 760px; margin: 0 auto; padding: 8px 24px; background: #ffffff; border-radius: 8px; }
+
+/* Small screens */
+@media (max-width: 600px) {
+    .evda-verify { margin-block: 16px; }
+    .evda-form__row { flex-direction: column; align-items: stretch; }
+    .evda-form__row .evda-field { flex-basis: auto; }
+    .evda-btn { width: 100%; }
+    .evda-table th,
+    .evda-table td { display: block; width: 100%; }
+    .evda-table th { border-block-end: 0; padding-block-end: 2px; background: transparent; }
+    .evda-table td { padding-block-start: 0; }
+    .evda-result__actions { flex-direction: column; align-items: stretch; }
+    .evda-qr { margin-inline: auto; }
 }
 
-.ev-search-field-label {
-    font-size: 13px;
-    font-weight: 600;
-    color: #444;
+@media print {
+    .evda-form { display: none; }
+    .evda-result { border-color: #000000; }
 }
-
-.ev-search-hint {
-    font-size: 12px;
-    color: #888;
-    margin: 0;
-    font-style: italic;
-}
-
-.ev-btn-search {
-    margin-top: 4px;
-    align-self: flex-start;
-}
-
-/* Settings page: search option checkboxes */
-.ev-search-opt {
-    display: flex;
-    align-items: flex-start;
-    gap: 10px;
-    padding: 10px 14px;
-    background: #f9fafb;
-    border: 1px solid #e2e8f0;
-    border-radius: 6px;
-    cursor: pointer;
-    transition: background .15s;
-}
-.ev-search-opt:hover { background: #eef3ff; border-color: #b3c9f5; }
-.ev-search-opt input[type="checkbox"] {
-    margin-top: 3px;
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
-    cursor: pointer;
-}
-.ev-search-label {
-    display: flex;
-    flex-direction: column;
-    gap: 2px;
-}
-.ev-search-label strong { font-size: 13px; color: #1a202c; }
-.ev-search-label small  { font-size: 12px; color: #718096; }
-
-/* Document status badges */
-.evda-status-valid   { color: green; font-weight: 700; }
-.evda-status-revoked { color: red;   font-weight: 700; }
-
-/* QR code image */
-.evda-qr-img { display: block; }
-.evda-revoked-note   { margin: 12px 0 0; color: #b32d2e; font-weight: 600; }

@@ -36,6 +36,20 @@ function evda_uninstall_current_site() {
     $wpdb->query( "DROP TABLE IF EXISTS `{$evda_doc_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
     $evda_log_table = esc_sql( $wpdb->prefix . 'evda_email_log' );
     $wpdb->query( "DROP TABLE IF EXISTS `{$evda_log_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    foreach ( array( 'evda_audit_log', 'evda_verification_log', 'evda_counters' ) as $evda_extra_table ) {
+        $evda_extra_table = esc_sql( $wpdb->prefix . $evda_extra_table );
+        $wpdb->query( "DROP TABLE IF EXISTS `{$evda_extra_table}`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching,WordPress.DB.DirectDatabaseQuery.SchemaChange,WordPress.DB.PreparedSQL.InterpolatedNotPrepared
+    }
+
+    // Roles and capabilities added in 1.6.0.
+    remove_role( 'evda_hr_manager' );
+    remove_role( 'evda_hr_officer' );
+    $evda_admin_role = get_role( 'administrator' );
+    if ( $evda_admin_role ) {
+        foreach ( array( 'evda_view', 'evda_manage_employees', 'evda_issue_documents', 'evda_revoke_documents', 'evda_manage_settings', 'evda_view_logs' ) as $evda_cap ) {
+            $evda_admin_role->remove_cap( $evda_cap );
+        }
+    }
 
     // ------------------------------------------------------------------
     // 2. Delete all plugin options
@@ -111,6 +125,9 @@ function evda_uninstall_current_site() {
         @rmdir( $evda_dir );
     }
 }
+
+// The daily maintenance task is removed whatever the data setting is.
+wp_clear_scheduled_hook( 'evda_daily_maintenance' );
 
 if ( is_multisite() ) {
     // Each site keeps or deletes its own data according to its own setting.

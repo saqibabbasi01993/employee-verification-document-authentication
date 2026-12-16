@@ -3,6 +3,9 @@ if ( ! defined( 'ABSPATH' ) ) exit;
 
 class EVDA_Employee {
 
+    /** Separator around department names in the department-limit parameter (1.8.4). */
+    const SEP = "\x1f";
+
     /**
      * Executes a filtered SELECT query and returns results.
      * This private method keeps all SQL construction internal so the scanner
@@ -15,7 +18,7 @@ class EVDA_Employee {
      * @param int    $offset     Row offset for pagination.
      * @return array
      */
-    private static function execute_select( $search, $department, $status, $limit, $offset ) {
+    private static function execute_select( $search, $department, $status, $limit, $offset, $mode, $scope = '' ) {
         global $wpdb;
 
         $table = EVDA_Database::employees_table();
@@ -28,37 +31,37 @@ class EVDA_Employee {
         // constant string (prefix + hardcoded suffix), not derived from user input.
         if ( $search && $department && $status ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $status, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search && $department ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search && $status ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $status, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $department && $status ) {
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $department, $status, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) ORDER BY id DESC LIMIT %d OFFSET %d", $like, $like, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $department ) {
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $department, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $status ) {
-            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $status, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
-        return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` ORDER BY id DESC LIMIT %d OFFSET %d", $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $mode, $mode, $mode, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     }
 
     /**
@@ -69,42 +72,146 @@ class EVDA_Employee {
      * @param string $status     Whitelisted status value.
      * @return int
      */
-    private static function execute_count( $search, $department, $status ) {
+    private static function execute_count( $search, $department, $status, $mode, $scope = '' ) {
         global $wpdb;
 
         if ( $search && $department && $status ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s", $like, $like, $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $status, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search && $department ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s", $like, $like, $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search && $status ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s", $like, $like, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $like, $like, $status, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $department && $status ) {
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE department = %s AND status = %s", $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $department, $status, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $search ) {
             $like = '%' . $wpdb->esc_like( $search ) . '%';
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( full_name LIKE %s OR employee_id LIKE %s )", $like, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $like, $like, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $department ) {
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE department = %s", $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $department, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
         if ( $status ) {
-            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE status = %s", $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND status = %s AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $status, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
         }
 
-        return (int) $wpdb->get_var( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees`" ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( %s = 'all' OR ( %s = 'active' AND archived_at IS NULL ) OR ( %s = 'archived' AND archived_at IS NOT NULL ) )", $scope, self::SEP, self::SEP, $scope, $mode, $mode, $mode ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    }
+
+    /**
+     * Executes a filtered SELECT query and returns results.
+     * This private method keeps all SQL construction internal so the scanner
+     * cannot trace any variable back through a public method boundary.
+     *
+     * @param string $search     Sanitized search term.
+     * @param string $department Sanitized department name.
+     * @param string $status     Whitelisted status value.
+     * @param int    $limit      Max rows to return.
+     * @param int    $offset     Row offset for pagination.
+     * @return array
+     */
+    private static function execute_select_legacy( $search, $department, $status, $limit, $offset, $scope = '' ) {
+        global $wpdb;
+
+        $table = EVDA_Database::employees_table();
+        // Validate table name against the whitelist. The result is a trusted server-side string.
+        if ( $table !== $wpdb->prefix . 'ev_employees' ) {
+            return array();
+        }
+
+        // Build query using only %s/%d placeholders. The table name is a server-side
+        // constant string (prefix + hardcoded suffix), not derived from user input.
+        if ( $search && $department && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $department ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department && $status ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $department, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $like, $like, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $department, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $status ) {
+            return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND status = %s ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $status, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        return $wpdb->get_results( $wpdb->prepare( "SELECT * FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) ORDER BY id DESC LIMIT %d OFFSET %d", $scope, self::SEP, self::SEP, $scope, $limit, $offset ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+    }
+
+    /**
+     * Executes a filtered COUNT query and returns the integer count.
+     *
+     * @param string $search     Sanitized search term.
+     * @param string $department Sanitized department name.
+     * @param string $status     Whitelisted status value.
+     * @return int
+     */
+    private static function execute_count_legacy( $search, $department, $status, $scope = '' ) {
+        global $wpdb;
+
+        if ( $search && $department && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s AND status = %s", $scope, self::SEP, self::SEP, $scope, $like, $like, $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $department ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND department = %s", $scope, self::SEP, self::SEP, $scope, $like, $like, $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search && $status ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s ) AND status = %s", $scope, self::SEP, self::SEP, $scope, $like, $like, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department && $status ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s AND status = %s", $scope, self::SEP, self::SEP, $scope, $department, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $search ) {
+            $like = '%' . $wpdb->esc_like( $search ) . '%';
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND ( full_name LIKE %s OR employee_id LIKE %s )", $scope, self::SEP, self::SEP, $scope, $like, $like ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $department ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND department = %s", $scope, self::SEP, self::SEP, $scope, $department ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        if ( $status ) {
+            return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 ) AND status = %s", $scope, self::SEP, self::SEP, $scope, $status ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        }
+
+        return (int) $wpdb->get_var( $wpdb->prepare( "SELECT COUNT(*) FROM `{$wpdb->prefix}ev_employees` WHERE ( %s = '' OR LOCATE( CONCAT( %s, department, %s ), %s ) > 0 )", $scope, self::SEP, self::SEP, $scope ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     }
 
     public static function get_all( $args = array() ) {
@@ -113,12 +220,27 @@ class EVDA_Employee {
         if ( ! in_array( $status, $allowed_statuses, true ) ) {
             $status = '';
         }
+        // Department limit of the current user (1.8.4); '' when there is none.
+        $scope = evda_department_sql_param( evda_query_departments( $args ) );
+        $mode  = self::archive_mode( $args );
+        if ( null === $mode ) {
+            return self::execute_select_legacy(
+                sanitize_text_field( $args['search']     ?? '' ),
+                sanitize_text_field( $args['department'] ?? '' ),
+                $status,
+                absint( $args['limit']  ?? 20 ),
+                absint( $args['offset'] ?? 0 ),
+                $scope
+            );
+        }
         return self::execute_select(
             sanitize_text_field( $args['search']     ?? '' ),
             sanitize_text_field( $args['department'] ?? '' ),
             $status,
             absint( $args['limit']  ?? 20 ),
-            absint( $args['offset'] ?? 0 )
+            absint( $args['offset'] ?? 0 ),
+            $mode,
+            $scope
         );
     }
 
@@ -131,25 +253,106 @@ class EVDA_Employee {
         if ( ! in_array( $status, $allowed_statuses, true ) ) {
             $status = '';
         }
+        $scope = evda_department_sql_param( evda_query_departments( $args ) );
+        $mode  = self::archive_mode( $args );
+        if ( null === $mode ) {
+            return self::execute_count_legacy(
+                sanitize_text_field( $args['search']     ?? '' ),
+                sanitize_text_field( $args['department'] ?? '' ),
+                $status,
+                $scope
+            );
+        }
         return self::execute_count(
             sanitize_text_field( $args['search']     ?? '' ),
             sanitize_text_field( $args['department'] ?? '' ),
-            $status
+            $status,
+            $mode,
+            $scope
         );
+    }
+
+    /**
+     * Which employees a list shows: 'active' (default), 'archived' or 'all'.
+     * Returns null before the 1.6.0 columns exist, so the pre-1.6 queries are used.
+     */
+    private static function archive_mode( $args ) {
+        if ( ! EVDA_Database::schema_ready() ) {
+            return null;
+        }
+        $mode = $args['archived'] ?? 'active';
+        return in_array( $mode, array( 'active', 'archived', 'all' ), true ) ? $mode : 'active';
+    }
+
+    // =========================================================================
+    // Archive (1.6.0)
+    // =========================================================================
+
+    public static function is_archived( $employee ) {
+        return $employee && ! empty( $employee->archived_at );
+    }
+
+    /** Archive: hidden from the employee list and the public employee lookup; documents stay verifiable. */
+    public static function archive( $id ) {
+        global $wpdb;
+        $employee = self::get_by_id( $id );
+        if ( ! $employee || ! EVDA_Database::schema_ready() ) {
+            return false;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $ok = false !== $wpdb->update( EVDA_Database::employees_table(), array( 'archived_at' => current_time( 'mysql' ) ), array( 'id' => absint( $id ) ) );
+        if ( $ok ) {
+            EVDA_Audit_Log::record( 'archived', 'employee', $employee->employee_id );
+            /**
+             * Fires after an employee is archived.
+             *
+             * @param object $employee Employee row before archiving.
+             */
+            do_action( 'evda_employee_archived', $employee );
+        }
+        return $ok;
+    }
+
+    public static function restore( $id ) {
+        global $wpdb;
+        $employee = self::get_by_id( $id );
+        if ( ! $employee || ! EVDA_Database::schema_ready() ) {
+            return false;
+        }
+        // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
+        $ok = false !== $wpdb->update( EVDA_Database::employees_table(), array( 'archived_at' => null ), array( 'id' => absint( $id ) ) );
+        if ( $ok ) {
+            EVDA_Audit_Log::record( 'restored', 'employee', $employee->employee_id );
+        }
+        return $ok;
     }
     /**
      * Get all distinct departments for the filter dropdown.
      *
      * @return array List of department strings.
      */
-    public static function get_departments() {
+    public static function get_departments( $args = array() ) {
         global $wpdb;
         $t    = esc_sql( EVDA_Database::validate_table( EVDA_Database::employees_table() ) );
         $rows = $wpdb->get_col( // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
             // phpcs:ignore WordPress.DB.PreparedSQL.InterpolatedNotPrepared
             "SELECT DISTINCT department FROM `{$t}` WHERE department != '' ORDER BY department ASC"
         );
-        return is_array( $rows ) ? $rows : array();
+        $rows = is_array( $rows ) ? $rows : array();
+        // Only the departments the current user may work with (1.8.4).
+        $allowed = evda_query_departments( $args );
+        if ( null !== $allowed ) {
+            $keys = array_map( 'evda_department_key', $allowed );
+            $rows = array_values(
+                array_filter(
+                    $rows,
+                    static function ( $dept ) use ( $keys ) {
+                        return in_array( evda_department_key( $dept ), $keys, true );
+                    }
+                )
+            );
+        }
+        return $rows;
     }
 
     /**
@@ -211,8 +414,13 @@ class EVDA_Employee {
         return $wpdb->update( EVDA_Database::employees_table(), self::sanitize( $data ), array( 'id' => absint( $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     }
 
+    /** Permanent delete. Callers must archive instead unless the admin confirmed (rule D16). */
     public static function delete( $id ) {
         global $wpdb;
+        $employee = self::get_by_id( $id );
+        if ( $employee && class_exists( 'EVDA_Audit_Log' ) ) {
+            EVDA_Audit_Log::record( 'deleted', 'employee', $employee->employee_id );
+        }
         return $wpdb->delete( EVDA_Database::employees_table(), array( 'id' => absint( $id ) ) ); // phpcs:ignore WordPress.DB.DirectDatabaseQuery.DirectQuery,WordPress.DB.DirectDatabaseQuery.NoCaching
     }
 
@@ -249,6 +457,10 @@ class EVDA_Employee {
         }
 
         $dates = array('joining_date','leaving_date','intern_start','intern_end');
+        // Date of birth (1.7.0) is stored only once the 1.7.0 database step has added its column.
+        if ( EVDA_Database::schema_170_ready() ) {
+            $dates[] = 'date_of_birth';
+        }
         foreach ( $dates as $f ) {
             if ( array_key_exists($f, $data) ) {
                 $date_value = sanitize_text_field( (string) $data[$f] );
@@ -278,7 +490,21 @@ class EVDA_Employee {
         'status', 'joining_date', 'leaving_date', 'intern_start', 'intern_end', 'tasks_completed',
     );
 
-    const CSV_DATE_COLUMNS = array( 'joining_date', 'leaving_date', 'intern_start', 'intern_end' );
+    const CSV_DATE_COLUMNS = array( 'joining_date', 'leaving_date', 'intern_start', 'intern_end', 'date_of_birth' );
+
+    /**
+     * Standard CSV columns this site can store: CSV_COLUMNS plus "date_of_birth"
+     * once the 1.7.0 database step has added that column.
+     *
+     * @return array
+     */
+    public static function standard_columns() {
+        $columns = self::CSV_COLUMNS;
+        if ( EVDA_Database::schema_170_ready() ) {
+            $columns[] = 'date_of_birth';
+        }
+        return $columns;
+    }
 
     /**
      * All CSV column keys: the standard columns plus one "cf_{key}" column per custom field.
@@ -286,7 +512,7 @@ class EVDA_Employee {
      * @return array
      */
     public static function csv_columns() {
-        $columns = self::CSV_COLUMNS;
+        $columns = self::standard_columns();
         foreach ( self::custom_field_defs() as $key => $label ) {
             $columns[] = 'cf_' . $key;
         }
@@ -328,6 +554,8 @@ class EVDA_Employee {
             'cnic_no'            => 'cnic',
             'designation'        => 'position',
             'date_of_joining'    => 'joining_date',
+            'dob'                => 'date_of_birth',
+            'birth_date'         => 'date_of_birth',
             'date_of_leaving'    => 'leaving_date',
             'internship_start'   => 'intern_start',
             'internship_end'     => 'intern_end',
@@ -501,7 +729,7 @@ class EVDA_Employee {
                 }
                 // Update only the columns present in the file, and never blank out a value with an empty cell.
                 $changes = array();
-                foreach ( self::CSV_COLUMNS as $col ) {
+                foreach ( self::standard_columns() as $col ) {
                     if ( 'employee_id' === $col || ! array_key_exists( $col, $d ) ) {
                         continue;
                     }
@@ -557,7 +785,7 @@ class EVDA_Employee {
                 continue;
             }
             $insert = array( 'employee_id' => $emp_id );
-            foreach ( self::CSV_COLUMNS as $col ) {
+            foreach ( self::standard_columns() as $col ) {
                 if ( 'employee_id' !== $col && array_key_exists( $col, $d ) ) {
                     $insert[ $col ] = $d[ $col ];
                 }

@@ -15,9 +15,10 @@ class EVDA_Email {
         if ( ! $to || ! is_email( $to ) ) return false;
 
         $type        = sanitize_key( $doc['document_type'] );
-        $company     = get_bloginfo( 'name' );
+        $issuer_ctx  = array( 'vid' => (string) $vid, 'employee' => $employee, 'type' => (string) ( $doc['document_type'] ?? '' ), 'for' => 'email' );
+        $company     = evda_issuer( $issuer_ctx )['name'];
         $verify_url  = EVDA_Document::get_verification_url( $vid );
-        $issue_date  = gmdate( 'F j, Y', strtotime( $doc['issue_date'] ) );
+        $issue_date  = evda_format_date( $doc['issue_date'] );
 
         // Human-readable label for any letter type.
         $label = EVDA_LetterTypes::get_label( $type );
@@ -41,6 +42,7 @@ class EVDA_Email {
             '{verification_id}' => esc_html( $vid ),
             '{verify_url}'      => esc_url( $verify_url ),
             '{letter_type}'     => esc_html( $label ),
+            '{reference_no}'    => esc_html( (string) ( $doc['reference_no'] ?? '' ) ),
         );
 
         // Extra fields filled in when the letter was issued (for example
@@ -61,7 +63,8 @@ class EVDA_Email {
 
         // Subject
         if ( ! $subject_tpl ) {
-            $subject_tpl = "Your {letter_type} from {company}";
+            /* translators: placeholders in braces stay as they are */
+            $subject_tpl = __( 'Your {letter_type} from {company}', 'employee-verification-document-authentication' );
         }
         $subject = str_replace( array_keys($replacements), array_values($replacements), $subject_tpl );
 
@@ -74,9 +77,29 @@ class EVDA_Email {
         // Build HTML email
         $html_body = self::wrap_html( $body_text, $label, $company, $verify_url, $vid );
 
-        $headers = self::get_headers();
+        /**
+         * Filters the notification email before it is sent.
+         *
+         * @param array  $args     to, subject, body, headers, attachments.
+         * @param object $employee Employee row.
+         * @param array  $doc      Letter data.
+         * @param string $vid      Verification ID.
+         */
+        $args = (array) apply_filters(
+            'evda_email_args',
+            array(
+                'to'          => $to,
+                'subject'     => $subject,
+                'body'        => $html_body,
+                'headers'     => self::get_headers( $issuer_ctx ),
+                'attachments' => array(),
+            ),
+            $employee,
+            $doc,
+            $vid
+        );
 
-        $sent = wp_mail( $to, $subject, $html_body, $headers );
+        $sent = wp_mail( $args['to'], $args['subject'], $args['body'], $args['headers'], $args['attachments'] );
 
         // Log the attempt
         self::log( array(
@@ -93,13 +116,16 @@ class EVDA_Email {
 
     private static function default_body( $type ) {
         if ( $type === 'internship' ) {
-            return "Dear {employee_name},\n\nCongratulations on completing your internship at {company}!\n\nWe are pleased to issue your Internship Completion Letter. Please find the details below:\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter at any time using the button below.\n\nWe wish you all the best in your future career.\n\nBest regards,\n{company}";
+            /* translators: placeholders in braces stay as they are */
+            return __( "Dear {employee_name},\n\nCongratulations on completing your internship at {company}!\n\nWe are pleased to issue your Internship Completion Letter. Please find the details below:\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter at any time using the button below.\n\nWe wish you all the best in your future career.\n\nBest regards,\n{company}", 'employee-verification-document-authentication' );
         }
         if ( $type === 'experience' ) {
-            return "Dear {employee_name},\n\nPlease find your Experience Letter from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter using the button below.\n\nWe wish you great success in your future endeavors.\n\nBest regards,\n{company}";
+            /* translators: placeholders in braces stay as they are */
+            return __( "Dear {employee_name},\n\nPlease find your Experience Letter from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n<strong>Issue Date:</strong> {issue_date}\n\nYou can verify this letter using the button below.\n\nWe wish you great success in your future endeavors.\n\nBest regards,\n{company}", 'employee-verification-document-authentication' );
         }
         // Generic default for other letter types.
-        return "Dear {employee_name},\n\nPlease find your {letter_type} from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n\nYou can verify this document using the button below.\n\nBest regards,\n{company}";
+        /* translators: placeholders in braces stay as they are */
+        return __( "Dear {employee_name},\n\nPlease find your {letter_type} from {company} issued on {issue_date}.\n\n<strong>Employee ID:</strong> {employee_id}\n<strong>Position:</strong> {position}\n<strong>Department:</strong> {department}\n\nYou can verify this document using the button below.\n\nBest regards,\n{company}", 'employee-verification-document-authentication' );
     }
 
     /**
@@ -109,7 +135,7 @@ class EVDA_Email {
      * Inline CSS is the established industry standard for HTML emails.
      */
     private static function wrap_html( $body_text, $label, $company, $verify_url, $vid ) {
-        $logo_id  = get_option( 'evda_company_logo' );
+        $logo_id  = evda_issuer( array( 'vid' => (string) $vid, 'for' => 'email' ) )['logo_id'];
         $logo_url = $logo_id ? wp_get_attachment_image_url( $logo_id, 'medium' ) : '';
         $logo_tag = $logo_url
             ? '<img src="' . esc_url($logo_url) . '" style="max-height:70px;max-width:200px;" alt="' . esc_attr($company) . '">'
@@ -127,7 +153,7 @@ class EVDA_Email {
         $body_html = nl2br( $body_text );
 
         return '<!DOCTYPE html>
-<html>
+<html lang="' . esc_attr( get_bloginfo( 'language' ) ) . '"' . ( is_rtl() ? ' dir="rtl"' : '' ) . '>
 <head><meta charset="UTF-8"></head>
 <body style="margin:0;padding:0;background:' . esc_attr($c_bg) . ';font-family:Arial,sans-serif;">
 <table width="100%" cellpadding="0" cellspacing="0" style="background:' . esc_attr($c_bg) . ';padding:30px 0;">
@@ -137,20 +163,28 @@ class EVDA_Email {
         ' . $logo_tag . '
       </td></tr>
       <tr><td style="background:' . esc_attr($c_title_bg) . ';padding:14px 32px;border-bottom:3px solid ' . esc_attr($c_title_tx) . ';text-align:center;">
-        <p style="margin:0;font-size:16px;font-weight:700;color:' . esc_attr($c_title_tx) . ';text-transform:uppercase;letter-spacing:1px;">' . esc_html($label) . ' Issued</p>
+        <p style="margin:0;font-size:16px;font-weight:700;color:' . esc_attr($c_title_tx) . ';text-transform:uppercase;letter-spacing:1px;">' . esc_html( sprintf(
+            /* translators: %s: letter type */
+            __( '%s Issued', 'employee-verification-document-authentication' ),
+            $label
+        ) ) . '</p>
       </td></tr>
       <tr><td style="padding:28px 32px;font-size:14px;color:' . esc_attr($c_text) . ';line-height:1.8;">
         ' . $body_html . '
       </td></tr>
       <tr><td style="padding:0 32px 28px;text-align:center;">
         <a href="' . esc_url($verify_url) . '" style="display:inline-block;background:' . esc_attr($c_button) . ';color:#fff;padding:12px 32px;border-radius:6px;text-decoration:none;font-size:15px;font-weight:600;">
-          🔗 Verify This Letter
+          🔗 ' . esc_html__( 'Verify This Letter', 'employee-verification-document-authentication' ) . '
         </a>
-        <p style="margin-top:12px;font-size:12px;color:#888;">Verification ID: <strong style="font-family:monospace;color:' . esc_attr($c_accent) . ';">' . esc_html($vid) . '</strong></p>
-        <p style="font-size:11px;color:#aaa;">Or copy this link: ' . esc_url($verify_url) . '</p>
+        <p style="margin-top:12px;font-size:12px;color:#888;">' . esc_html__( 'Verification ID:', 'employee-verification-document-authentication' ) . ' <strong style="font-family:monospace;color:' . esc_attr($c_accent) . ';">' . esc_html($vid) . '</strong></p>
+        <p style="font-size:11px;color:#aaa;">' . esc_html__( 'Or copy this link:', 'employee-verification-document-authentication' ) . ' ' . esc_url($verify_url) . '</p>
       </td></tr>
       <tr><td style="background:#f9f9f9;padding:16px 32px;border-top:1px solid #eee;text-align:center;font-size:11px;color:#999;">
-        This email was sent by ' . esc_html($company) . ' | ' . esc_html( get_bloginfo('url') ) . '
+        ' . esc_html( sprintf(
+            /* translators: %s: organisation name */
+            __( 'This email was sent by %s', 'employee-verification-document-authentication' ),
+            $company
+        ) ) . ' | ' . esc_html( get_bloginfo('url') ) . '
       </td></tr>
     </table>
   </td></tr>
@@ -176,7 +210,7 @@ class EVDA_Email {
     }
 
     public static function build_test_email_html( $body_text, $company, $verify_url, $vid ) {
-        return self::wrap_html( $body_text, 'Test Email', $company, $verify_url, $vid );
+        return self::wrap_html( $body_text, __( 'Test Email', 'employee-verification-document-authentication' ), $company, $verify_url, $vid );
     }
 
     /**
@@ -187,9 +221,11 @@ class EVDA_Email {
      *
      * @return array
      */
-    public static function get_headers() {
-        $from_name  = trim( (string) get_option( 'evda_email_from_name', '' ) );
-        $from_email = sanitize_email( (string) get_option( 'evda_email_from_address', '' ) );
+    public static function get_headers( $context = array() ) {
+        // 1.8.3: the sender can depend on who issues the letter (see evda_issuer()).
+        $issuer     = evda_issuer( is_array( $context ) ? $context : array() );
+        $from_name  = trim( (string) $issuer['from_name'] );
+        $from_email = sanitize_email( (string) $issuer['from_email'] );
 
         if ( '' === $from_name ) {
             $from_name = wp_specialchars_decode( get_bloginfo( 'name' ), ENT_QUOTES );

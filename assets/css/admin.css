@@ -191,6 +191,7 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 .evda-modal-desc          { color: #555; font-size: 13px; margin-bottom: 16px; }
 .evda-modal-intern-box    { background: #e8f4ff; border: 1px solid #b3d4f5; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
 .evda-modal-leaving-box   { background: #fff8e1; border: 1px solid #ffe082; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
+.evda-modal-validity-box  { background: #f0f6fc; border: 1px solid #c5d9ed; border-radius: 6px; padding: 14px; margin-bottom: 14px; }
 .evda-modal-label         { font-weight: 600; display: block; margin-bottom: 6px; }
 .evda-modal-date-input    { width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; }
 .evda-modal-date-input-mb { width: 100%; padding: 6px; border: 1px solid #ddd; border-radius: 4px; margin-bottom: 10px; }
@@ -594,3 +595,45 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
     left: auto !important;
     right: 0 !important;
 }
+
+/* =========================================================================
+   Timeline and Documents list (v1.6.0)
+   ========================================================================= */
+.evda-timeline { margin: 0; padding: 0; list-style: none; max-width: 760px; }
+.evda-timeline li { padding: 8px 0 8px 14px; border-left: 3px solid #e0e8f5; margin: 0 0 4px; }
+.evda-timeline-time { display: inline-block; min-width: 150px; color: #6b7280; font-family: monospace; font-size: 12px; }
+.evda-docs-filters input[type="date"] { vertical-align: middle; }
+.column-verification_id { width: 22%; }
+
+/* Valid until (1.6.0) */
+.evda-expiry-form input[type="date"] { margin-right: 6px; }
+.evda-expiry-form .description { display: block; margin-top: 6px; }
+.evda-content-form .description,
+.evda-expiry-form .description { max-width: 760px; }
+
+/* ── 1.8.0: settings tabs, template editor, onboarding, Pro page ── */
+.evda-settings .evda-nav-tabs { margin-bottom: 16px; }
+.evda-settings-form h2 { margin-top: 28px; padding-top: 8px; border-top: 1px solid #dcdcde; }
+.evda-settings-form h2:first-of-type { border-top: 0; margin-top: 8px; }
+.evda-ph-picker { margin: 8px 0; padding: 8px 10px; background: #f6f7f7; border: 1px solid #dcdcde; border-radius: 4px; line-height: 2.2; }
+.evda-ph-picker .evda-ph-group { display: inline-block; margin-inline-end: 12px; }
+.evda-ph-picker .evda-ph-group-label { color: #50575e; margin-inline-end: 4px; }
+.evda-ph-picker .evda-ph-insert { font-family: Consolas, Monaco, monospace; margin: 0 2px 2px 0; }
+.evda-margin-field { display: inline-block; margin-inline-end: 12px; }
+.evda-margin-field input { margin-inline-start: 4px; }
+.evda-other-letters-section { margin-top: 32px; padding-top: 16px; border-top: 1px solid #dcdcde; }
+.evda-onboarding { margin: 16px 0 24px; max-width: 860px; }
+.evda-onboarding__head { display: flex; justify-content: space-between; align-items: baseline; }
+.evda-onboarding__head h2 { margin: 0 0 8px; }
+.evda-onboarding__progress { color: #50575e; }
+.evda-onboarding__steps { list-style: none; margin: 8px 0; padding: 0; }
+.evda-onboarding__step { display: flex; gap: 12px; padding: 10px 0; border-top: 1px solid #f0f0f1; }
+.evda-onboarding__mark { flex: 0 0 22px; font-size: 18px; color: #8c8f94; }
+.evda-onboarding__step.is-done .evda-onboarding__mark { color: #00792b; }
+.evda-onboarding__step.is-done strong { color: #50575e; text-decoration: line-through; }
+.evda-onboarding__body { display: flex; flex-direction: column; gap: 4px; }
+.evda-onboarding__actions { display: flex; flex-wrap: wrap; gap: 8px; align-items: center; margin-top: 4px; }
+.evda-onboarding__dismiss { text-align: end; }
+.evda-pro-intro { max-width: 860px; font-size: 14px; }
+.evda-pro-table { max-width: 1100px; margin: 16px 0; }
+.evda-pro-table th[scope="row"] { width: 140px; font-weight: 600; }
