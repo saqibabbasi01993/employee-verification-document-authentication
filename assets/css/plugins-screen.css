@@ -1,8 +1,0 @@
-/* Employee Verification - Plugins screen links (1.9.3): "Go Pro" and rating stars. */
-.plugins .evda-go-pro { color: #93003c; font-weight: 700; }
-.plugins .evda-go-pro:hover,
-.plugins .evda-go-pro:focus { color: #c20051; }
-.plugins .evda-rate-stars { text-decoration: none; white-space: nowrap; display: inline-block; vertical-align: middle; }
-.plugins .evda-rate-stars .dashicons { color: #ffb900; font-size: 18px; width: 18px; height: 18px; line-height: 1; vertical-align: text-bottom; }
-.plugins .evda-rate-stars:hover .dashicons,
-.plugins .evda-rate-stars:focus .dashicons { color: #f0a500; }
