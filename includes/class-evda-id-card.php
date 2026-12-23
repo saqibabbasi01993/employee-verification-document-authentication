@@ -120,6 +120,11 @@ class EVDA_ID_Card {
     }
 
     public static function default_terms() {
+        // 2.2.0: students, members and so on are not "staff" with an "employment".
+        if ( ! in_array( EVDA_People::setting()['preset'], array( 'employees', 'staff' ), true ) ) {
+            /* translators: {company} stays as it is; it is replaced by the organisation name. */
+            return __( 'This card is the property of {company}. It must be shown on request and returned when it is no longer valid. If found, please return it to the address below.', 'employee-verification-document-authentication' );
+        }
         /* translators: {company} stays as it is; it is replaced by the organisation name. */
         return __( 'This card is the property of {company}. It identifies the holder as a member of staff and must be shown on request and returned when employment ends. If found, please return it to the address below.', 'employee-verification-document-authentication' );
     }

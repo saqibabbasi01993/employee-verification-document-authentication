@@ -2,6 +2,14 @@
 
 Every version, newest first. readme.txt lists only the latest versions.
 
+= 2.2.0 (December 23, 2026) =
+* New: "People are called" in Settings > General. Choose Employees, Staff, Students, Members, Trainees or Volunteers, or enter your own words for one person and for several. The word is used in the menu, on the plugin's screens, in the public lookup, in the block and widget names, in the standard emails and as the standard heading of new ID cards ("Student ID", "Verify Student", "Former Student").
+* Existing sites keep "Employees" until you choose another word. Then every screen, page and email reads exactly as before.
+* What never changes: issued letters and ID cards, letter templates, texts you wrote yourself, placeholders such as `{employee_name}`, shortcodes, CSV column names and values, links and QR codes.
+* For translators: a few new texts with the context "people label" let sites in other languages use the chosen word in the right order. Until they are translated, the existing translation is shown.
+* For developers: function `evda_people_label( $form )` and filter `evda_people_text_domains` for add-ons.
+* No database change.
+
 = 2.1.0 (December 15, 2026) =
 * New: Action buttons at the top of Document details: Email again, Reissue, Freeze or Unfreeze content, Revoke or Reactivate. Reissue opens the new letter's details.
 * New: Site Health checks: verification page published, HTTPS, short links, daily maintenance, proxies that hide visitor addresses, logo and signature, and (in the background) whether verification results are served from a page cache. Support details under Tools > Site Health > Info.

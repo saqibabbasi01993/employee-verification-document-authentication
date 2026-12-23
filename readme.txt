@@ -3,7 +3,7 @@ Contributors:      skfreelancers, saqibabbasi
 Tags:              qr code, document verification, certificate verification, employee, hr
 Requires at least: 5.8
 Tested up to:      7.2
-Stable tag:        2.1.0
+Stable tag:        2.2.0
 Requires PHP:      7.4
 License:           GPLv2 or later
 License URI:       https://www.gnu.org/licenses/gpl-2.0.html
@@ -48,6 +48,7 @@ If your organisation writes letters about its people, and people ask "is this le
 * **Manufacturing, construction and logistics:** large workforces, with employee records brought in by CSV import.
 * **Hotels, retail and security firms:** high-turnover teams where experience letters are requested all the time.
 * **NGOs, government offices and public bodies:** official letters that anyone can check without contacting your office.
+* **Clubs, associations and training providers:** call your people Members, Students, Trainees or any other word, and the plugin's screens and public lookup follow.
 * **Small businesses:** the same trusted, professional verification that large companies use, at no cost.
 
 = How it works =
@@ -192,6 +193,9 @@ With Settings > Verification > "Show what was checked" switched on, a verifier c
 = How secure are the verification IDs? =
 Each ID is 16 uppercase hex characters created with PHP's `random_bytes()`, so they can't realistically be guessed. Letter links carry a signed token, admin actions are protected by nonces and capability checks, and database queries with user input use `$wpdb->prepare()`.
 
+= Can I use the plugin for students, members or volunteers? =
+Yes. Choose the word under Settings > General > "People are called": Employees, Staff, Students, Members, Trainees, Volunteers or your own words. The menu, the screens, the public lookup, the standard emails and the standard heading of new ID cards then use it. Issued documents, your letter templates and your own texts are not changed, and neither are placeholders such as `{employee_name}` or the shortcodes.
+
 = Can people search my employee list? =
 Only if you allow it. Under **Settings > Verification** you choose which search fields are allowed, whether names must match exactly, how many lookups a visitor may make, which details are shown, and whether a second detail is required. You can also switch the employee lookup off and keep only document verification.
 
@@ -224,6 +228,14 @@ This plugin does not connect to any external service. QR codes are generated on 
 
 == Changelog ==
 
+= 2.2.0 (December 23, 2026) =
+* New: "People are called" in Settings > General. Choose Employees, Staff, Students, Members, Trainees or Volunteers, or enter your own words for one person and for several. The word is used in the menu, on the plugin's screens, in the public lookup, in the block and widget names, in the standard emails and as the standard heading of new ID cards ("Student ID", "Verify Student", "Former Student").
+* Existing sites keep "Employees" until you choose another word. Then every screen, page and email reads exactly as before.
+* What never changes: issued letters and ID cards, letter templates, texts you wrote yourself, placeholders such as `{employee_name}`, shortcodes, CSV column names and values, links and QR codes.
+* For translators: a few new texts with the context "people label" let sites in other languages use the chosen word in the right order. Until they are translated, the existing translation is shown.
+* For developers: function `evda_people_label( $form )` and filter `evda_people_text_domains` for add-ons.
+* No database change.
+
 = 2.1.0 (December 15, 2026) =
 * New: Action buttons at the top of Document details: Email again, Reissue, Freeze or Unfreeze content, Revoke or Reactivate. Reissue opens the new letter's details.
 * New: Site Health checks: verification page published, HTTPS, short links, daily maintenance, proxies that hide visitor addresses, logo and signature, and (in the background) whether verification results are served from a page cache. Support details under Tools > Site Health > Info.
@@ -233,24 +245,13 @@ This plugin does not connect to any external service. QR codes are generated on 
 * For developers: CAPTCHA hooks on the public forms, action `evda_lookup_form_fields( $form )` and filter `evda_lookup_validate( $ok, $form, $request )` (typed searches only; links and QR codes are never challenged). Also filters `evda_document_detail_actions`, `evda_health_checks` and `evda_check_notice_email`.
 * No database change. Verification pages, letters, links and QR codes are unchanged.
 
-= 2.0.0 (December 8, 2026) =
-* New: The verification page can list "What was checked": found in your register, content unchanged since issue, not revoked or replaced, within the validity period. If a letter's stored content no longer matches its fingerprint, the page warns the visitor and the check is logged as "content could not be confirmed". Settings > Verification > "Show what was checked".
-* New: Official site warning on the verification page, with the address set under Settings > Verification (default: your site's own address).
-* New: Fingerprint (for example 3F2A-9C1B) and "Check this document only at …" in the letter footer and on the back of ID cards. Settings > Letters.
-* New: Printable verification receipt with the time of the check and a check reference (CHK-…). Staff can look a reference up under Activity Log > Public verifications > Find a check.
-* New: A visitor who arrives from a QR code or link sees the result first, with "Check another document" below it. Typed searches keep the form on top.
-* New: A helpful "Not found": what a verification ID looks like, a plain warning that the document may not be genuine, and an optional "Report a suspicious document" link (Settings > Verification).
-* New: "Add a signature" step in the setup checklist, and a setting to leave out the "Date:" line under the letter title (the date is already in the header).
-* Existing sites: your verification page and letters stay as they were until you switch the new options on (a notice on the Dashboard offers it). New sites get them switched on. The result-first order and the new "Not found" help apply to every site.
-* Theme copies of templates/verification-document.php keep working; copy the new file to get the checks list, and templates/verification-checks.php to change the list itself.
-* Display name: "Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards" (the plugin folder, slug and settings are unchanged).
-* For developers: filters `evda_verification_checks( $checks, $doc )` and `evda_official_host`; add-on letter designs receive `fingerprint`, `official_host` and `date_line`; `EVDA_Audit_Log::record_verification()` returns the log row ID.
-* No database change. Verification addresses, letter links and QR codes are unchanged.
-
 = Older versions =
 * The full changelog of every version is in `changelog.txt` in the plugin folder.
 
 == Upgrade Notice ==
+
+= 2.2.0 =
+Schools, clubs and charities can call their people Students, Members, Volunteers or any other word (Settings > General). Existing sites keep "Employees" and look exactly as before. Issued letters, links, QR codes and templates never change. No database change.
 
 = 2.1.0 =
 Document details action buttons, Site Health checks, dashboard "Recent checks" and "Setup health", optional email to employees when their document is checked, and CAPTCHA hooks. No database change.

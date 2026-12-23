@@ -94,9 +94,14 @@ class EVDA_Admin {
     }
 
     public function register_menus() {
+        // Registered under its original name, because WordPress builds the screen IDs from it.
+        // EVDA_People::rename_menu() then shows the site's own word (2.2.0).
+        EVDA_People::pause();
+        $menu_title = __( 'Employee Verify', 'employee-verification-document-authentication' );
+        EVDA_People::resume();
         add_menu_page(
             __( 'Employee Verification', 'employee-verification-document-authentication' ),
-            __( 'Employee Verify', 'employee-verification-document-authentication' ),
+            $menu_title,
             'evda_view',
             'evda-dashboard',
             array( $this, 'page_dashboard' ),

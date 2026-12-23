@@ -47,6 +47,11 @@
         $('#tab-' + $(this).data('tab')).addClass('active');
     });
 
+    // Settings > General, "People are called" (2.2.0): own words only for "Other".
+    $(document).on('change', '#evda-people-preset', function () {
+        $('#evda-people-custom').toggleClass( 'evda-hidden', 'custom' !== this.value );
+    });
+
     // =========================================================================
     // Media uploader - Photo URL field
     // =========================================================================

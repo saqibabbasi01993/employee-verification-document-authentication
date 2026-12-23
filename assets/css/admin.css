@@ -737,3 +737,9 @@ h2.title { color: #003366; font-size: 15px; font-weight: 700; border-left: 4px s
 .evda-health-ok { color: #00792b; font-weight: 600; }
 .evda-detail-actions { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0 14px; }
 .evda-shortcode-ref summary { cursor: pointer; padding: 6px 0; }
+
+/* Settings > General: "People are called" (2.2.0) */
+.evda-people-custom { margin: 10px 0 4px; }
+.evda-people-custom label { display: inline-block; margin: 0 16px 8px 0; font-weight: 600; }
+.evda-people-custom input { display: block; margin-top: 4px; max-width: 100%; }
+.evda-people-custom.evda-hidden { display: none; }

@@ -313,3 +313,15 @@ function evda_department_sql_param( $departments ) {
     }
     return "\x1f" . implode( "\x1f", array_map( 'trim', $departments ) ) . "\x1f";
 }
+
+/**
+ * What this site calls its people (2.2.0, Settings > General): "Employees" by
+ * default, or for example "Students" or "Members", in the current language.
+ *
+ * @param string $form "plural", "singular" or "attr" (before another noun, as in "Staff ID").
+ * @return string
+ */
+function evda_people_label( $form = 'plural' ) {
+    $words = EVDA_People::words();
+    return $words[ $form ] ?? $words['plural'];
+}

@@ -101,6 +101,7 @@ class EVDA_Settings {
             'evda_company_logo'               => array( 'general', 'absint' ),
             'evda_document_verification_page' => array( 'general', 'absint' ),
             'evda_employee_verification_page' => array( 'general', 'absint' ),
+            'evda_people_label'               => array( 'general', array( 'EVDA_People', 'sanitize' ) ), // 2.2.0
             // Verification.
             'evda_search_fields'              => array( 'verification', array( __CLASS__, 'sanitize_search_fields' ) ),
             'evda_employee_lookup_enabled'    => array( 'verification', array( __CLASS__, 'sanitize_flag' ) ),
@@ -187,6 +188,8 @@ class EVDA_Settings {
                 add_filter( 'pre_update_option_' . $option, array( __CLASS__, 'keep_unchanged_template' ), 10, 3 );
             } elseif ( 0 === strpos( $option, 'evda_opening_line_' ) || 0 === strpos( $option, 'evda_closing_line_' ) ) {
                 add_filter( 'pre_update_option_' . $option, array( __CLASS__, 'keep_default_line_unsaved' ), 10, 3 );
+            } elseif ( EVDA_People::OPTION === $option ) {
+                add_filter( 'pre_update_option_' . $option, array( 'EVDA_People', 'keep_default_unsaved' ), 10, 2 );
             }
         }
         // Settings saved through options.php need the plugin capability, not manage_options.
@@ -1645,6 +1648,7 @@ class EVDA_Settings {
                         <p class="description"><?php esc_html_e( 'Appears in all generated letters and on verification results.', 'employee-verification-document-authentication' ); ?></p>
                     </td>
                 </tr>
+                <?php EVDA_People::render_setting(); // 2.2.0 ?>
                 <tr>
                     <th><?php esc_html_e( 'Employee Verification Page', 'employee-verification-document-authentication' ); ?></th>
                     <td>

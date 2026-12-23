@@ -3,7 +3,7 @@
  * Plugin Name:       Employee Verification & Document Authentication - HR Letters, QR Verification & ID Cards
  * Plugin URI:        https://skfreelancers.com/
  * Description:       Issue experience letters, salary certificates and other HR letters with a QR code that banks, embassies and employers scan to confirm they're genuine on your own website. Cut verification calls, catch fake letters, and keep your data on your own site.
- * Version:           2.1.0
+ * Version:           2.2.0
  * Requires at least: 5.8
  * Requires PHP:      7.4
  * Author:            SKFreelancers
@@ -16,13 +16,14 @@
 
 if ( ! defined( 'ABSPATH' ) ) exit;
 
-define( 'EVDA_VERSION',     '2.1.0' );
+define( 'EVDA_VERSION',     '2.2.0' );
 define( 'EVDA_PLUGIN_DIR',  plugin_dir_path( __FILE__ ) );
 define( 'EVDA_PLUGIN_URL',  plugin_dir_url( __FILE__ ) );
 define( 'EVDA_PLUGIN_FILE', __FILE__ );
 
 require_once EVDA_PLUGIN_DIR . 'includes/class-ev-database.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-capabilities.php';
+require_once EVDA_PLUGIN_DIR . 'includes/class-evda-people.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-migrations.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-audit-log.php';
 require_once EVDA_PLUGIN_DIR . 'includes/class-evda-snapshot.php';
@@ -85,6 +86,7 @@ function evda_init() {
         EVDA_Database::install();
     }
 
+    EVDA_People::register_hooks();
     EVDA_Capabilities::register_hooks();
     EVDA_Migrations::register_hooks();
     EVDA_Audit_Log::register_hooks();
@@ -115,7 +117,10 @@ function evda_init() {
 add_action( 'admin_init', 'evda_seed_letter_types' );
 function evda_seed_letter_types() {
     if ( false === get_option( EVDA_LetterTypes::OPTION_KEY, false ) ) {
+        // Stored texts keep their original wording (2.2.0, "People are called").
+        EVDA_People::pause();
         EVDA_LetterTypes::seed_defaults();
+        EVDA_People::resume();
     }
 }
 
@@ -213,7 +218,9 @@ function evda_reseed_lt_templates() {
     if ( ! current_user_can( 'evda_manage_settings' ) ) {
         wp_send_json_error( __( 'Unauthorized.', 'employee-verification-document-authentication' ) );
     }
+    EVDA_People::pause(); // Letter templates never follow "People are called" (2.2.0).
     EVDA_LetterTypes::force_reseed_templates();
+    EVDA_People::resume();
     wp_send_json_success( array( 'message' => __( 'Letter templates and email text have been reset to the defaults.', 'employee-verification-document-authentication' ) ) );
 }
 

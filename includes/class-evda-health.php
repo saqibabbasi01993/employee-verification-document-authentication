@@ -369,6 +369,7 @@ class EVDA_Health {
             'schema'         => array( 'label' => __( 'Database schema version', 'employee-verification-document-authentication' ), 'value' => (string) get_option( 'evda_schema_version', '' ) ),
             'pro'            => array( 'label' => __( 'Pro add-on', 'employee-verification-document-authentication' ), 'value' => defined( 'EVDA_PRO_VERSION' ) ? (string) EVDA_PRO_VERSION : $no ),
             'employees'      => array( 'label' => __( 'Employees', 'employee-verification-document-authentication' ), 'value' => EVDA_Employee::count( array( 'archived' => 'all' ) ) ),
+            'people'         => array( 'label' => __( 'People are called', 'employee-verification-document-authentication' ), 'value' => EVDA_People::words()['plural'] ),
             'documents'      => array( 'label' => __( 'Documents', 'employee-verification-document-authentication' ), 'value' => EVDA_Document::count_all() ),
             'page'           => array( 'label' => __( 'Document verification page', 'employee-verification-document-authentication' ), 'value' => $page ? $page . ' (' . get_post_status( $page ) . ')' : $no ),
             'pretty'         => array( 'label' => __( 'Short verification links', 'employee-verification-document-authentication' ), 'value' => $flag( get_option( 'evda_pretty_urls', 0 ) ) ),
